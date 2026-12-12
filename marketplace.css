@@ -323,3 +323,18 @@
   .address-card { flex-direction: column; }
   .address-actions { width: 100%; }
 }
+
+.workspace-action-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .workspace-action-buttons {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
