@@ -5,7 +5,7 @@ on table public.products to authenticated;
 
 -- Sellers may edit store details, but cannot self-activate or self-verify a store.
 revoke update on table public.stores from authenticated;
-grant update (name, description, phone, email, town, province, logo_url, cover_url)
+grant update (name, description, phone, email, town, province, logo_url, cover_url, website_url, whatsapp_phone)
 on table public.stores to authenticated;
 
 create or replace function public.archive_seller_listing(p_product_id uuid)
