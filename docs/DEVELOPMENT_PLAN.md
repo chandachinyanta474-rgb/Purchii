@@ -110,7 +110,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] Browser-safe Supabase URL and publishable key are configured for Vercel Preview deployments from `development` only; production variables remain untouched.
 - [x] GitHub CI workflow was changed to run typecheck and production build on development pushes and pull requests.
 - [x] GitHub Actions typecheck and production build passed on development commit `d16bf70108c33c0e3856bebe39f7d559b43f272c`.
-- [ ] Vercel has a READY, SSO-protected development preview for commit `d22e710dfd28f87574fa66bf571d2f00081b9e5b`; it is stale and does not include the current development head `49af85a7e72e8719cab9f51232cf71c6a8bebd6c`. Do not share it as a current preview. The Vercel project reports `live=false`; no production deployment has been made.
+- [ ] Vercel has a READY, SSO-protected development preview for commit `d22e710dfd28f87574fa66bf571d2f00081b9e5b`; it is stale and does not include the latest application changes through `49af85a7e72e8719cab9f51232cf71c6a8bebd6c`. Do not share it as a current preview. The Vercel project reports `live=false`; no production deployment has been made.
 - [ ] Create and verify a fresh protected development preview only after the remaining release checks are complete and the owner authorises preview deployment.
 
 ## Live data status
