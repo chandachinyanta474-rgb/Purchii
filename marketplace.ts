@@ -36,6 +36,7 @@ export type Product = {
   listingStatus?: string;
   cartItemId?: string;
   vehicle?: VehicleDetails;
+  vehicleVerified?: boolean;
 };
 
 export type SellerProfile = {
