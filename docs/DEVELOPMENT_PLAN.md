@@ -92,7 +92,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 ### Build and preview
 - [x] Browser-safe Supabase URL and publishable key are configured for Vercel Preview deployments from `development` only; production variables remain untouched.
 - [x] GitHub CI workflow was changed to run typecheck and production build on development pushes and pull requests.
-- [x] GitHub Actions typecheck and production build passed on development commit `8c4b2a0af75f55184a7bd11556a77130406793cf`.
+- [x] GitHub Actions typecheck and production build passed on development commit `d238c50aec0b73f3bb7f1433e4a6db7a88ae31ce`.
 - [ ] A fresh Vercel preview is still blocked: the team reached Vercel's limit of more than 100 deployment API requests in 24 hours. Vercel returned `payment_required` and a 24-hour retry window. No production deployment was made. The latest available Vercel deployment is an older failed build and does not contain the checked source; do not share it as a usable preview.
 - [ ] Re-run typecheck/build and deploy a fresh development preview when the deployment limit clears. Do not share a failed deployment as a usable preview.
 
