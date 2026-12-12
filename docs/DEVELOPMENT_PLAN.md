@@ -24,6 +24,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] Customer profile name/phone, saved addresses, wishlist and cart items use Supabase account records when signed in.
 - [x] Verified-purchase reviews are submitted against delivered order items; review eligibility is enforced by RLS.
 - [x] Buyer returns/refunds are submitted as order-linked support requests; refunds are not automatically executed.
+- [x] In-app notifications cover order events, seller applications, vehicle enquiries, reviews and support status changes; external email/SMS delivery is still unconfigured.
 - [x] Homepage featured rotation reads the live published catalogue and labels the fallback imagery as illustrative when no seller listings exist.
 
 ### Seller onboarding and catalogue
@@ -72,7 +73,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 
 ### Database and security
 - [x] Dedicated PURCHII Supabase project: `fqvnzybospdtjkjuyyqk`, Frankfurt (`eu-central-1`), PostgreSQL 17, healthy.
-- [x] Nineteen public marketplace tables have RLS enabled, including seller application documents, cross-device cart items and vehicle enquiries.
+- [x] Twenty public marketplace tables have RLS enabled, including seller application documents, cross-device cart items and vehicle enquiries.
 - [x] Private seller-document bucket and public product-image bucket have separate access models.
 - [x] Anonymous access cannot place orders, review seller documents, archive listings, read orders or read private seller documents.
 - [x] Verified authenticated column privileges: customers cannot change profile role; sellers cannot publish/feature listings or activate/verify stores; sellers can edit permitted product price/stock and store-detail fields.
@@ -105,4 +106,4 @@ The PURCHII database currently contains zero products, zero published listings a
 11. Obtain explicit owner approval before any production deployment.
 
 ## Migration and environment notes
-The initial schema and least-privilege grants are applied to the dedicated PURCHII Supabase project. Follow-up applied migrations cover profile-role protection, private seller verification documents, seller application submission, admin document review/approval (including approval of every submitted document), document replacement, and seller listing/store column privileges. Vercel Preview variables point to the dedicated project only. Never expose service-role or secret keys in browser variables.
+The initial schema and least-privilege grants are applied to the dedicated PURCHII Supabase project. Follow-up applied migrations cover profile-role protection, private seller verification documents, seller application submission, admin document review/approval (including approval of every submitted document), document replacement, and seller listing/store column privileges and in-app notification triggers. Vercel Preview variables point to the dedicated project only. Never expose service-role or secret keys in browser variables.
