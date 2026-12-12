@@ -361,9 +361,9 @@ function ProfilePage() {
   const [saved,setSaved]=useState(false);
   const [userId,setUserId]=useState('');
   const [saving,setSaving]=useState(false);
-  useEffect(()=>{if(!supabaseConfigured||!supabase)return;supabase.auth.getUser().then(async({data,error})=>{if(error||!data.user)return;setUserId(data.user.id);const {data:profile}=await supabase.from('profiles').select('full_name,phone').eq('id',data.user.id).maybeSingle();if(profile){setForm(current=>({...current,name:profile.full_name??current.name,phone:profile.phone??current.phone}));}});},[]);
+  useEffect(()=>{const client=supabase;if(!supabaseConfigured||!client)return;client.auth.getUser().then(async({data,error})=>{if(error||!data.user)return;setUserId(data.user.id);const {data:profile}=await client.from('profiles').select('full_name,phone').eq('id',data.user.id).maybeSingle();if(profile){setForm(current=>({...current,name:profile.full_name??current.name,phone:profile.phone??current.phone}));}});},[]);
   const update=(key:keyof typeof initial,value:string)=>{setForm(current=>({...current,[key]:value}));setSaved(false);};
-  const save=async()=>{setSaving(true);try{writeStorage('purchii-customer-profile',form);if(supabaseConfigured&&supabase&&userId){const {error}=await supabase.from('profiles').update({full_name:form.name,phone:form.phone}).eq('id',userId);if(error)throw error;}setSaved(true);}catch(err){setSaved(false);window.console?.error?.(err);}finally{setSaving(false);}};
+  const save=async()=>{setSaving(true);try{writeStorage('purchii-customer-profile',form);const client=supabase;if(supabaseConfigured&&client&&userId){const {error}=await client.from('profiles').update({full_name:form.name,phone:form.phone}).eq('id',userId);if(error)throw error;}setSaved(true);}catch(err){setSaved(false);window.console?.error?.(err);}finally{setSaving(false);}};
   return <div className="account-panel"><p className="eyebrow">{supabaseConfigured&&userId?'Account profile':'Guest profile · Local prototype'}</p><h2>Keep your delivery details handy.</h2><p className="panel-lede">{supabaseConfigured&&userId?'Your name and phone are saved to your PURCHII profile. Your default town remains local until address sync is connected.':'These details stay in this browser. Create a secure account after the dedicated PURCHII authentication service is connected.'}</p><div className="profile-fields"><Field label="Full name" value={form.name} onChange={v=>update('name',v)} placeholder="Your full name"/><Field label="Phone number" value={form.phone} onChange={v=>update('phone',v)} placeholder="+260..."/><Field label="Default town" value={form.town} onChange={v=>update('town',v)} placeholder="Lusaka"/></div>{saved&&<p className="saved-message"><CheckCircle2 size={16}/> {supabaseConfigured&&userId?'Profile saved to your PURCHII account.':'Profile saved in this browser.'}</p>}<div className="account-action-row"><button className="button button-copper" type="button" onClick={save} disabled={saving}>{saving?'Saving…':'Save details'} <Check size={16}/></button><Link className="button button-light" to="/wishlist">View wishlist <Heart size={16}/></Link></div></div>;
 }
 
@@ -518,7 +518,7 @@ function PortalStat({ label, value, delta, positive, icon }: { label: string; va
 function SellerProducts() {
   const [sellerProducts,setSellerProducts]=useState<Product[]>(()=>readStorage<Product[]>('purchii-seller-products',[]));
   const [error,setError]=useState('');
-  const update=async(id:number,key:'price'|'stock',value:number)=>{const product=sellerProducts.find(item=>item.id===id);if(product?.remoteId&&supabase){const patch=key==='price'?{price_zmw:Math.max(0,value)}:{quantity_available:Math.max(0,value)};const {error:remoteError}=await supabase.from('products').update(patch).eq('id',product.remoteId);if(remoteError){setError(remoteError.message);return;}}const next=sellerProducts.map(item=>item.id===id?{...item,[key]:Math.max(0,value)}:item);setSellerProducts(next);writeStorage('purchii-seller-products',next);setError('');};
+  const update=async(id:number,key:'price'|'stock',value:number)=>{const product=sellerProducts.find(item=>item.id===id);if(product?.remoteId&&supabase){const patch=key==='price'?{price_zmw:Math.max(0,value)}:{quantity_available:Math.max(0,value)};const {error:remoteError}=await client.from('products').update(patch).eq('id',product.remoteId);if(remoteError){setError(remoteError.message);return;}}const next=sellerProducts.map(item=>item.id===id?{...item,[key]:Math.max(0,value)}:item);setSellerProducts(next);writeStorage('purchii-seller-products',next);setError('');};
   const archive=async(id:number)=>{const product=sellerProducts.find(item=>item.id===id);if(product?.remoteId&&supabase){const {error:remoteError}=await supabase.from('products').update({status:'archived'}).eq('id',product.remoteId);if(remoteError){setError(remoteError.message);return;}}const next=sellerProducts.filter(item=>item.id!==id);setSellerProducts(next);writeStorage('purchii-seller-products',next);setError('');};
   const exportCsv=()=>{const rows=[['Product','Category','Price ZMW','Stock','Status'],...sellerProducts.map(product=>[product.name,product.category,String(product.price),String(product.stock),'Draft'])];const csv=rows.map(row=>row.map(value=>'"'+value.replace(/"/g,'""')+'"').join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='purchii-inventory-drafts.csv';link.click();URL.revokeObjectURL(url);};
   return <><div className="workspace-actions"><div><p className="eyebrow">Catalogue · Local drafts</p><h2>Products and inventory</h2><p className="workspace-lede">Edit draft price and stock. Synced drafts update PURCHII when the backend is enabled; listings remain unpublished.</p></div><Link className="button button-copper" to="/seller-portal/products/new"><Plus size={17}/> Add product</Link></div>
@@ -545,12 +545,12 @@ function NewSellerProduct() {
       const {data:{user},error:userError}=await supabase.auth.getUser();
       if(userError)throw userError;
       if(!user)throw new Error('Sign in before uploading a seller image.');
-      const {data:store,error:storeError}=await supabase.from('stores').select('id').eq('owner_id',user.id).eq('status','active').maybeSingle();
+      const {data:store,error:storeError}=await client.from('stores').select('id').eq('owner_id',user.id).eq('status','active').maybeSingle();
       if(storeError)throw storeError;
       if(!store)throw new Error('Your seller store must be approved before uploading listing images.');
       const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'-');
       const path=user.id+'/'+Date.now()+'-'+safeName;
-      const {error:uploadError}=await supabase.storage.from('product-images').upload(path,file,{contentType:file.type,upsert:false});
+      const {error:uploadError}=await client.storage.from('product-images').upload(path,file,{contentType:file.type,upsert:false});
       if(uploadError)throw uploadError;
       const {data}=supabase.storage.from('product-images').getPublicUrl(path);
       setImagePath(path);
@@ -559,7 +559,7 @@ function NewSellerProduct() {
     finally{setUploading(false);}
   };
   const isVehicle = form.category === 'Cars & Vehicles';
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!form.name.trim() || !form.category || !Number.isFinite(Number(form.price)) || Number(form.price) <= 0 || !form.description.trim() || !Number.isFinite(Number(form.stock)) || Number(form.stock) < 0 || (form.imageUrl.trim() && !/^https?:\/\//i.test(form.imageUrl.trim())) || (isVehicle && (!form.make.trim() || !form.model.trim() || !Number.isInteger(Number(form.year)) || Number(form.year) < 1950 || Number(form.year) > 2100 || (form.mileage.trim() && (!Number.isFinite(Number(form.mileage)) || Number(form.mileage) < 0)))) ) {
       setError('Check the product title, price, stock, image URL and required vehicle details.'); return;
@@ -569,9 +569,10 @@ function NewSellerProduct() {
     const sellerId = sellerName.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'my-store';
     const image = form.imageUrl.trim() || (isVehicle ? images.car : images.boutique);
     let remoteId:string|undefined;
-    if(supabaseConfigured&&supabase){
+    const client=supabase;
+    if(supabaseConfigured&&client){
       try{
-        const {data:{user},error:userError}=await supabase.auth.getUser();
+        const {data:{user},error:userError}=await client.auth.getUser();
         if(userError)throw userError;
         if(user){
           const {data:store,error:storeError}=await supabase.from('stores').select('id').eq('owner_id',user.id).eq('status','active').maybeSingle();
@@ -588,7 +589,7 @@ function NewSellerProduct() {
             remoteId=created.id;
             try{
               if(isVehicle){
-                const {error:vehicleError}=await supabase.from('vehicle_details').insert({
+                const {error:vehicleError}=await client.from('vehicle_details').insert({
                   product_id:remoteId,make:form.make.trim(),model:form.model.trim(),year:Number(form.year),
                   mileage_km:form.mileage?Number(form.mileage):null,
                   fuel_type:form.fuel.toLowerCase(),transmission:form.transmission.toLowerCase(),
@@ -598,7 +599,7 @@ function NewSellerProduct() {
                 if(vehicleError)throw vehicleError;
               }
               if(imagePath){
-                const {error:imageError}=await supabase.from('product_images').insert({product_id:remoteId,storage_path:imagePath,alt_text:form.name.trim(),sort_order:0});
+                const {error:imageError}=await client.from('product_images').insert({product_id:remoteId,storage_path:imagePath,alt_text:form.name.trim(),sort_order:0});
                 if(imageError)throw imageError;
               }
             }catch(detailError){
@@ -618,7 +619,7 @@ function NewSellerProduct() {
       town: application.location || 'Zambia', category: form.category,
       subcategory: isVehicle ? 'Cars' : 'New listing', price: Number(form.price),
       image, secondaryImage: image, note: isVehicle ? form.year + ' · ' + form.transmission + ' · ' + form.fuel : 'Seller listing',
-      stock: Math.max(0, Number(form.stock) || 0), verified: false, condition: form.condition,
+      stock: Math.max(0, Number(form.stock) || 0), verified: false, condition: form.condition as 'New'|'Pre-owned',
       description: form.description.trim(), variations: [], rating: 0, reviews: 0,
       delivery: isVehicle ? 'Viewing and collection arranged with seller' : 'Seller to confirm before purchase',
       returnPolicy: isVehicle ? 'Vehicle sale subject to independent inspection and written agreement.' : 'Seller policy to be confirmed before purchase.',
