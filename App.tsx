@@ -220,6 +220,7 @@ function HomePage() {
     const lineKey=String(source.id)+':';
     const current=readCart();
     const existing=current.find(item=>item.cartLineKey===lineKey);
+    if(existing&&existing.quantity>=source.stock){showToast('Only '+source.stock+' unit(s) are available for this listing.');return;}
     const next=existing?current.map(item=>item.cartLineKey===lineKey?{...item,quantity:item.quantity+1}:item):[...current,{...source,quantity:1,cartLineKey:lineKey,selectedVariations:{}}];
     writeCart(next);setCartItems(next);
     showToast(`${product.name} added to your bag`);
