@@ -97,3 +97,43 @@ revoke all on function public.create_vehicle_enquiry(uuid,text,text,text,text,ti
 grant execute on function public.create_vehicle_enquiry(uuid,text,text,text,text,timestamptz) to authenticated;
 revoke all on function public.update_vehicle_enquiry_status(uuid,text) from public,anon;
 grant execute on function public.update_vehicle_enquiry_status(uuid,text) to authenticated;
+
+alter table public.vehicle_enquiries add column if not exists seller_response text;
+
+create or replace function public.update_vehicle_enquiry(
+  p_enquiry_id uuid,
+  p_status text,
+  p_preferred_viewing_at timestamptz default null,
+  p_seller_response text default null
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then raise exception 'Sign in before updating a vehicle enquiry'; end if;
+  if p_status not in ('contacted','viewing_scheduled','closed','spam') then
+    raise exception 'Invalid enquiry status';
+  end if;
+  if p_status='viewing_scheduled' and p_preferred_viewing_at is null then
+    raise exception 'A viewing date and time are required';
+  end if;
+  if not public.is_marketplace_admin() and not exists (
+    select 1 from public.vehicle_enquiries e
+    join public.stores s on s.id=e.store_id
+    where e.id=p_enquiry_id and s.owner_id=auth.uid() and s.status='active'
+  ) then
+    raise exception 'You can only update enquiries assigned to your store';
+  end if;
+  update public.vehicle_enquiries
+  set status=p_status,
+      preferred_viewing_at=coalesce(p_preferred_viewing_at,preferred_viewing_at),
+      seller_response=coalesce(nullif(trim(p_seller_response),''),seller_response),
+      updated_at=now()
+  where id=p_enquiry_id;
+  if not found then raise exception 'Vehicle enquiry not found'; end if;
+end;
+$$;
+revoke all on function public.update_vehicle_enquiry(uuid,text,timestamptz,text) from public,anon;
+grant execute on function public.update_vehicle_enquiry(uuid,text,timestamptz,text) to authenticated;
