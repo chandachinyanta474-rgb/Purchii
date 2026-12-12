@@ -1,6 +1,10 @@
 name: PURCHII CI
 
 on:
+  push:
+    branches: [development]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
