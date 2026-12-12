@@ -300,13 +300,15 @@ function HomePage() {
             {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
-        <div className="mobile-search container">
+        <form className="mobile-search container" onSubmit={handleSearch}>
           <Search size={18} strokeWidth={1.8} />
           <input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} onFocus={() => setSearchFocused(true)} placeholder="Search PURCHII" aria-label="Search PURCHII" />
-        </div>
+          <button type="submit" aria-label="Submit search"><ArrowUpRight size={18} /></button>
+        </form>
         <AnimatePresence>
           {isMenuOpen && (
             <motion.div className="mobile-menu" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
+              <button type="button" onClick={() => setCategory('Cars')}>Shop cars & vehicles</button>
               <button type="button" onClick={() => setCategory('Tech')}>Shop tech</button>
               <button type="button" onClick={() => setCategory('Fashion')}>Shop fashion</button>
               <button type="button" onClick={() => navigate('/sell')}>Sell on PURCHII</button>
