@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import { MarketplaceRoutes } from './MarketplacePages';
 import {
   ArrowUpRight,
@@ -73,8 +73,8 @@ const categories: Category[] = [
 ];
 
 const products: Product[] = [
-  { id: 6, name: 'Toyota Corolla 1.8', seller: 'Copperbelt Motors', town: 'Kitwe', price: 185000, category: 'Cars', image: images.car, secondaryImage: images.carAlt, note: '2018 · Automatic · Petrol · Used' },
-  { id: 7, name: 'Premium SUV', seller: 'City Auto Zambia', town: 'Lusaka', price: 420000, category: 'Cars', image: images.carAlt, secondaryImage: images.car, note: '2020 · Automatic · Diesel · Used' },
+  { id: 101, name: 'Toyota Corolla 1.8', seller: 'Copperbelt Motors', town: 'Kitwe', price: 185000, category: 'Cars', image: images.car, secondaryImage: images.carAlt, note: '2018 · Automatic · Petrol · Used' },
+  { id: 102, name: 'Premium SUV', seller: 'City Auto Zambia', town: 'Lusaka', price: 420000, category: 'Cars', image: images.carAlt, secondaryImage: images.car, note: '2020 · Automatic · Diesel · Used' },
   {
     id: 1,
     name: 'Galaxy A55 5G',
@@ -152,6 +152,8 @@ const sellers: Seller[] = [
 const formatPrice = (price: number) => `K ${price.toLocaleString('en-ZM')}`;
 
 function HomePage() {
+  const navigate = useNavigate();
+  const [heroIndex, setHeroIndex] = useState(0);
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
@@ -185,6 +187,14 @@ function HomePage() {
     );
   }, [activeCategory, searchQuery]);
 
+  const featuredProduct = visibleProducts.length ? visibleProducts[heroIndex % visibleProducts.length] : products[0];
+
+  useEffect(() => {
+    if (visibleProducts.length < 2) return;
+    const rotation = window.setInterval(() => setHeroIndex((current) => (current + 1) % visibleProducts.length), 5000);
+    return () => window.clearInterval(rotation);
+  }, [visibleProducts.length]);
+
   const cartTotal = cartItems.reduce((total, item) => total + item.price, 0);
 
   const showToast = (message: string) => {
@@ -205,12 +215,13 @@ function HomePage() {
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSearchFocused(false);
-    scrollTo('trending');
+    navigate(searchQuery.trim() ? `/search?q=${encodeURIComponent(searchQuery.trim())}` : '/browse');
   };
 
   const setCategory = (category: string) => {
     setActiveCategory(category);
-    scrollTo('trending');
+    const routeCategory: Record<string, string> = { Cars: 'Cars & Vehicles', Tech: 'Phones & Technology', Fashion: 'Fashion & Clothing', Home: 'Home & Living', Appliances: 'Electronics & Appliances', Wholesale: 'Business & Wholesale' };
+    navigate(category === 'All' ? '/browse' : `/category/${encodeURIComponent(routeCategory[category] ?? category)}`);
   };
 
   return (
@@ -256,8 +267,8 @@ function HomePage() {
           <nav className="desktop-nav" aria-label="Primary navigation">
             <button type="button" onClick={() => scrollTo('categories')}>Categories</button>
             <button type="button" onClick={() => scrollTo('sell')}>Sell</button>
-            <button type="button" onClick={() => showToast('Account sign-in is coming in the next stage')}>Account</button>
-            <button className="cart-link" type="button" onClick={() => setIsCartOpen(true)}>Cart <span>{cartItems.length}</span></button>
+            <button type="button" onClick={() => navigate('/account')}>Account</button>
+            <button className="cart-link" type="button" onClick={() => navigate('/cart')}>Cart <span>{cartItems.length}</span></button>
           </nav>
           <button className="mobile-menu-button" type="button" onClick={() => setIsMenuOpen((open) => !open)} aria-label="Toggle menu">
             {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
@@ -272,8 +283,8 @@ function HomePage() {
             <motion.div className="mobile-menu" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
               <button type="button" onClick={() => setCategory('Tech')}>Shop tech</button>
               <button type="button" onClick={() => setCategory('Fashion')}>Shop fashion</button>
-              <button type="button" onClick={() => scrollTo('sell')}>Sell on PURCHII</button>
-              <button type="button" onClick={() => setIsCartOpen(true)}>Your bag ({cartItems.length})</button>
+              <button type="button" onClick={() => navigate('/sell')}>Sell on PURCHII</button>
+              <button type="button" onClick={() => navigate('/cart')}>Your bag ({cartItems.length})</button>
             </motion.div>
           )}
         </AnimatePresence>
@@ -286,15 +297,15 @@ function HomePage() {
             <h1>Know who<br />you&apos;re buying<br /><em>from.</em></h1>
             <p className="hero-description">Cars, everyday products and trusted local sellers — with clear prices in Kwacha.</p>
             <div className="hero-actions">
-              <button className="button button-copper" type="button" onClick={() => scrollTo('trending')}>Shop now <ArrowUpRight size={18} /></button>
-              <button className="button button-light" type="button" onClick={() => scrollTo('sell')}>Sell on PURCHII</button>
+              <button className="button button-copper" type="button" onClick={() => navigate('/browse')}>Shop now <ArrowUpRight size={18} /></button>
+              <button className="button button-light" type="button" onClick={() => navigate('/sell')}>Sell on PURCHII</button>
             </div>
             <div className="hero-proof"><BadgeCheck size={18} /><span>Local sellers, transparent prices</span></div>
           </div>
           <div className="hero-visual">
-            <motion.img style={{ y: heroImageY }} src={images.hero} alt="Smartphone displayed on a wooden stand" />
+            <motion.img key={featuredProduct.id} style={{ y: heroImageY }} src={featuredProduct.image} alt={featuredProduct.name} />
             <div className="hero-visual-overlay" />
-            <div className="hero-product-tag"><span>Featured category</span><strong>Find your next car</strong><small>Explore vehicle listings across Zambia</small></div>
+            <button className="hero-product-tag" type="button" onClick={() => navigate(`/product/${featuredProduct.id}`)}><span>Featured {featuredProduct.category}</span><strong>{featuredProduct.name}</strong><small>{formatPrice(featuredProduct.price)} · {featuredProduct.town}</small></button>
             <div className="hero-location-tag"><MapPin size={14} /> Lusaka delivery</div>
             <div className="hero-circle-text">LOCAL<br />FINDS<br /><span>✳</span></div>
           </div>
@@ -356,7 +367,7 @@ function HomePage() {
         </section>
 
         <section className="seller-section container section-spacing" id="sell">
-          <div className="seller-intro"><p className="eyebrow">The people behind the products</p><h2>Good things come<br />with a name.</h2><p>Every seller brings a story, a place and a point of view. Browse with confidence, then come back for the people you trust.</p><button className="button button-copper" type="button" onClick={() => showToast('Seller registration opens soon')}>Start selling <ArrowUpRight size={18} /></button></div>
+          <div className="seller-intro"><p className="eyebrow">The people behind the products</p><h2>Good things come<br />with a name.</h2><p>Every seller brings a story, a place and a point of view. Browse with confidence, then come back for the people you trust.</p><button className="button button-copper" type="button" onClick={() => navigate('/sell')}>Start selling <ArrowUpRight size={18} /></button></div>
           <div className="seller-list">{sellers.map((seller, index) => <SellerCard key={seller.name} seller={seller} index={index} />)}</div>
         </section>
 
@@ -370,7 +381,7 @@ function HomePage() {
 
         <section className="sell-banner container section-spacing">
           <div><p className="eyebrow">For independent sellers</p><h2>Put your best work<br /><em>in the right hands.</em></h2></div>
-          <div><p>Join a marketplace built to make local commerce feel considered, clear and easy to grow.</p><button className="button button-dark" type="button" onClick={() => showToast('Seller registration opens soon')}>Sell on PURCHII <ArrowUpRight size={18} /></button></div>
+          <div><p>Join a marketplace built to make local commerce feel considered, clear and easy to grow.</p><button className="button button-dark" type="button" onClick={() => navigate('/sell')}>Sell on PURCHII <ArrowUpRight size={18} /></button></div>
         </section>
       </main>
 
@@ -379,7 +390,7 @@ function HomePage() {
           <div className="footer-brand"><button className="wordmark wordmark-light" type="button" onClick={() => scrollTo('top')}>PURCHII<span>.</span></button><p>Discover. Shop. Enjoy.</p><small>Made for Zambia, with room to go further.</small></div>
           <div className="footer-column"><strong>Shop</strong><button type="button" onClick={() => scrollTo('categories')}>Categories</button><button type="button" onClick={() => scrollTo('trending')}>Trending</button><button type="button" onClick={() => showToast('Collections are being curated')}>Collections</button></div>
           <div className="footer-column"><strong>Sell</strong><button type="button" onClick={() => scrollTo('sell')}>Register</button><button type="button" onClick={() => showToast('Seller guide is coming soon')}>Seller guide</button><button type="button" onClick={() => showToast('Fees are shared during onboarding')}>Fees</button></div>
-          <div className="footer-column"><strong>Help</strong><button type="button" onClick={() => showToast('Order tracking is coming in Stage 2')}>Track order</button><button type="button" onClick={() => showToast('Returns support is coming in Stage 2')}>Returns</button><button type="button" onClick={() => showToast('Support is opening soon')}>Contact</button></div>
+          <div className="footer-column"><strong>Help</strong><button type="button" onClick={() => navigate('/account/orders')}>Track order</button><button type="button" onClick={() => navigate('/policies')}>Returns</button><button type="button" onClick={() => navigate('/support')}>Contact</button></div>
         </div>
         <div className="footer-bottom container"><span>© 2026 PURCHII</span><span>Prices in Zambian Kwacha</span><span>Built for local commerce</span></div>
       </footer>
@@ -388,8 +399,8 @@ function HomePage() {
         <button type="button" onClick={() => scrollTo('top')}><Store size={19} /><span>Home</span></button>
         <button type="button" onClick={() => scrollTo('categories')}><Search size={19} /><span>Browse</span></button>
         <button type="button" onClick={() => setIsCartOpen(true)}><ShoppingBag size={19} /><span>Cart {cartItems.length > 0 && `(${cartItems.length})`}</span></button>
-        <button type="button" onClick={() => showToast('Orders are coming in Stage 2')}><Truck size={19} /><span>Orders</span></button>
-        <button type="button" onClick={() => showToast('Account sign-in is coming in the next stage')}><UserRound size={19} /><span>Me</span></button>
+        <button type="button" onClick={() => navigate('/account/orders')}><Truck size={19} /><span>Orders</span></button>
+        <button type="button" onClick={() => navigate('/account')}><UserRound size={19} /><span>Me</span></button>
       </nav>
 
       <AnimatePresence>
