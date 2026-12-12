@@ -300,7 +300,20 @@ function WishlistPage() {
 }
 
 function ReviewsPage() { return <div className="account-panel"><p className="eyebrow">Your voice matters</p><h2>Reviews</h2><div className="empty-panel"><Heart size={23} /><p>Reviews for delivered orders will appear here.</p><Link className="text-button" to="/account/orders">View delivered orders <ArrowUpRight size={15} /></Link></div></div>; }
-function ReturnsPage() { return <div className="account-panel"><p className="eyebrow">Support</p><h2>Returns and refunds</h2><p className="panel-lede">Choose an order, item and reason. A support conversation is opened for the buyer and seller to follow.</p><div className="return-steps"><span><b>01</b> Pick an order</span><span><b>02</b> Tell us what happened</span><span><b>03</b> Choose refund or exchange</span></div><Link className="button button-copper" to="/support">Start a return request <ArrowUpRight size={16} /></Link></div>; }
+function ReturnsPage() {
+  const orders=readOrders();
+  const [orderId,setOrderId]=useState(orders[0]?.id??'');
+  const [item,setItem]=useState(orders[0]?.items[0]?.name??'');
+  const [reason,setReason]=useState('Item arrived damaged');
+  const [resolution,setResolution]=useState('Refund');
+  const [message,setMessage]=useState('');
+  const [saved,setSaved]=useState(false);
+  const selectedOrder=orders.find(order=>order.id===orderId);
+  const submit=(event:FormEvent<HTMLFormElement>)=>{event.preventDefault();if(!selectedOrder)return;const requests=readStorage<Array<Record<string,string>>>('purchii-return-requests',[]);writeStorage('purchii-return-requests',[{id:'RET-'+Date.now(),orderId,item,reason,resolution,message,createdAt:new Date().toISOString(),status:'Saved locally'},...requests]);setSaved(true);};
+  return <div className="account-panel"><p className="eyebrow">Returns and refunds</p><h2>Tell us what needs attention.</h2><p className="panel-lede">Choose an order and record your preferred resolution. This creates a local request only; it does not contact a seller or payment provider.</p>
+    {orders.length ? <form className="workspace-card settings-form" onSubmit={submit}><label className="field"><span>Order</span><select value={orderId} onChange={e=>{setOrderId(e.target.value);setItem(orders.find(order=>order.id===e.target.value)?.items[0]?.name??'');setSaved(false);}}>{orders.map(order=><option value={order.id} key={order.id}>{order.id} · {order.placedAt}</option>)}</select></label><label className="field"><span>Item</span><select value={item} onChange={e=>setItem(e.target.value)}>{(selectedOrder?.items??[]).map((entry,index)=><option key={index}>{entry.name}</option>)}</select></label><label className="field"><span>Reason</span><select value={reason} onChange={e=>setReason(e.target.value)}>{['Item arrived damaged','Wrong item received','Not as described','Missing item','Other'].map(x=><option key={x}>{x}</option>)}</select></label><label className="field"><span>Preferred resolution</span><select value={resolution} onChange={e=>setResolution(e.target.value)}><option>Refund</option><option>Exchange</option><option>Repair</option><option>Seller contact</option></select></label><label className="field"><span>Additional details</span><textarea value={message} onChange={e=>{setMessage(e.target.value);setSaved(false);}} placeholder="Describe the issue and any steps already taken."/></label><button className="button button-copper" type="submit">Save return request <ArrowUpRight size={16}/></button>{saved&&<p className="saved-message"><CheckCircle2 size={16}/> Request saved locally. No seller has been notified.</p>}</form> : <EmptyState title="No orders available for a return." text="Your local checkout orders will appear here. Live order history requires a customer account." action={<Link className="button button-light" to="/browse">Browse marketplace</Link>}/>}
+  </div>;
+}
 
 function SupportPage() {
   const [open,setOpen]=useState('delivery');
