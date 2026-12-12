@@ -658,7 +658,7 @@ function NewSellerProduct() {
                   mileage_km:form.mileage?Number(form.mileage):null,
                   fuel_type:form.fuel.toLowerCase(),transmission:form.transmission.toLowerCase(),
                   body_type:form.bodyType,engine_capacity:form.engineCapacity.trim()||null,
-                  colour:form.colour.trim()||null,viewing_town:application.location.split(',')[0].trim()||'Zambia'
+                  colour:form.colour.trim()||null,viewing_town:sellerTown.split(',')[0].trim()||'Zambia'
                 });
                 if(vehicleError)throw vehicleError;
               }
@@ -671,7 +671,6 @@ function NewSellerProduct() {
               throw detailError;
             }
           }
-        }
       }catch(remoteError){
         if(imagePath)await client.storage.from('product-images').remove([imagePath]);
         setError(remoteError instanceof Error?remoteError.message:'Unable to sync this draft to PURCHII.');
