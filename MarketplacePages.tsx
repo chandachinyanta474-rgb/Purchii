@@ -540,7 +540,7 @@ function NewSellerProduct() {
   const [error, setError] = useState('');
   const [uploading,setUploading]=useState(false);
   const [imagePath,setImagePath]=useState('');
-  const update = (key: string, value: string) => setForm(current => ({...current,[key]:value}));
+  const update = (key: string, value: string) => { if(key==='imageUrl'&&!uploading)setImagePath(''); setForm(current => ({...current,[key]:value})); };
   const uploadImage = async (file:File) => {
     setError('');
     const client=supabase;
@@ -568,8 +568,8 @@ function NewSellerProduct() {
   const variations=[...(form.sizes.trim()? [{label:'Size',options:form.sizes.split(',').map(value=>value.trim()).filter(Boolean)}]:[]),...(form.colours.trim()? [{label:'Colour',options:form.colours.split(',').map(value=>value.trim()).filter(Boolean)}]:[])];
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!form.name.trim() || !form.category || !Number.isFinite(Number(form.price)) || Number(form.price) <= 0 || !form.description.trim() || !Number.isFinite(Number(form.stock)) || Number(form.stock) < 0 || (form.imageUrl.trim() && !/^https?:\/\//i.test(form.imageUrl.trim())) || (isVehicle && (!form.make.trim() || !form.model.trim() || !Number.isInteger(Number(form.year)) || Number(form.year) < 1950 || Number(form.year) > 2100 || (form.mileage.trim() && (!Number.isFinite(Number(form.mileage)) || Number(form.mileage) < 0)))) ) {
-      setError('Check the product title, price, stock, image URL and required vehicle details.'); return;
+    if ((supabaseConfigured&&form.imageUrl.trim()&&!imagePath) || !form.name.trim() || !form.category || !Number.isFinite(Number(form.price)) || Number(form.price) <= 0 || !form.description.trim() || !Number.isFinite(Number(form.stock)) || Number(form.stock) < 0 || (form.imageUrl.trim() && !/^https?:\/\//i.test(form.imageUrl.trim())) || (isVehicle && (!form.make.trim() || !form.model.trim() || !Number.isInteger(Number(form.year)) || Number(form.year) < 1950 || Number(form.year) > 2100 || (form.mileage.trim() && (!Number.isFinite(Number(form.mileage)) || Number(form.mileage) < 0)))) ) {
+      setError(supabaseConfigured&&form.imageUrl.trim()&&!imagePath?'Upload images through the secure image uploader when the PURCHII backend is enabled.':'Check the product title, price, stock, image URL and required vehicle details.'); return;
     }
     if(!application.store.trim()){setError('Complete your seller application and add a store name before creating a listing draft.');return;}
     const sellerName = application.store;
