@@ -141,5 +141,5 @@ export const readCart = (): CartLine[] => {
 
 export const writeCart = (cart: CartLine[]) => writeStorage('purchii-cart', cart);
 
-export const readOrders = () => readStorage<DemoOrder[]>('purchii-orders', demoOrders);
+export const readOrders = () => readStorage<DemoOrder[]>('purchii-orders', []);
 export const writeOrders = (orders: DemoOrder[]) => writeStorage('purchii-orders', orders);
