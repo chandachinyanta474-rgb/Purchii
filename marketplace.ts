@@ -51,6 +51,7 @@ export type SellerProfile = {
   rating: number;
   reviews: number;
   verified: boolean;
+  sellerType?: 'individual'|'business'|'dealership';
   delivery: string;
   returnPolicy: string;
 };
