@@ -407,7 +407,7 @@ function HomePage() {
 
         <section className="trending-section container section-spacing" id="trending">
           <div className="section-heading">
-            <div><p className="eyebrow">Curated for you</p><h2>{activeCategory === 'All' ? 'Trending this week' : `Best of ${activeCategory}`}</h2></div>
+            <div><p className="eyebrow">Discover the catalogue</p><h2>{activeCategory === 'All' ? (supabaseConfigured?'Featured and recently added':'Preview catalogue') : `Browse ${activeCategory}`}</h2></div>
             <div className="section-controls">
               <div className="filter-pills" aria-label="Product category filters">
                 {['All', 'Cars', 'Tech', 'Fashion', 'Home'].map((filter) => <button key={filter} className={activeCategory === filter ? 'is-active' : ''} type="button" onClick={() => setCategory(filter)}>{filter}</button>)}
