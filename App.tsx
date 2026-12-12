@@ -18,7 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { FormEvent, ReactNode, useEffect, useMemo, useState } from 'react';
-import { products as marketplaceProducts, writeCart } from './marketplace';
+import { CartLine, products as marketplaceProducts, readCart, writeCart } from './marketplace';
 
 type Product = {
   id: number;
@@ -158,31 +158,12 @@ function HomePage() {
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
-  const [cartItems, setCartItems] = useState<Product[]>(() => {
-    try {
-      const saved = localStorage.getItem('purchii-cart');
-      const parsed = saved ? JSON.parse(saved) as Array<{ id: number; quantity?: number }> : [];
-      return parsed.flatMap((entry) => {
-        const item = marketplaceProducts.find((product) => product.id === entry.id);
-        if (!item || item.vehicle) return [];
-        return Array.from({ length: Math.max(1, entry.quantity ?? 1) }, () => ({ id: item.id, name: item.name, seller: item.seller, town: item.town, price: item.price, category: item.category, image: item.image, secondaryImage: item.secondaryImage, note: item.note }));
-      });
-    } catch {
-      return [];
-    }
-  });
+  const [cartItems, setCartItems] = useState<CartLine[]>(() => readCart());
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [toast, setToast] = useState('');
-  useEffect(() => {
-    const quantities = cartItems.reduce<Record<number, number>>((count, item) => ({ ...count, [item.id]: (count[item.id] ?? 0) + 1 }), {});
-    const sharedCart = Object.entries(quantities).flatMap(([id, quantity]) => {
-      const product = marketplaceProducts.find((item) => item.id === Number(id));
-      return product && !product.vehicle ? [{ ...product, quantity }] : [];
-    });
-    writeCart(sharedCart);
-  }, [cartItems]);
+  
   const { scrollY } = useScroll();
   const heroImageY = useTransform(scrollY, [0, 600], [0, 24]);
 
@@ -221,7 +202,8 @@ function HomePage() {
     return () => window.clearInterval(rotation);
   }, [visibleProducts.length]);
 
-  const cartTotal = cartItems.reduce((total, item) => total + item.price, 0);
+  const cartTotal = cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
+  const cartCount = cartItems.reduce((total,item)=>total+item.quantity,0);
 
   const showToast = (message: string) => {
     setToast(message);
@@ -233,7 +215,13 @@ function HomePage() {
       showToast('Vehicle listings are handled by seller enquiry, not the shopping bag.');
       return;
     }
-    setCartItems((items) => [...items, product]);
+    const source=marketplaceProducts.find(item=>item.id===product.id);
+    if(!source)return;
+    const lineKey=String(source.id)+':';
+    const current=readCart();
+    const existing=current.find(item=>item.cartLineKey===lineKey);
+    const next=existing?current.map(item=>item.cartLineKey===lineKey?{...item,quantity:item.quantity+1}:item):[...current,{...source,quantity:1,cartLineKey:lineKey,selectedVariations:{}}];
+    writeCart(next);setCartItems(next);
     showToast(`${product.name} added to your bag`);
   };
 
@@ -298,7 +286,7 @@ function HomePage() {
             <button type="button" onClick={() => scrollTo('categories')}>Categories</button>
             <button type="button" onClick={() => scrollTo('sell')}>Sell</button>
             <button type="button" onClick={() => navigate('/account')}>Account</button>
-            <button className="cart-link" type="button" onClick={() => navigate('/cart')}>Cart <span>{cartItems.length}</span></button>
+            <button className="cart-link" type="button" onClick={() => navigate('/cart')}>Cart <span>{cartCount}</span></button>
           </nav>
           <button className="mobile-menu-button" type="button" onClick={() => setIsMenuOpen((open) => !open)} aria-label="Toggle menu">
             {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
@@ -316,7 +304,7 @@ function HomePage() {
               <button type="button" onClick={() => setCategory('Tech')}>Shop tech</button>
               <button type="button" onClick={() => setCategory('Fashion')}>Shop fashion</button>
               <button type="button" onClick={() => navigate('/sell')}>Sell on PURCHII</button>
-              <button type="button" onClick={() => navigate('/cart')}>Your bag ({cartItems.length})</button>
+              <button type="button" onClick={() => navigate('/cart')}>Your bag ({cartCount})</button>
             </motion.div>
           )}
         </AnimatePresence>
@@ -437,7 +425,7 @@ function HomePage() {
       <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
         <button type="button" onClick={() => scrollTo('top')}><Store size={19} /><span>Home</span></button>
         <button type="button" onClick={() => scrollTo('categories')}><Search size={19} /><span>Browse</span></button>
-        <button type="button" onClick={() => navigate('/cart')}><ShoppingBag size={19} /><span>Cart {cartItems.length > 0 && `(${cartItems.length})`}</span></button>
+        <button type="button" onClick={() => navigate('/cart')}><ShoppingBag size={19} /><span>Cart {cartCount > 0 && `(${cartCount})`}</span></button>
         <button type="button" onClick={() => navigate('/account/orders')}><Truck size={19} /><span>Orders</span></button>
         <button type="button" onClick={() => navigate('/account')}><UserRound size={19} /><span>Me</span></button>
       </nav>
@@ -451,7 +439,7 @@ function HomePage() {
       </AnimatePresence>
 
       <AnimatePresence>
-        {isCartOpen && <CartDrawer items={cartItems} total={cartTotal} onClose={() => setIsCartOpen(false)} onRemove={(id) => setCartItems((items) => items.filter((item) => item.id !== id))} onCheckout={() => { setIsCartOpen(false); navigate('/cart'); }} />}
+        {isCartOpen && <CartDrawer items={cartItems} total={cartTotal} onClose={() => setIsCartOpen(false)} onRemove={(lineKey) => {const next=cartItems.filter(item=>item.cartLineKey!==lineKey);setCartItems(next);writeCart(next);}} onCheckout={() => { setIsCartOpen(false); navigate('/cart'); }} />}
       </AnimatePresence>
     </div>
   );
@@ -489,8 +477,9 @@ function ProductModal({ product, onClose, onAdd }: { product: Product; onClose: 
   return <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}><motion.div className="product-modal" initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 24, opacity: 0 }} onClick={(event) => event.stopPropagation()}><button className="modal-close" type="button" onClick={onClose} aria-label="Close product details"><X size={20} /></button><div className="modal-image"><img src={product.image} alt={product.name} /></div><div className="modal-content"><p className="eyebrow">{product.category} · Zambia marketplace preview</p><h2>{product.name}</h2><div className="modal-price">{formatPrice(product.price)}</div><p className="modal-description">A considered find from {product.seller}. This is a sample listing. Seller identity, availability and delivery have not been independently confirmed.</p><div className="modal-details"><span><Store size={16} /> Sample seller profile</span><span><Truck size={16} /> Delivery to be confirmed</span><span><RotateCcw size={16} /> Sample return terms</span></div>{isVehicle ? <button className="button button-copper full-button" type="button" onClick={() => { onClose(); navigate('/product/' + product.id); }}>View vehicle details <ArrowUpRight size={18}/></button> : <button className="button button-copper full-button" type="button" onClick={() => { onAdd(product); onClose(); }}>Add to bag <ShoppingBag size={18}/></button>}</div></motion.div></motion.div>;
 }
 
-function CartDrawer({ items, total, onClose, onRemove, onCheckout }: { items: Product[]; total: number; onClose: () => void; onRemove: (id: number) => void; onCheckout: () => void }) {
-  return <motion.div className="drawer-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}><motion.aside className="cart-drawer" initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ duration: 0.28 }} onClick={(event) => event.stopPropagation()}><div className="drawer-header"><div><p className="eyebrow">Your bag</p><h2>{items.length} {items.length === 1 ? 'item' : 'items'}</h2></div><button className="modal-close" type="button" onClick={onClose} aria-label="Close cart"><X size={20} /></button></div>{items.length > 0 ? <><div className="cart-items">{items.map((item, index) => <div className="cart-item" key={`${item.id}-${index}`}><img src={item.image} alt="" /><div><strong>{item.name}</strong><span>{item.seller}</span><b>{formatPrice(item.price)}</b></div><button type="button" onClick={() => onRemove(item.id)} aria-label={`Remove ${item.name}`}><X size={15} /></button></div>)}</div><div className="cart-summary"><div><span>Subtotal</span><strong>{formatPrice(total)}</strong></div><div><span>Delivery</span><span>Calculated at checkout</span></div><div className="cart-total"><span>Total</span><strong>{formatPrice(total)}</strong></div><button className="button button-copper full-button" type="button" onClick={onCheckout}>Continue to checkout <ArrowUpRight size={18} /></button><small>Airtel Money and MTN MoMo are planned for checkout.</small></div></> : <div className="cart-empty"><ShoppingBag size={30} /><h3>Your bag is waiting.</h3><p>Add something you love and it will appear here.</p><button className="button button-dark" type="button" onClick={onClose}>Continue shopping</button></div>}</motion.aside></motion.div>;
+function CartDrawer({ items, total, onClose, onRemove, onCheckout }: { items: CartLine[]; total: number; onClose: () => void; onRemove: (lineKey: string) => void; onCheckout: () => void }) {
+  const count=items.reduce((sum,item)=>sum+item.quantity,0);
+  return <motion.div className="drawer-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}><motion.aside className="cart-drawer" initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ duration: 0.28 }} onClick={(event) => event.stopPropagation()}><div className="drawer-header"><div><p className="eyebrow">Your bag</p><h2>{count} {count === 1 ? 'item' : 'items'}</h2></div><button className="modal-close" type="button" onClick={onClose} aria-label="Close cart"><X size={20} /></button></div>{items.length > 0 ? <><div className="cart-items">{items.map((item) => <div className="cart-item" key={item.cartLineKey??String(item.id)}><img src={item.image} alt="" /><div><strong>{item.name}</strong><span>{item.seller} · Qty {item.quantity}</span>{Object.entries(item.selectedVariations??{}).map(([key,value])=><small key={key}>{key}: {value}</small>)}<b>{formatPrice(item.price*item.quantity)}</b></div><button type="button" onClick={() => onRemove(item.cartLineKey??String(item.id)+':')} aria-label={`Remove ${item.name}`}><X size={15} /></button></div>)}</div><div className="cart-summary"><div><span>Subtotal</span><strong>{formatPrice(total)}</strong></div><div><span>Delivery</span><span>Calculated at checkout</span></div><div className="cart-total"><span>Total</span><strong>{formatPrice(total)}</strong></div><button className="button button-copper full-button" type="button" onClick={onCheckout}>Continue to checkout <ArrowUpRight size={18} /></button><small>Airtel Money and MTN MoMo are planned for checkout.</small></div></> : <div className="cart-empty"><ShoppingBag size={30} /><h3>Your bag is waiting.</h3><p>Add something you love and it will appear here.</p><button className="button button-dark" type="button" onClick={onClose}>Continue shopping</button></div>}</motion.aside></motion.div>;
 }
 
 function AppRouter() {
