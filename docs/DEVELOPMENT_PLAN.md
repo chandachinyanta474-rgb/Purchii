@@ -97,7 +97,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 
 ### Database and security
 - [x] Dedicated PURCHII Supabase project: `fqvnzybospdtjkjuyyqk`, Frankfurt (`eu-central-1`), PostgreSQL 17, healthy.
-- [x] Twenty-two public marketplace tables have RLS enabled, including seller application documents, cross-device cart items and vehicle enquiries.
+- [x] Twenty-three public marketplace tables have RLS enabled, including seller application documents, cross-device cart items and vehicle enquiries.
 - [x] Private seller-document bucket and public product-image bucket have separate access models.
 - [x] Anonymous access cannot place orders, review seller documents, archive listings, read orders or read private seller documents.
 - [x] Verified authenticated column privileges: customers cannot change profile role; sellers cannot publish/feature listings or activate/verify stores; sellers can edit permitted product price/stock and store-detail fields.
