@@ -567,7 +567,7 @@ function NewSellerProduct() {
   const isVehicle = form.category === 'Cars & Vehicles';
   const sizeOptions=[...new Set(form.sizes.split(',').map(value=>value.trim()).filter(Boolean))];
   const colourOptions=[...new Set(form.colours.split(',').map(value=>value.trim()).filter(Boolean))];
-  const variations=[...(sizeOptions.length?[{label:'Size',options:sizeOptions}]:[]),...(colourOptions.length?[{label:'Colour',options:colourOptions}]:[])];
+  const variations=isVehicle?[]:[...(sizeOptions.length?[{label:'Size',options:sizeOptions}]:[]),...(colourOptions.length?[{label:'Colour',options:colourOptions}]:[])];
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if ((supabaseConfigured&&form.imageUrl.trim()&&!imagePath) || !form.name.trim() || !form.category || !Number.isFinite(Number(form.price)) || Number(form.price) <= 0 || !form.description.trim() || !Number.isFinite(Number(form.stock)) || Number(form.stock) < 0 || (form.imageUrl.trim() && !/^https?:\/\//i.test(form.imageUrl.trim())) || (isVehicle && (!form.make.trim() || !form.model.trim() || !Number.isInteger(Number(form.year)) || Number(form.year) < 1950 || Number(form.year) > 2100 || (form.mileage.trim() && (!Number.isFinite(Number(form.mileage)) || Number(form.mileage) < 0)))) ) {
