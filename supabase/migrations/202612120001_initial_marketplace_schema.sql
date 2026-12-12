@@ -417,6 +417,7 @@ begin
     select x.product_id, sum(x.quantity)::integer as quantity
     from jsonb_to_recordset(p_items) as x(product_id uuid, quantity integer)
     group by x.product_id
+    order by x.product_id
   loop
     if v_item.product_id is null or v_item.quantity is null or v_item.quantity < 1 then
       raise exception 'Every order line requires a valid product and positive quantity';
@@ -428,6 +429,8 @@ begin
     where p.id = v_item.product_id
       and p.status = 'published'
       and s.status = 'active'
+      and p.category not in ('Cars & Vehicles','Cars','SUVs')
+      and not exists (select 1 from public.vehicle_details vd where vd.product_id = p.id)
     for update of p;
 
     if not found then
@@ -456,6 +459,7 @@ begin
     select x.product_id, sum(x.quantity)::integer as quantity
     from jsonb_to_recordset(p_items) as x(product_id uuid, quantity integer)
     group by x.product_id
+    order by x.product_id
   loop
     select p.* into v_product
     from public.products p
@@ -463,6 +467,8 @@ begin
     where p.id = v_item.product_id
       and p.status = 'published'
       and s.status = 'active'
+      and p.category not in ('Cars & Vehicles','Cars','SUVs')
+      and not exists (select 1 from public.vehicle_details vd where vd.product_id = p.id)
     for update of p;
 
     insert into public.order_items (
