@@ -1,4 +1,5 @@
 import './marketplace.css';
+import { supabase, supabaseConfigured } from './supabaseClient';
 import { FormEvent, ReactNode, useEffect, useMemo, useState } from 'react';
 import { Link, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -68,6 +69,8 @@ export function MarketplaceRoutes() {
       <Route path="checkout" element={<CustomerLayout><CheckoutPage /></CustomerLayout>} />
       <Route path="confirmation/:orderId" element={<CustomerLayout><ConfirmationPage /></CustomerLayout>} />
       <Route path="track/:orderId" element={<CustomerLayout><TrackingPage /></CustomerLayout>} />
+      <Route path="account/sign-in" element={<CustomerLayout><AuthPage mode="signin" /></CustomerLayout>} />
+      <Route path="account/sign-up" element={<CustomerLayout><AuthPage mode="signup" /></CustomerLayout>} />
       <Route path="account/*" element={<CustomerLayout><AccountPage /></CustomerLayout>} />
       <Route path="wishlist" element={<CustomerLayout><WishlistPage /></CustomerLayout>} />
       <Route path="support" element={<CustomerLayout><SupportPage /></CustomerLayout>} />
@@ -283,10 +286,39 @@ function TrackingPage() {
   return <PageContainer className="tracking-page"><Link className="back-link" to="/account/orders"><ArrowLeft size={15} /> Back to orders</Link><PageIntro eyebrow="Account · Tracking" title="Your order is on its way." description={`Order ${order.id} · ${order.seller}`} action={<span className="status-pill">{order.status}</span>} /><div className="tracking-layout"><div className="tracking-card"><div className="tracking-card-top"><div><p className="eyebrow">Delivery timeline</p><h2>From local shop to you</h2></div><Truck size={23} /></div><div className="timeline">{statusSteps.map((step, index) => <div className={`timeline-step ${index <= activeStep ? 'is-complete' : ''} ${index === activeStep ? 'is-current' : ''}`} key={step}><span className="timeline-dot">{index < activeStep ? <Check size={13} /> : index + 1}</span><div><strong>{step}</strong><small>{index === activeStep ? 'Current update' : index < activeStep ? 'Complete' : 'Coming next'}</small></div></div>)}</div></div><aside className="tracking-summary"><p className="eyebrow">Delivery details</p><div className="tracking-detail"><MapPin size={17} /><span><small>Delivering to</small><strong>{order.address}, {order.city}</strong></span></div><div className="tracking-detail"><Store size={17} /><span><small>Seller</small><strong>{order.seller}</strong></span></div><div className="tracking-detail"><Wallet size={17} /><span><small>Payment</small><strong>{order.payment}</strong></span></div><div className="summary-total"><span>Total</span><strong>{formatPrice(order.total)}</strong></div><Link className="button button-light full-button" to="/support">Need help? <CircleHelp size={17} /></Link></aside></div><div className="tracking-actions"><Link className="button button-light" to="/support">Contact support about cancellation <CircleHelp size={17} /></Link><Link className="button button-light" to="/account/returns">Request a return <RotateCcw size={17} /></Link></div></PageContainer>;
 }
 
+function AuthPage({mode}:{mode:'signin'|'signup'}) {
+  const navigate=useNavigate();
+  const [fullName,setFullName]=useState('');
+  const [email,setEmail]=useState('');
+  const [password,setPassword]=useState('');
+  const [loading,setLoading]=useState(false);
+  const [message,setMessage]=useState('');
+  const [error,setError]=useState('');
+  const submit=async(event:FormEvent<HTMLFormElement>)=>{
+    event.preventDefault();setError('');setMessage('');
+    if(!supabase){setError('Account services are not connected. The dedicated PURCHII Supabase project must be confirmed and configured first.');return;}
+    setLoading(true);
+    try{
+      if(mode==='signup'){
+        const {data,error:authError}=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName}}});
+        if(authError)throw authError;
+        if(data.session)navigate('/account');
+        else setMessage('Account request received. Check your email for a verification link before signing in.');
+      }else{
+        const {error:authError}=await supabase.auth.signInWithPassword({email,password});
+        if(authError)throw authError;
+        navigate('/account');
+      }
+    }catch(err){setError(err instanceof Error?err.message:'Unable to complete account request.');}
+    finally{setLoading(false);}
+  };
+  return <PageContainer className="account-auth-page"><Link className="back-link" to="/account"><ArrowLeft size={15}/> Back to account</Link><div className="auth-card"><p className="eyebrow">PURCHII account</p><h1>{mode==='signup'?'Create your account.':'Welcome back.'}</h1><p className="panel-lede">Keep your profile, orders and saved products together across devices once the live account service is connected.</p>{!supabaseConfigured&&<div className="settings-notice"><CircleHelp size={18}/><div><strong>Account service not configured</strong><p>Sign-up and sign-in are prepared in the code but remain disabled until the dedicated PURCHII Supabase project is confirmed.</p></div></div>}<form onSubmit={submit}>{mode==='signup'&&<Field label="Full name" value={fullName} onChange={setFullName} placeholder="Your full name"/>}<Field label="Email address" value={email} onChange={setEmail} placeholder="you@example.com"/><label className="field"><span>Password</span><input type="password" autoComplete={mode==='signup'?'new-password':'current-password'} value={password} onChange={e=>setPassword(e.target.value)} minLength={8} required placeholder="At least 8 characters"/></label>{error&&<p className="form-error">{error}</p>}{message&&<p className="saved-message">{message}</p>}<button className="button button-copper full-button" type="submit" disabled={loading||!supabaseConfigured}>{loading?'Please wait…':mode==='signup'?'Create account':'Sign in'}</button></form><p className="auth-switch">{mode==='signup'?'Already have an account?':'New to PURCHII?'} <Link to={mode==='signup'?'/account/sign-in':'/account/sign-up'}>{mode==='signup'?'Sign in':'Create an account'}</Link></p></div></PageContainer>;
+}
+
 function AccountPage() {
   const location = useLocation();
   const section = location.pathname.split('/')[2] ?? 'profile';
-  return <PageContainer className="account-page"><PageIntro eyebrow="Account" title={section === 'orders' ? 'Your orders.' : section === 'reviews' ? 'Your reviews.' : section === 'returns' ? 'Returns and refunds.' : 'Welcome back.'} description="Browse as a guest, then keep your PURCHII activity together when you are ready." action={<span className="status-pill">Guest browsing · Accounts coming soon</span>} /><div className="account-layout"><aside className="account-sidebar"><div className="account-avatar">M</div><strong>Marketplace guest</strong><span>Guest account · Lusaka</span><nav>{[['profile', 'Profile'], ['orders', 'Orders'], ['reviews', 'Reviews'], ['returns', 'Returns']].map(([key, label]) => <Link className={section === key ? 'is-active' : ''} to={key === 'profile' ? '/account' : `/account/${key}`} key={key}>{label}<ChevronRight size={15} /></Link>)}<Link to="/wishlist">Wishlist <Heart size={15} /></Link></nav></aside><div className="account-content">{section === 'orders' ? <OrderHistory /> : section === 'reviews' ? <ReviewsPage /> : section === 'returns' ? <ReturnsPage /> : <ProfilePage />}</div></div></PageContainer>;
+  return <PageContainer className="account-page"><PageIntro eyebrow="Account" title={section === 'orders' ? 'Your orders.' : section === 'reviews' ? 'Your reviews.' : section === 'returns' ? 'Returns and refunds.' : 'Welcome back.'} description="Browse as a guest, then keep your PURCHII activity together when you are ready." action={<Link className="button button-light" to="/account/sign-in">Sign in <UserRound size={17}/></Link>} /><div className="account-layout"><aside className="account-sidebar"><div className="account-avatar">M</div><strong>Marketplace guest</strong><span>Guest account · Lusaka</span><nav>{[['profile', 'Profile'], ['orders', 'Orders'], ['reviews', 'Reviews'], ['returns', 'Returns']].map(([key, label]) => <Link className={section === key ? 'is-active' : ''} to={key === 'profile' ? '/account' : `/account/${key}`} key={key}>{label}<ChevronRight size={15} /></Link>)}<Link to="/wishlist">Wishlist <Heart size={15} /></Link></nav></aside><div className="account-content">{section === 'orders' ? <OrderHistory /> : section === 'reviews' ? <ReviewsPage /> : section === 'returns' ? <ReturnsPage /> : <ProfilePage />}</div></div></PageContainer>;
 }
 
 function ProfilePage() {
