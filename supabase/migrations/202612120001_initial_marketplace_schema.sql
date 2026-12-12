@@ -124,6 +124,14 @@ create table public.order_items (
   created_at timestamptz not null default now()
 );
 
+-- One order may contain items from multiple stores. This join table lets each seller
+-- read the shared order header without exposing other sellers' orders.
+create table public.order_sellers (
+  order_id uuid not null references public.orders(id) on delete cascade,
+  store_id uuid not null references public.stores(id),
+  primary key (order_id, store_id)
+);
+
 create table public.wishlists (
   user_id uuid not null references public.profiles(id) on delete cascade,
   product_id uuid not null references public.products(id) on delete cascade,
@@ -173,6 +181,7 @@ create index products_store_idx on public.products(store_id, status);
 create index vehicle_search_idx on public.vehicle_details(make, model, year, viewing_town);
 create index orders_buyer_idx on public.orders(buyer_id, created_at desc);
 create index order_items_store_idx on public.order_items(store_id, order_id);
+create index order_sellers_store_idx on public.order_sellers(store_id, order_id);
 create index applications_review_idx on public.seller_applications(document_status, created_at);
 
 create or replace function public.set_updated_at()
@@ -257,6 +266,7 @@ alter table public.vehicle_details enable row level security;
 alter table public.addresses enable row level security;
 alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
+alter table public.order_sellers enable row level security;
 alter table public.wishlists enable row level security;
 alter table public.reviews enable row level security;
 alter table public.seller_applications enable row level security;
@@ -281,17 +291,23 @@ create policy "Vehicle details follow product visibility" on public.vehicle_deta
 create policy "Store owners manage vehicle details" on public.vehicle_details for all to authenticated using (exists (select 1 from public.products p join public.stores s on s.id = p.store_id where p.id = product_id and s.owner_id = (select auth.uid())) ) with check (exists (select 1 from public.products p join public.stores s on s.id = p.store_id where p.id = product_id and s.owner_id = (select auth.uid())));
 
 create policy "Users manage their addresses" on public.addresses for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
-create policy "Buyers view their orders" on public.orders for select to authenticated using (buyer_id = (select auth.uid()));
+create policy "Buyers and participating sellers view orders" on public.orders for select to authenticated using (
+  buyer_id = (select auth.uid())
+  or exists (select 1 from public.order_sellers os join public.stores s on s.id = os.store_id where os.order_id = orders.id and s.owner_id = (select auth.uid()))
+);
 -- Direct client-side order writes are deliberately disabled. Checkout must be implemented
 -- through a server-validated transaction that recalculates prices and reserves stock.
 create policy "Buyers view their order items" on public.order_items for select to authenticated using (exists (select 1 from public.orders o where o.id = order_id and o.buyer_id = (select auth.uid())) or exists (select 1 from public.stores s where s.id = store_id and s.owner_id = (select auth.uid())));
+create policy "Store owners view their order associations" on public.order_sellers for select to authenticated using (exists (select 1 from public.stores s where s.id = store_id and s.owner_id = (select auth.uid())));
 create policy "Users manage their wishlist" on public.wishlists for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 create policy "Published reviews are public" on public.reviews for select to anon, authenticated using (status = 'published' or buyer_id = (select auth.uid()));
-create policy "Buyers create reviews" on public.reviews for insert to authenticated with check (buyer_id = (select auth.uid()) and exists (select 1 from public.orders o join public.order_items oi on oi.order_id = o.id where o.buyer_id = (select auth.uid()) and oi.id = order_item_id and oi.product_id = reviews.product_id));
+create policy "Buyers review delivered purchases" on public.reviews for insert to authenticated with check (buyer_id = (select auth.uid()) and status = 'published' and exists (select 1 from public.orders o join public.order_items oi on oi.order_id = o.id where o.buyer_id = (select auth.uid()) and o.status = 'delivered' and oi.id = order_item_id and oi.product_id = reviews.product_id));
 create policy "Users view their applications" on public.seller_applications for select to authenticated using (user_id = (select auth.uid()));
-create policy "Users submit applications" on public.seller_applications for insert to authenticated with check (user_id = (select auth.uid()));
+create policy "Users submit applications" on public.seller_applications for insert to authenticated with check (user_id = (select auth.uid()) and document_status = 'not_submitted' and review_notes is null);
 create policy "Users view their support requests" on public.support_requests for select to authenticated using (user_id = (select auth.uid()));
-create policy "Users create support requests" on public.support_requests for insert to authenticated with check (user_id = (select auth.uid()));
+create policy "Users create support requests" on public.support_requests for insert to authenticated with check (
+  user_id = (select auth.uid()) and (order_id is null or exists (select 1 from public.orders o where o.id = order_id and o.buyer_id = (select auth.uid())))
+);
 
 -- Admin console access is based on trusted app_metadata, never a client-editable profile field.
 create policy "Admins manage profiles" on public.profiles for all to authenticated using (public.is_marketplace_admin()) with check (public.is_marketplace_admin());
@@ -302,6 +318,7 @@ create policy "Admins manage vehicle details" on public.vehicle_details for all 
 create policy "Admins manage addresses" on public.addresses for all to authenticated using (public.is_marketplace_admin()) with check (public.is_marketplace_admin());
 create policy "Admins manage orders" on public.orders for all to authenticated using (public.is_marketplace_admin()) with check (public.is_marketplace_admin());
 create policy "Admins manage order items" on public.order_items for all to authenticated using (public.is_marketplace_admin()) with check (public.is_marketplace_admin());
+create policy "Admins manage order seller associations" on public.order_sellers for all to authenticated using (public.is_marketplace_admin()) with check (public.is_marketplace_admin());
 create policy "Admins manage wishlists" on public.wishlists for all to authenticated using (public.is_marketplace_admin()) with check (public.is_marketplace_admin());
 create policy "Admins manage reviews" on public.reviews for all to authenticated using (public.is_marketplace_admin()) with check (public.is_marketplace_admin());
 create policy "Admins manage seller applications" on public.seller_applications for all to authenticated using (public.is_marketplace_admin()) with check (public.is_marketplace_admin());
@@ -311,7 +328,7 @@ grant usage on schema public to anon, authenticated;
 grant select on public.stores, public.products, public.product_images, public.vehicle_details, public.reviews to anon, authenticated;
 grant select, insert, update on public.profiles to authenticated;
 grant select, insert, update, delete on public.stores, public.products, public.product_images, public.vehicle_details, public.addresses, public.wishlists to authenticated;
-grant select on public.orders, public.order_items to authenticated;
+grant select on public.orders, public.order_items, public.order_sellers to authenticated;
 -- RLS policies below restrict write access on these tables to trusted admins.
 -- Buyers and sellers cannot write order headers/items directly from the browser.
 grant insert, update, delete on public.orders, public.order_items, public.seller_applications, public.support_requests, public.reviews to authenticated;
