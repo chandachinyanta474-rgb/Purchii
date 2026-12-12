@@ -74,8 +74,8 @@ const categories: Category[] = [
 ];
 
 const products: Product[] = [
-  { id: 101, name: 'Toyota Corolla 1.8', seller: 'Copperbelt Motors', town: 'Kitwe', price: 185000, category: 'Cars', image: images.car, secondaryImage: images.carAlt, note: '2018 · Automatic · Petrol · Used' },
-  { id: 102, name: 'Premium SUV', seller: 'City Auto Zambia', town: 'Lusaka', price: 420000, category: 'Cars', image: images.carAlt, secondaryImage: images.car, note: '2020 · Automatic · Diesel · Used' },
+  { id: 101, name: 'Toyota Corolla 1.8', seller: 'Copperbelt Motors', town: 'Kitwe', price: 185000, category: 'Cars', image: images.car, secondaryImage: images.car, note: '2018 · Automatic · Petrol · Used' },
+  { id: 102, name: 'Premium SUV', seller: 'City Auto Zambia', town: 'Lusaka', price: 420000, category: 'Cars', image: images.carAlt, secondaryImage: images.carAlt, note: '2020 · Automatic · Diesel · Used' },
   {
     id: 1,
     name: 'Galaxy A55 5G',
@@ -469,7 +469,7 @@ function ProductCard({ product, index, onSelect, onAdd }: { product: Product; in
         <div className="product-meta"><span>{product.category}</span><span><Store size={14} /> Seller profile</span></div>
         <button className="product-name" type="button" onClick={() => onSelect(product)}>{product.name}</button>
         <p className="product-seller">{product.seller} · {product.town}</p>
-        <div className="product-bottom"><div><strong>{formatPrice(product.price)}</strong><small>{product.note}</small></div>{product.category === 'Cars & Vehicles' ? <button className="add-button" type="button" onClick={() => onSelect(product)} aria-label={`View ${product.name}`}><ArrowUpRight size={18} /></button> : <button className="add-button" type="button" onClick={() => onAdd(product)} aria-label={`Add ${product.name} to cart`}><Plus size={18} /></button>}</div>
+        <div className="product-bottom"><div><strong>{formatPrice(product.price)}</strong><small>{product.note}</small></div>{product.category === 'Cars' || product.category === 'Cars & Vehicles' ? <button className="add-button" type="button" onClick={() => onSelect(product)} aria-label={`View ${product.name}`}><ArrowUpRight size={18} /></button> : <button className="add-button" type="button" onClick={() => onAdd(product)} aria-label={`Add ${product.name} to cart`}><Plus size={18} /></button>}</div>
       </div>
     </motion.article>
   );
