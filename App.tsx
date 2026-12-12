@@ -337,7 +337,7 @@ function HomePage() {
               <button type="button" onClick={() => setCategory('Cars')}>Shop cars & vehicles</button>
               <button type="button" onClick={() => setCategory('Tech')}>Shop tech</button>
               <button type="button" onClick={() => setCategory('Fashion')}>Shop fashion</button>
-              <button type="button" onClick={() => navigate('/sell')}>{homepageContent?.secondary_cta_text??'Sell on PURCHII'}</button>
+              <button type="button" onClick={() => navigate('/sell')}>Sell on PURCHII</button>
               <button type="button" onClick={() => navigate('/cart')}>Your bag ({cartCount})</button>
             </motion.div>
           )}
@@ -352,7 +352,7 @@ function HomePage() {
             <p className="hero-description">{homepageContent?.hero_description??'Shop phones, electronics, fashion, home essentials and vehicles from Zambian sellers.'}</p>
             <div className="hero-actions">
               <button className="button button-copper" type="button" onClick={() => navigate('/browse')}>{homepageContent?.primary_cta_text??'Shop now'} <ArrowUpRight size={18} /></button>
-              <button className="button button-light" type="button" onClick={() => navigate('/sell')}>Sell on PURCHII</button>
+              <button className="button button-light" type="button" onClick={() => navigate('/sell')}>{homepageContent?.secondary_cta_text??'Sell on PURCHII'}</button>
             </div>
             <div className="hero-proof"><BadgeCheck size={18} /><span>{featuredIsLive?`Published seller listings · availability confirmed by each seller`:supabaseConfigured?`Illustrative preview · no live seller listings yet`:`Preview catalogue · sellers not yet verified`}</span></div>
           </div>
