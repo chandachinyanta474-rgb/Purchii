@@ -257,7 +257,7 @@ function HomePage() {
   return (
     <div className="app-shell">
       <div className="announcement-bar">
-        <span>Shop local. Discover vehicles and products across Zambia.</span>
+        <span>PURCHII preview · Sample listings and prices · Vehicles and products across Zambia.</span>
         <button type="button" onClick={() => scrollTo('trust')}>Why PURCHII <ArrowUpRight size={14} /></button>
       </div>
 
@@ -327,7 +327,7 @@ function HomePage() {
           <div className="hero-copy">
             <p className="eyebrow light"><span className="eyebrow-dot" /> Zambia's considered marketplace</p>
             <h1>Know who<br />you&apos;re buying<br /><em>from.</em></h1>
-            <p className="hero-description">Cars, everyday products and trusted local sellers — with clear prices in Kwacha.</p>
+            <p className="hero-description">Cars, everyday products and local seller profiles — in a marketplace built for Zambia.</p>
             <div className="hero-actions">
               <button className="button button-copper" type="button" onClick={() => navigate('/browse')}>Shop now <ArrowUpRight size={18} /></button>
               <button className="button button-light" type="button" onClick={() => navigate('/sell')}>Sell on PURCHII</button>
@@ -406,15 +406,15 @@ function HomePage() {
         </section>
 
         <section className="seller-section container section-spacing" id="sell">
-          <div className="seller-intro"><p className="eyebrow">The people behind the products</p><h2>Good things come<br />with a name.</h2><p>Every seller brings a story, a place and a point of view. Browse with confidence, then come back for the people you trust.</p><button className="button button-copper" type="button" onClick={() => navigate('/sell')}>Start selling <ArrowUpRight size={18} /></button></div>
+          <div className="seller-intro"><p className="eyebrow">The people behind the products</p><h2>Good things come<br />with a name.</h2><p>Every seller profile should show who is behind a listing. The current catalogue is sample data; seller identities are not yet verified.</p><button className="button button-copper" type="button" onClick={() => navigate('/sell')}>Start selling <ArrowUpRight size={18} /></button></div>
           <div className="seller-list">{sellers.map((seller, index) => <SellerCard key={seller.name} seller={seller} index={index} />)}</div>
         </section>
 
         <section className="trust-section" id="trust">
           <div className="trust-grid container">
-            <TrustItem icon={<Store size={21} />} title="Seller checks" text="See who sells, where they are and how they deliver." />
-            <TrustItem icon={<Truck size={21} />} title="Delivery, made clear" text="Know the fee and the estimate before you pay." />
-            <TrustItem icon={<RotateCcw size={21} />} title="Returns in writing" text="The policy is shown before you choose to buy." />
+            <TrustItem icon={<Store size={21} />} title="Seller information" text="Seller profiles are shown clearly; sample sellers are not yet verified." />
+            <TrustItem icon={<Truck size={21} />} title="Delivery details" text="Final delivery fees and timelines must be confirmed by each seller." />
+            <TrustItem icon={<RotateCcw size={21} />} title="Returns in writing" text="Sample return terms are placeholders pending seller agreements." />
           </div>
         </section>
 
@@ -462,7 +462,7 @@ function ProductCard({ product, index, onSelect, onAdd }: { product: Product; in
     <motion.article className="product-card" initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.4, delay: index * 0.06 }}>
       <button className="product-image-wrap" type="button" onClick={() => onSelect(product)} aria-label={`View ${product.name}`}>
         <img className="product-image-primary" src={product.image} alt={product.name} />
-        <span className="product-badge">{product.category === 'Wholesale' ? 'Bulk ready' : 'Local pick'}</span>
+        <span className="product-badge">'Sample listing'</span>
         <span className="product-heart"><Heart size={16} /></span>
       </button>
       <div className="product-info">
