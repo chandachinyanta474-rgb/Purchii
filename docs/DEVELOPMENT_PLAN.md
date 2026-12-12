@@ -20,8 +20,9 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] Live product detail pages can load directly from a shared product UUID.
 - [x] Seller listings can be added to the cart; live checkout calls the atomic `place_order` RPC, requires a signed-in buyer and uses cash on delivery only.
 - [x] Live orders can be viewed in the buyer's cross-device order history, confirmation and tracking pages.
-- [ ] Customer address book and wishlist are still local-browser workflows and must be migrated to database-backed account records.
-- [ ] Homepage featured product content still needs a real seller catalogue feed; no real products exist yet.
+- [x] Customer profile name/phone, saved addresses and wishlist use Supabase account records when signed in.
+- [x] Verified-purchase reviews are submitted against delivered order items; review eligibility is enforced by RLS.
+- [x] Homepage featured rotation reads the live published catalogue and labels the fallback imagery as illustrative when no seller listings exist.
 
 ### Seller onboarding and catalogue
 - [x] Seller applications are persisted for signed-in applicants; approved active stores are required before seller catalogue access.
@@ -38,9 +39,10 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 ### Admin and trust
 - [x] Admin console is guarded by signed-in profile role `admin`; unauthorised users are denied.
 - [x] Admin overview counts live applications, draft listings, orders and support requests.
-- [x] Admin seller queue displays private documents, creates time-limited signed URLs and calls admin-only document-review and seller-approval RPCs.
+- [x] Admin seller queue displays private documents, creates time-limited signed URLs and calls admin-only document-review and seller-approval RPCs. Store activation requires approval of the NRC, proof of address and every other document the applicant uploaded.
 - [x] Admin product queue approves or rejects seller listings through the server-side moderation RPC.
 - [x] Admin order queue reads live orders; support queue can update request status.
+- [x] Buyer return/refund requests are written to the live support queue and linked to the originating order.
 - [x] Database permissions prevent ordinary users from changing their profile role, activating stores, publishing/featuring products or changing store ownership.
 - [ ] A first trusted admin account still needs to be bootstrapped manually after the owner creates a PURCHII account. Do not add a public self-service admin-registration path.
 - [ ] Add persistent audit events for all admin document, seller, listing and support decisions.
@@ -76,17 +78,17 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 ### Build and preview
 - [x] Browser-safe Supabase URL and publishable key are configured for Vercel Preview deployments from `development` only; production variables remain untouched.
 - [x] GitHub CI workflow was changed to run typecheck and production build on development pushes and pull requests.
-- [ ] Latest source changes have not yet received a successful build verification. The most recent Vercel build failed on Supabase client nullability errors; those references were corrected, but Vercel's deployment API then reported a 24-hour deployment creation limit. GitHub Actions has not returned a workflow run yet.
+- [ ] Latest source changes have not yet received a successful build verification. An earlier CI run failed because a seller analytics metric component was missing; that component and the subsequent Supabase nullability errors have been corrected. GitHub Actions has not returned a run for the latest commits, and Vercel's deployment API reported a 24-hour deployment creation limit. Do not treat the last successful preview as containing the newest source.
 - [ ] Re-run typecheck/build and deploy a fresh development preview when the deployment limit clears. Do not share a failed deployment as a usable preview.
 
 ## Live data status
-The PURCHII database currently contains zero products, zero published listings and zero active stores. This is not a reason to insert fabricated stock. The marketplace will populate when real sellers and dealerships register, submit documents, receive approval, and upload their own catalogues.
+The PURCHII database currently contains zero products, zero published listings and zero active stores. The homepage and browse pages now query the live catalogue; no fabricated stock is inserted. This is not a reason to insert fabricated stock. The marketplace will populate when real sellers and dealerships register, submit documents, receive approval, and upload their own catalogues.
 
 ## Remaining work before genuine end-to-end release
-1. Finish customer account profile, address book and wishlist persistence.
+1. Finish cart persistence across devices, customer profile defaults and review/return notification follow-through.
 2. Complete product edit/image management and vehicle verification evidence.
 3. Finish live admin audit log, categories, homepage merchandising, commissions and seller package settings.
-4. Add order cancellation/dispute, returns/refunds and customer notification flows.
+4. Add order cancellation, dispute resolution, refund execution and customer/seller notification flows. Return requests currently enter the admin support queue; no refund is processed automatically.
 5. Confirm payment provider approval for Zambia marketplace/split payouts; implement sandbox, webhook signature verification, reconciliation and settlement ledger only after approval.
 6. Define delivery zones, rates, seller fulfilment SLAs and courier integrations.
 7. Complete privacy notice, terms, seller agreement, returns policy and Zambia regulatory/business readiness checks.
@@ -96,4 +98,4 @@ The PURCHII database currently contains zero products, zero published listings a
 11. Obtain explicit owner approval before any production deployment.
 
 ## Migration and environment notes
-The initial schema and least-privilege grants are applied to the dedicated PURCHII Supabase project. Follow-up applied migrations cover profile-role protection, private seller verification documents, seller application submission, admin document review/approval, document replacement, and seller listing/store column privileges. Vercel Preview variables point to the dedicated project only. Never expose service-role or secret keys in browser variables.
+The initial schema and least-privilege grants are applied to the dedicated PURCHII Supabase project. Follow-up applied migrations cover profile-role protection, private seller verification documents, seller application submission, admin document review/approval (including approval of every submitted document), document replacement, and seller listing/store column privileges. Vercel Preview variables point to the dedicated project only. Never expose service-role or secret keys in browser variables.
