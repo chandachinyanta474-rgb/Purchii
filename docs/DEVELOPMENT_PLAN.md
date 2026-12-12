@@ -113,7 +113,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 The PURCHII database currently contains zero products, zero published listings, zero active stores and zero orders. The managed category table contains ten active categories. The homepage and browse pages now query the live catalogue; no fabricated stock is inserted. This is not a reason to insert fabricated stock. The marketplace will populate when real sellers and dealerships register, submit documents, receive approval, and upload their own catalogues.
 
 ## Remaining work before genuine end-to-end release
-1. Finish cart persistence edge cases, customer profile defaults and review/return notification follow-through.
+1. [x] Cart persistence uses canonical live product IDs across homepage, browse, product detail and checkout; listings with variants must be opened to select options before carting. Customer profile defaults no longer assume Lusaka, sign-up requires a name, and support/review receipt and moderation events notify buyers.
 2. Exercise vehicle verification evidence submission and admin review with dedicated seller/admin test accounts.
 3. Finish homepage campaign scheduling, commissions and seller package settings; category and editorial featured-listing controls are now database-backed.
 4. Add cancellation requests after seller acceptance, dispute resolution, refund execution and remaining customer/seller notification follow-through. Early-stage buyer cancellation is implemented; return requests still enter the admin support queue and no refund is processed automatically.
