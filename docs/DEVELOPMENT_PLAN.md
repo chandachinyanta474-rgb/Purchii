@@ -101,7 +101,7 @@ The PURCHII database currently contains zero products, zero published listings a
 
 ## Remaining work before genuine end-to-end release
 1. Finish cart persistence edge cases, customer profile defaults and review/return notification follow-through.
-2. Complete multi-image management and vehicle verification evidence.
+2. Exercise vehicle verification evidence submission and admin review with dedicated seller/admin test accounts.
 3. Finish live admin audit log, categories, homepage merchandising, commissions and seller package settings.
 4. Add order cancellation, dispute resolution, refund execution and customer/seller notification flows. Return requests currently enter the admin support queue; no refund is processed automatically.
 5. Confirm payment provider approval for Zambia marketplace/split payouts; implement sandbox, webhook signature verification, reconciliation and settlement ledger only after approval.
