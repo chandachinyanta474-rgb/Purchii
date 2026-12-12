@@ -159,3 +159,11 @@ This checkpoint records read-only checks performed against the dedicated PURCHII
 
 
 - Read-only schema inspection confirmed `update_seller_listing_content` and `update_vehicle_enquiry` exist as authenticated-only SECURITY DEFINER functions, with anonymous execution revoked. The vehicle-enquiry INSERT policy restricts submissions to live vehicles and matching store/product IDs. These checks confirm live objects exist, not that all original migration source files are recoverable.
+
+
+## Latest verification — 12 December 2026
+
+- Development commit `3f1e4733d5c559f6945d43e02881680fc1c5c1ea` passed GitHub Actions run `49019205793` (TypeScript check and Vite production build).
+- Homepage copy scheduling migration `20261212195603_schedule_homepage_content` is applied. Read-only checks confirmed both schedule columns, the end-after-start constraint, anonymous read access for display, and no anonymous execution of the admin scheduling RPC.
+- Security linter: zero critical security findings. The current database has 25 SECURITY DEFINER functions, all with an empty search path; none is executable by `anon`. Fifteen are intentionally callable by `authenticated` for guarded marketplace workflows, and all fifteen inspected bodies include an authenticated identity or administrator guard. The linter still reports 44 multiple-permissive-policy performance warnings, mainly where admin visibility overlaps with owner/customer access. These require careful per-table review and real-account tests before any consolidation.
+- Browser journeys and account-to-account isolation remain unverified because no dedicated buyer, seller and first admin test accounts have been created. The latest READY Vercel preview remains the preserved earlier build; do not treat it as containing these latest changes.
