@@ -218,6 +218,7 @@ function HomePage() {
     const source=marketplaceProducts.find(item=>item.id===product.id);
     if(!source)return;
     const lineKey=String(source.id)+':';
+    if(source.stock<1){showToast('This listing is currently out of stock.');return;}
     const current=readCart();
     const existing=current.find(item=>item.cartLineKey===lineKey);
     if(existing&&existing.quantity>=source.stock){showToast('Only '+source.stock+' unit(s) are available for this listing.');return;}
