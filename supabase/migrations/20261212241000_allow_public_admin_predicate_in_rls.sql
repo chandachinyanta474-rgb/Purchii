@@ -1,0 +1,1 @@
+grant execute on function public.is_marketplace_admin() to anon, authenticated;
