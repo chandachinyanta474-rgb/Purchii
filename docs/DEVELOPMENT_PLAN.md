@@ -35,6 +35,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] Seller CSV imports create draft records. They do not automatically publish to customers.
 - [x] Seller portal is guarded by signed-in seller role and an active store.
 - [x] Seller portal includes live vehicle lead inbox and viewing appointment updates.
+- [x] Vehicle listings accept private registration and ownership document uploads, with optional inspection reports.
 - [x] Seller product inventory, price/stock edits, archive action, full listing editor, store settings, order assignments and analytics use live database records. Editing a published listing returns it to admin review.
 - [ ] Add multi-image galleries and more detailed variant/attribute editing; the current seller editor supports the primary image, description, category, price, stock, condition and structured vehicle fields.
 - [ ] Sellers need a secure workflow to request correction of already-approved verification documents through support/admin review.
@@ -44,6 +45,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] Admin overview counts live applications, draft listings, orders and support requests.
 - [x] Admin seller queue displays private documents, creates time-limited signed URLs and calls admin-only document-review and seller-approval RPCs. Store activation requires approval of the NRC, proof of address and every other document the applicant uploaded.
 - [x] Admin product queue approves or rejects seller listings through the server-side moderation RPC.
+- [x] Admin vehicle checks queue reviews private registration, ownership and optional inspection documents; server-side publication checks block unverified vehicles.
 - [x] Customer review moderation queue publishes or hides verified-purchase reviews.
 - [x] Admin order queue reads live orders; support queue can update request status.
 - [x] Buyer return/refund requests are written to the live support queue and linked to the originating order.
@@ -74,8 +76,8 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] Private seller-document bucket and public product-image bucket have separate access models.
 - [x] Anonymous access cannot place orders, review seller documents, archive listings, read orders or read private seller documents.
 - [x] Verified authenticated column privileges: customers cannot change profile role; sellers cannot publish/feature listings or activate/verify stores; sellers can edit permitted product price/stock and store-detail fields.
-- [x] Critical Supabase security checks currently report no critical findings.
-- [ ] Security/performance warning review remains: authenticated-only SECURITY DEFINER RPCs are intentional guarded endpoints but need positive/negative tests; multiple permissive RLS policies and foreign-key indexing need follow-up.
+- [x] Critical Supabase security checks currently report no critical findings. Public vehicle verification is exposed through a minimal RLS-protected status table, not a SECURITY DEFINER view.
+- [ ] Security/performance warning review remains: authenticated-only SECURITY DEFINER RPCs are intentional guarded endpoints but need positive/negative tests; multiple permissive RLS policies and foreign-key indexing need follow-up. Unused anonymous SECURITY DEFINER entry points and one duplicate vehicle enquiry index have been removed.
 - [ ] Test every policy with separate customer, seller, admin and anonymous accounts, including cross-store order access and private document URLs.
 - [ ] Reconcile migration filenames in Git with the applied Supabase migration history before using Supabase CLI migration workflows. The schema has been applied directly to the dedicated project and should not be blindly replayed.
 
