@@ -14,6 +14,8 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 ## Current implementation status — 12 December 2026
 
 ### Latest development increment
+- Buyers can cancel their own unpaid orders while still in `placed` status and before any seller accepts. Stock restoration, order/seller status changes, seller notifications and the audit record are handled atomically by an authenticated owner-checked RPC. The buyer order history only offers cancellation while the order is eligible.
+- Category management is database-backed with ten initial categories, admin-only writes and public read access only for active categories. Browse filters/tabs, seller listing forms and CSV category validation now consume the managed active category list.
 - Added a buyer-owned cancellation RPC for orders still in `placed` status with pending cash-on-delivery payment. It restores stock, marks seller allocations cancelled, emits the existing seller-status notification trigger and writes an audit record. The buyer order history exposes cancellation only while eligible.
 - Added a managed marketplace category table with active/inactive visibility and admin-only write policies. The initial ten categories are seeded from the existing catalogue; the customer browse category filter and tabs now read the managed active list.
 - Seller edit workflow now supports removing existing and newly uploaded gallery images, with the retained gallery saved atomically through the existing owner-checked RPC; removed storage objects are cleaned up after the database update.
@@ -101,13 +103,13 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [ ] Re-run typecheck/build and deploy a fresh development preview when the deployment limit clears. Do not share a failed deployment as a usable preview.
 
 ## Live data status
-The PURCHII database currently contains zero products, zero published listings and zero active stores. The homepage and browse pages now query the live catalogue; no fabricated stock is inserted. This is not a reason to insert fabricated stock. The marketplace will populate when real sellers and dealerships register, submit documents, receive approval, and upload their own catalogues.
+The PURCHII database currently contains zero products, zero published listings, zero active stores and zero orders. The managed category table contains ten active categories. The homepage and browse pages now query the live catalogue; no fabricated stock is inserted. This is not a reason to insert fabricated stock. The marketplace will populate when real sellers and dealerships register, submit documents, receive approval, and upload their own catalogues.
 
 ## Remaining work before genuine end-to-end release
 1. Finish cart persistence edge cases, customer profile defaults and review/return notification follow-through.
 2. Exercise vehicle verification evidence submission and admin review with dedicated seller/admin test accounts.
 3. Finish homepage merchandising, commissions and seller package settings; category management is now database-backed.
-4. Add order cancellation, dispute resolution, refund execution and customer/seller notification flows. Return requests currently enter the admin support queue; no refund is processed automatically.
+4. Add cancellation requests after seller acceptance, dispute resolution, refund execution and remaining customer/seller notification follow-through. Early-stage buyer cancellation is implemented; return requests still enter the admin support queue and no refund is processed automatically.
 5. Confirm payment provider approval for Zambia marketplace/split payouts; implement sandbox, webhook signature verification, reconciliation and settlement ledger only after approval.
 6. Define delivery zones, rates, seller fulfilment SLAs and courier integrations.
 7. Complete privacy notice, terms, seller agreement, returns policy and Zambia regulatory/business readiness checks.
