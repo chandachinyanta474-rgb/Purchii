@@ -73,7 +73,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 
 ### Database and security
 - [x] Dedicated PURCHII Supabase project: `fqvnzybospdtjkjuyyqk`, Frankfurt (`eu-central-1`), PostgreSQL 17, healthy.
-- [x] Twenty public marketplace tables have RLS enabled, including seller application documents, cross-device cart items and vehicle enquiries.
+- [x] Twenty-one public marketplace tables have RLS enabled, including seller application documents, cross-device cart items and vehicle enquiries.
 - [x] Private seller-document bucket and public product-image bucket have separate access models.
 - [x] Anonymous access cannot place orders, review seller documents, archive listings, read orders or read private seller documents.
 - [x] Verified authenticated column privileges: customers cannot change profile role; sellers cannot publish/feature listings or activate/verify stores; sellers can edit permitted product price/stock and store-detail fields.
@@ -85,7 +85,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 ### Build and preview
 - [x] Browser-safe Supabase URL and publishable key are configured for Vercel Preview deployments from `development` only; production variables remain untouched.
 - [x] GitHub CI workflow was changed to run typecheck and production build on development pushes and pull requests.
-- [x] GitHub Actions typecheck and production build passed on development commit `59cb3bbe91448fa337588604401b68330162b884`.
+- [x] GitHub Actions typecheck and production build passed on development commit `8c4b2a0af75f55184a7bd11556a77130406793cf`.
 - [ ] A fresh Vercel preview is still blocked: the team reached Vercel's limit of more than 100 deployment API requests in 24 hours. Vercel returned `payment_required` and a 24-hour retry window. No production deployment was made. The latest available Vercel deployment is an older failed build and does not contain the checked source; do not share it as a usable preview.
 - [ ] Re-run typecheck/build and deploy a fresh development preview when the deployment limit clears. Do not share a failed deployment as a usable preview.
 
