@@ -16,6 +16,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 ### Latest development increment
 - Buyers can cancel their own unpaid orders while still in `placed` status and before any seller accepts. Stock restoration, order/seller status changes, seller notifications and the audit record are handled atomically by an authenticated owner-checked RPC. The buyer order history only offers cancellation while the order is eligible.
 - Category management is database-backed with ten initial categories, admin-only writes and public read access only for active categories. Browse filters/tabs, seller listing forms and CSV category validation now consume the managed active category list.
+- Admin can curate up to eight already-published listings for unpaid editorial featured placement. Customer browse prioritises featured listings; no sponsored-ad claim or charge is made.
 - Added a buyer-owned cancellation RPC for orders still in `placed` status with pending cash-on-delivery payment. It restores stock, marks seller allocations cancelled, emits the existing seller-status notification trigger and writes an audit record. The buyer order history exposes cancellation only while eligible.
 - Added a managed marketplace category table with active/inactive visibility and admin-only write policies. The initial ten categories are seeded from the existing catalogue; the customer browse category filter and tabs now read the managed active list.
 - Seller edit workflow now supports removing existing and newly uploaded gallery images, with the retained gallery saved atomically through the existing owner-checked RPC; removed storage objects are cleaned up after the database update.
@@ -66,7 +67,8 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [ ] A first trusted admin account still needs to be bootstrapped manually after the owner creates a PURCHII account. Do not add a public self-service admin-registration path.
 - [x] Persistent audit log records seller/store, product publication, seller and vehicle document reviews, customer reviews, order fulfilment, vehicle enquiries and support status changes. Audit details avoid storing private file paths or buyer message content.
 - [x] Admin can manage marketplace categories in a dedicated RLS-protected table: add, rename, reorder, update subcategories and hide/show categories; customer browse filters and tabs read the active managed categories.
-- [ ] Homepage merchandising, commission and seller package settings still need owner-approved business rules and live configuration.
+- [x] Admin can curate up to eight published marketplace listings for editorial featured placement; featured listings sort ahead in customer browse. This is not a paid placement and no fee is charged.
+- [ ] Homepage campaign scheduling, commission and seller package settings still need owner-approved business rules and live configuration.
 
 ### Vehicles
 - [x] Cars & Vehicles is a primary category with structured make/model/year/mileage/fuel/transmission/body-type details and search filters.
@@ -108,7 +110,7 @@ The PURCHII database currently contains zero products, zero published listings, 
 ## Remaining work before genuine end-to-end release
 1. Finish cart persistence edge cases, customer profile defaults and review/return notification follow-through.
 2. Exercise vehicle verification evidence submission and admin review with dedicated seller/admin test accounts.
-3. Finish homepage merchandising, commissions and seller package settings; category management is now database-backed.
+3. Finish homepage campaign scheduling, commissions and seller package settings; category and editorial featured-listing controls are now database-backed.
 4. Add cancellation requests after seller acceptance, dispute resolution, refund execution and remaining customer/seller notification follow-through. Early-stage buyer cancellation is implemented; return requests still enter the admin support queue and no refund is processed automatically.
 5. Confirm payment provider approval for Zambia marketplace/split payouts; implement sandbox, webhook signature verification, reconciliation and settlement ledger only after approval.
 6. Define delivery zones, rates, seller fulfilment SLAs and courier integrations.
