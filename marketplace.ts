@@ -59,7 +59,7 @@ export type DemoOrder = {
   seller: string;
   sellerId: string;
   sellerIds?: string[];
-  items: { name: string; quantity: number; price: number; image: string }[];
+  items: { name: string; quantity: number; price: number; image: string; sellerId?: string }[];
   deliveryFee: number;
   total: number;
   address: string;
