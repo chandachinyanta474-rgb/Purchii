@@ -52,6 +52,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] Sellers can create product and vehicle listings, upload listing images, and upload their own CSV. CSV supports normal products and structured vehicle rows, including optional image URLs.
 - [x] Seller CSV imports enforce a 500-row limit and validate condition, vehicle fuel, transmission and negotiable values before creating draft listings.
 - [x] Seller CSV imports create draft records. They do not automatically publish to customers.
+- [x] Admin publishing requires an active seller store and at least one uploaded product photo or HTTP(S) image URL; vehicle listings also require verified registration and ownership documents. These checks are enforced in the database, not only the interface.
 - [x] Seller portal is guarded by signed-in seller role and an active store.
 - [x] Seller portal includes live vehicle lead inbox and viewing appointment updates.
 - [x] Vehicle listings accept private registration and ownership document uploads, with optional inspection reports.
