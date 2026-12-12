@@ -156,7 +156,6 @@ function BrowsePage({ searchMode = false }: { searchMode?: boolean }) {
   const [vehicleFuel, setVehicleFuel] = useState('All fuel types');
   const [vehicleTransmission, setVehicleTransmission] = useState('All transmissions');
   const [vehicleYearFrom, setVehicleYearFrom] = useState('Any year');
-  const [vehicleBodyType, setVehicleBodyType] = useState('All body types');
   const [sort, setSort] = useState('Featured');
   const [filtersOpen, setFiltersOpen] = useState(false);
 
