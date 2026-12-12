@@ -504,7 +504,7 @@ function ProductCard({ product, index, onSelect, onAdd }: { product: Product; in
         <div className="product-meta"><span>{product.category}</span><span><Store size={14} /> Seller profile</span></div>
         <button className="product-name" type="button" onClick={() => onSelect(product)}>{product.name}</button>
         <p className="product-seller">{product.seller} · {product.town}</p>
-        <div className="product-bottom"><div><strong>{formatPrice(product.price)}</strong><small>{product.note}</small></div>{product.category === 'Cars' || product.category === 'Cars & Vehicles' ? <button className="add-button" type="button" onClick={() => onSelect(product)} aria-label={`View ${product.name}`}><ArrowUpRight size={18} /></button> : <button className="add-button" type="button" onClick={() => onAdd(product)} aria-label={`Add ${product.name} to cart`}><Plus size={18} /></button>}</div>
+        <div className="product-bottom"><div><strong>{formatPrice(product.price)}</strong><small>{product.note}</small></div>{product.category === 'Cars' || product.category === 'Cars & Vehicles' ? <button className="add-button" type="button" onClick={() => onSelect(product)} aria-label={`View ${product.name}`}><ArrowUpRight size={18} /></button> : <button className="add-button" type="button" onClick={() => onAdd(product)} aria-label={product.variations?.length?`Choose options for ${product.name}`:`Add ${product.name} to cart`}><Plus size={18} /></button>}</div>
       </div>
     </motion.article>
   );
