@@ -84,7 +84,7 @@ const products: Product[] = [
     price: 4899,
     category: 'Tech',
     image: images.phone,
-    secondaryImage: images.phoneAlt,
+    secondaryImage: images.phone,
     note: '256GB · Navy',
   },
   {
@@ -95,7 +95,7 @@ const products: Product[] = [
     price: 11250,
     category: 'Tech',
     image: images.laptop,
-    secondaryImage: images.laptopAlt,
+    secondaryImage: images.laptop,
     note: '16GB RAM · 512GB SSD',
   },
   {
@@ -106,7 +106,7 @@ const products: Product[] = [
     price: 680,
     category: 'Fashion',
     image: images.fashion,
-    secondaryImage: images.fashionAlt,
+    secondaryImage: images.fashion,
     note: 'Hand-finished · One size',
   },
   {
@@ -117,7 +117,7 @@ const products: Product[] = [
     price: 1290,
     category: 'Home',
     image: images.appliance,
-    secondaryImage: images.applianceAlt,
+    secondaryImage: images.appliance,
     note: 'Countertop · 1.2L',
   },
   {
@@ -128,7 +128,7 @@ const products: Product[] = [
     price: 3400,
     category: 'Wholesale',
     image: images.laptopAlt,
-    secondaryImage: images.laptop,
+    secondaryImage: images.laptopAlt,
     note: '10 units · Office ready',
   },
 ];
