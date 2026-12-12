@@ -33,6 +33,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] Seller onboarding uploads NRC and proof-of-address documents, with optional PACRA/dealership authority documents. Files are private and visible only to the applicant and authorised admins.
 - [x] Admin document review can approve/reject documents; seller activation is blocked until required documents and all submitted documents are approved.
 - [x] Sellers can create product and vehicle listings, upload listing images, and upload their own CSV. CSV supports normal products and structured vehicle rows, including optional image URLs.
+- [x] Seller CSV imports enforce a 500-row limit and validate condition, vehicle fuel, transmission and negotiable values before creating draft listings.
 - [x] Seller CSV imports create draft records. They do not automatically publish to customers.
 - [x] Seller portal is guarded by signed-in seller role and an active store.
 - [x] Seller portal includes live vehicle lead inbox and viewing appointment updates.
