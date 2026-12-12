@@ -39,7 +39,8 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] Seller portal includes live vehicle lead inbox and viewing appointment updates.
 - [x] Vehicle listings accept private registration and ownership document uploads, with optional inspection reports.
 - [x] Seller product inventory, price/stock edits, archive action, full listing editor, store settings, order assignments and analytics use live database records. Editing a published listing returns it to admin review.
-- [ ] Add multi-image galleries and more detailed variant/attribute editing; the current seller editor supports the primary image, description, category, price, stock, condition and structured vehicle fields.
+- [x] Sellers can upload up to six product photos; catalogue, storefront and product detail pages render the full gallery.
+- [ ] Add richer product variant/attribute editing and image removal/reordering controls; current listing editor supports title, description, category, price, stock, condition and structured vehicle fields.
 - [ ] Sellers need a secure workflow to request correction of already-approved verification documents through support/admin review.
 
 ### Admin and trust
