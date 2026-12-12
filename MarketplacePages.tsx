@@ -563,9 +563,10 @@ function AdminDashboard() {
   const listings=readStorage<Product[]>('purchii-seller-products',[]);
   const orders=readOrders();
   const support=readStorage<Array<{id:string;subject:string}>>('purchii-support-requests',[]);
+  const returns=readStorage<Array<{id:string;orderId:string;reason:string;status:string}>>('purchii-return-requests',[]);
   return <><div className="workspace-actions"><div><p className="eyebrow">Overview · Local prototype</p><h2>Marketplace operations.</h2><p className="workspace-lede">This is a local preview workspace, not a secured administrator account. Counts come only from this browser.</p></div><span className="status-pill">Not connected to live data</span></div>
-    <div className="stats-grid"><PortalStat label="Seller applications" value={application.store?'1':'0'} delta="Local application drafts" icon={<Users size={19}/>}/><PortalStat label="Saved listings" value={String(listings.length)} delta="Drafts · not published" icon={<Package size={19}/>}/><PortalStat label="Customer orders" value={String(orders.length)} delta="Local checkout records" icon={<ClipboardList size={19}/>}/><PortalStat label="Support requests" value={String(support.length)} delta="Saved in this browser" icon={<CircleHelp size={19}/>}/></div>
-    <div className="admin-queues"><QueueCard title="Seller applications" count={application.store?'1':'0'} text="Review local seller application information. No verification is granted here." to="/admin/sellers" icon={<Users size={20}/>}/><QueueCard title="Product drafts" count={String(listings.length)} text="Review saved seller drafts. They are not publicly visible." to="/admin/products" icon={<Package size={20}/>}/><QueueCard title="Support requests" count={String(support.length)} text="Review support messages recorded in this browser." to="/admin/disputes" icon={<RotateCcw size={20}/>}/></div>
+    <div className="stats-grid"><PortalStat label="Seller applications" value={application.store?'1':'0'} delta="Local application drafts" icon={<Users size={19}/>}/><PortalStat label="Saved listings" value={String(listings.length)} delta="Drafts · not published" icon={<Package size={19}/>}/><PortalStat label="Customer orders" value={String(orders.length)} delta="Local checkout records" icon={<ClipboardList size={19}/>}/><PortalStat label="Support requests" value={String(support.length+returns.length)} delta="Support and return drafts in this browser" icon={<CircleHelp size={19}/>}/></div>
+    <div className="admin-queues"><QueueCard title="Seller applications" count={application.store?'1':'0'} text="Review local seller application information. No verification is granted here." to="/admin/sellers" icon={<Users size={20}/>}/><QueueCard title="Product drafts" count={String(listings.length)} text="Review saved seller drafts. They are not publicly visible." to="/admin/products" icon={<Package size={20}/>}/><QueueCard title="Support requests" count={String(support.length+returns.length)} text="Review support messages and return requests recorded in this browser." to="/admin/disputes" icon={<RotateCcw size={20}/>}/></div>
     <section className="workspace-card"><div className="card-heading"><div><p className="eyebrow">Operational status</p><h3>What is not connected yet</h3></div></div><div className="activity-row"><span className="activity-dot activity-dot-0"/><div><strong>Authentication and admin permissions</strong><small>Requires dedicated PURCHII Supabase project and trusted admin claims.</small></div></div><div className="activity-row"><span className="activity-dot activity-dot-1"/><div><strong>Live catalogue and moderation</strong><small>Listings need persistent database storage and server-side review actions.</small></div></div><div className="activity-row"><span className="activity-dot activity-dot-2"/><div><strong>Payments and settlements</strong><small>No payment collection or seller payouts are active.</small></div></div></section>
   </>;
 }
@@ -576,6 +577,7 @@ function AdminManagementPage({view}:{view:string}) {
   const listings=readStorage<Product[]>('purchii-seller-products',[]);
   const orders=readOrders();
   const support=readStorage<Array<{id:string;subject:string;message:string;createdAt:string}>>('purchii-support-requests',[]);
+  const returnRequests=readStorage<Array<{id:string;orderId:string;reason:string;resolution:string;status:string}>>('purchii-return-requests',[]);
   const [search,setSearch]=useState('');
   const [reviewed,setReviewed]=useState<string[]>(()=>readStorage<string[]>('purchii-admin-reviewed',[]));
   const configs:Record<string,{eyebrow:string;title:string;description:string;columns:string[]}> = {
@@ -592,7 +594,7 @@ function AdminManagementPage({view}:{view:string}) {
   if(view==='sellers'&&application.store) rows=[[application.store,application.location||'Not supplied',application.status||'Draft · not submitted','Checklist prepared']];
   if(view==='products') rows=listings.map(p=>[p.name,p.seller,p.category,'Draft · not published']);
   if(view==='orders') rows=orders.map(o=>[o.id,o.seller,o.status,formatPrice(o.total)]);
-  if(view==='disputes') rows=support.map(item=>[item.id,item.subject,item.message,'Saved locally']);
+  if(view==='disputes') rows=[...support.map(item=>[item.id,item.subject,item.message,'Saved locally']),...returnRequests.map(item=>[item.id,'Return request',item.orderId+' · '+item.reason+' · '+item.resolution,item.status||'Saved locally'])];
   if(view==='categories') rows=categories.map(category=>[category.name,String(category.subcategories.length),'—','Configured']);
   if(view==='settings') rows=[['Currency','ZMW','Local default','Preview'],['Payment provider','None','Not connected','Coming soon'],['Authentication','Supabase','Project not confirmed','Blocked'],['Image storage','Supabase Storage','Project not confirmed','Blocked']];
   const filtered=rows.filter(row=>row.join(' ').toLowerCase().includes(search.toLowerCase()));
