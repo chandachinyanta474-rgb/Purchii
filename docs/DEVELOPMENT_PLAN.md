@@ -62,7 +62,7 @@ The current frontend workflows that are not connected to a confirmed backend use
 - [ ] Run Supabase security/performance advisors and verify every RLS policy and storage rule against live test accounts.
 - [ ] Configure the Vercel browser-safe variables only after project identity is confirmed.
 
-A Supabase integration project reference is present in Vercel, but it does not match any project available through the currently connected Supabase account. Its identity and ownership therefore remain unverified. Do not apply the migration or enable the frontend connection until the owner confirms that it is the dedicated PURCHII database and the correct access is available.
+A Supabase integration project reference is present in Vercel, but it does not match any project available through the currently connected Supabase account. Its identity and ownership therefore remain unverified. The Vercel project currently has no Vite-prefixed browser-safe Supabase URL/key and no backend-ready flag, so the frontend remains disconnected. Do not copy service-role, secret or database credentials into Vite variables. Do not apply the migration or enable the frontend connection until the owner confirms that this is the dedicated PURCHII database and the correct access is available.
 
 ## Remaining work before a genuine end-to-end release
 1. Confirm access to the dedicated PURCHII Supabase project and apply the reviewed migration.
