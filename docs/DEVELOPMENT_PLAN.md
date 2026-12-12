@@ -1,93 +1,99 @@
 # PURCHII development plan
 
 ## Working agreement
-- GitHub `main` remains the release branch. All current work stays on `development`.
-- Vercel deployments from `development` are private previews. Do not promote or publicly launch without explicit owner approval.
-- PURCHII must use a dedicated Supabase project. Never point it at NIRA/ZIN, ZEI-1.0, or nzeru.
-- Never put Supabase service-role keys, payment secrets, or other private credentials in browser code or Git.
-- Demo/sample listings, metrics, seller identities, reviews, and orders must be clearly labelled and must never be mistaken for live marketplace data.
+- All work remains on GitHub `development`. Keep `main` and production untouched until the owner explicitly approves release.
+- Vercel development deployments are previews only. Do not promote or publicly launch without explicit approval.
+- Use only the dedicated PURCHII Supabase project. Never connect this application to NIRA/ZIN or another project.
+- Never put Supabase service-role keys, payment secrets, private seller documents or other credentials in browser code or Git.
+- Sellers own and upload their own catalogues. PURCHII reviews listings; it does not act as the product seller.
+- Demo/sample listings, identities, prices, reviews and orders must never be represented as real activity.
+
+## Product direction
+PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product areas include phones and technology, electronics and appliances, fashion, home and living, beauty, sports, groceries, wholesale and cars/vehicles. Cars are a major vertical, not the dominant homepage category. Ordinary products use cart checkout; vehicles use structured specifications, dealership/seller checks and buyer enquiries/viewings.
 
 ## Current implementation status — 12 December 2026
 
-### Seller-owned catalogue direction
-- Sellers, not PURCHII staff, own and maintain their catalogues. Seller workspace supports an upload-your-own-CSV workflow for approved stores; imports create private draft listings for moderation.
-- CSV import requires name, category, price_zmw, quantity and description. Vehicle imports are deliberately routed through the structured vehicle form so required vehicle specifications are not lost.
-- Homepage merchandising gives technology/phones and other everyday categories equal or greater initial prominence than vehicles; vehicle listings remain a major dedicated category.
-- Hero featured-image changes use a timed crossfade/scale transition and non-vehicle-first featured ordering.
+### Customer marketplace
+- [x] Responsive storefront, category navigation, search, category and vehicle filters, sorting and product detail routes.
+- [x] Homepage hero uses a smoother crossfade/scale transition; technology and everyday categories are prioritised ahead of vehicles in the featured rotation.
+- [x] Browse catalogue reads published listings from the dedicated database when backend mode is enabled; otherwise it clearly remains a sample preview.
+- [x] Live product detail pages can load directly from a shared product UUID.
+- [x] Seller listings can be added to the cart; live checkout calls the atomic `place_order` RPC, requires a signed-in buyer and uses cash on delivery only.
+- [x] Live orders can be viewed in the buyer's cross-device order history, confirmation and tracking pages.
+- [ ] Customer address book and wishlist are still local-browser workflows and must be migrated to database-backed account records.
+- [ ] Homepage featured product content still needs a real seller catalogue feed; no real products exist yet.
 
-### Customer marketplace — frontend preview implemented
-- [x] Responsive homepage, category navigation, search, sorting and category filters.
-- [x] Featured-product carousel with matching image, title and price; manual previous/next controls.
-- [x] Product cards no longer crossfade to a different product on hover.
-- [x] Product detail pages, image gallery, local cart and wishlist.
-- [x] Vehicle category is a primary catalogue category, not a secondary accessory category.
-- [x] Checkout preview with cash-on-delivery selection only, local order confirmation and order history.
-- [x] Order tracking reflects the saved order status; unknown order references are not replaced by unrelated sample orders.
-- [x] Guest profile editor, sign-in and sign-up screens prepared for Supabase Auth.
-- [x] Local address book with create, edit, remove and default-address selection; checkout can prefill a saved address.
-- [x] Local return request, review draft and support request flows.
-- [x] Unmatched routes show a helpful recovery page rather than a blank screen.
+### Seller onboarding and catalogue
+- [x] Seller applications are persisted for signed-in applicants; approved active stores are required before seller catalogue access.
+- [x] Private seller verification bucket is configured (`seller-documents`, private, 10 MB, PDF/JPG/PNG only).
+- [x] Seller onboarding uploads NRC and proof-of-address documents, with optional PACRA/dealership authority documents. Files are private and visible only to the applicant and authorised admins.
+- [x] Admin document review can approve/reject documents; seller activation is blocked until required documents and all submitted documents are approved.
+- [x] Sellers can create product and vehicle listings, upload listing images, and upload their own CSV. CSV supports normal products and structured vehicle rows, including optional image URLs.
+- [x] Seller CSV imports create draft records. They do not automatically publish to customers.
+- [x] Seller portal is guarded by signed-in seller role and an active store.
+- [x] Seller product inventory, price/stock edits, archive action, store settings, order assignments and analytics use live database records.
+- [ ] Seller listing editing needs a fuller edit screen for descriptions, categories, attributes, image management and vehicle specs.
+- [ ] Sellers need a secure way to replace already-approved verification documents through support/admin review.
 
-### Vehicles — frontend preview implemented
-- [x] Dedicated Cars & Vehicles catalogue route and prominent homepage entry.
-- [x] Structured make, model, year, mileage, fuel, transmission and body-type fields.
-- [x] Make, model, year, mileage, fuel and transmission filters.
-- [x] Vehicle enquiry route and seller profile pages.
-- [x] Buyer warning to inspect vehicles and verify ownership documents before any deposit.
-- [x] All sample vehicle listings and seller profiles remain explicitly unverified.
+### Admin and trust
+- [x] Admin console is guarded by signed-in profile role `admin`; unauthorised users are denied.
+- [x] Admin overview counts live applications, draft listings, orders and support requests.
+- [x] Admin seller queue displays private documents, creates time-limited signed URLs and calls admin-only document-review and seller-approval RPCs.
+- [x] Admin product queue approves or rejects seller listings through the server-side moderation RPC.
+- [x] Admin order queue reads live orders; support queue can update request status.
+- [x] Database permissions prevent ordinary users from changing their profile role, activating stores, publishing/featuring products or changing store ownership.
+- [ ] A first trusted admin account still needs to be bootstrapped manually after the owner creates a PURCHII account. Do not add a public self-service admin-registration path.
+- [ ] Add persistent audit events for all admin document, seller, listing and support decisions.
+- [ ] Admin category, homepage merchandising, commission and content settings are still placeholders.
 
-### Seller workspace — local prototype implemented
-- [x] Multi-step seller application draft with saved progress and verification-document checklist.
-- [x] Payout preference only; no PINs, passwords or bank credentials collected.
-- [x] Product and vehicle listing editor with vehicle-specific attributes.
-- [x] Draft inventory list with editable price and stock and remove action.
-- [x] Seller store settings saved locally.
-- [x] Local seller order queue, status progression and dashboard metrics derived from recorded local orders.
-- [x] Analytics and payouts no longer show invented sales or balances.
-- [x] Supabase Storage upload path prepared and gated behind confirmed backend configuration and seller sign-in.
-- [x] Seller application submission can write to the database only after backend opt-in and authenticated sign-in.
+### Vehicles
+- [x] Cars & Vehicles is a primary category with structured make/model/year/mileage/fuel/transmission/body-type details and search filters.
+- [x] CSV imports can include vehicle specification columns; incomplete vehicle rows are rejected.
+- [x] Vehicles are excluded from ordinary cart checkout and use buyer enquiry/viewing flows.
+- [x] Private seller verification is required before store activation.
+- [ ] Add vehicle-specific ownership/registration/inspection evidence, admin review and buyer-facing verification status per listing.
+- [ ] Add dealership profiles, lead tracking and appointment scheduling.
 
-### Administration and trust — local preview implemented
-- [x] Admin queues are derived from local seller applications, product drafts, orders, support requests and return requests.
-- [x] Local review markers and queue search.
-- [x] Sample sellers, product ratings, order histories and sales metrics no longer masquerade as verified activity.
-- [ ] Real admin authentication, role checks and server-side moderation UI remain blocked on backend setup; server-side approval/moderation functions are staged.
-- [ ] Persistent audit log and privileged admin actions remain to be wired to the live database.
+### Payments, delivery and revenue
+- [x] Atomic cash-on-delivery order placement and multi-seller order splitting are implemented in the database.
+- [x] Sellers update only their own order assignment through a store-scoped RPC.
+- [ ] Online payments and split payouts are not integrated. Do not claim escrow or automatic vendor settlement. Select and contract with a payment provider only after confirming Zambia marketplace eligibility, fees, split settlement and dispute terms.
+- [ ] Define platform commissions, seller subscription tiers, featured placements and vehicle lead packages in admin settings.
+- [ ] Delivery fees are not yet calculated from live zones. Sellers must confirm delivery arrangements and any fee for now.
+- [ ] Courier integration, tracking events, returns/refunds workflow and settlement ledger remain outstanding.
 
-## Important preview limitations
-The current frontend workflows that are not connected to a confirmed backend use this browser's local storage. They do not sync between devices, browsers, sellers or customers. The catalogue is sample data, not confirmed stock or real prices. Delivery charges shown in the prototype are illustrative. No real payment is taken, no inventory is reserved by local checkout, and no seller application is sent to a review team unless the dedicated backend is explicitly enabled and the schema has been applied.
+### Database and security
+- [x] Dedicated PURCHII Supabase project: `fqvnzybospdtjkjuyyqk`, Frankfurt (`eu-central-1`), PostgreSQL 17, healthy.
+- [x] Fifteen public marketplace tables have RLS enabled, including seller application documents.
+- [x] Private seller-document bucket and public product-image bucket have separate access models.
+- [x] Anonymous access cannot place orders, review seller documents, archive listings, read orders or read private seller documents.
+- [x] Verified authenticated column privileges: customers cannot change profile role; sellers cannot publish/feature listings or activate/verify stores; sellers can edit permitted product price/stock and store-detail fields.
+- [x] Critical Supabase security checks currently report no critical findings.
+- [ ] Security/performance warning review remains: authenticated-only SECURITY DEFINER RPCs are intentional guarded endpoints but need positive/negative tests; multiple permissive RLS policies and foreign-key indexing need follow-up.
+- [ ] Test every policy with separate customer, seller, admin and anonymous accounts, including cross-store order access and private document URLs.
+- [ ] Reconcile migration filenames in Git with the applied Supabase migration history before using Supabase CLI migration workflows. The schema has been applied directly to the dedicated project and should not be blindly replayed.
 
-## Backend readiness and security
-- [x] Supabase browser client is prepared and accepts only a publishable/legacy anon key.
-- [x] An explicit `VITE_PURCHII_BACKEND_READY=true` opt-in is required before the client connects, preventing accidental connection to another Supabase project.
-- [x] Initial schema draft includes profiles, stores, products, vehicle details, orders, order items, multi-seller order associations, wishlists, reviews, seller applications and support requests.
-- [x] RLS policies restrict seller ownership and trusted admin actions; sellers cannot publish or feature their own listings.
-- [x] Product image bucket and per-user upload policies are staged.
-- [x] Atomic cash-on-delivery checkout RPC recalculates product prices, locks stock rows, blocks vehicles from standard cart checkout and creates multi-seller orders.
-- [x] Seller-scoped order status RPC and admin-only seller approval/listing moderation functions are staged.
-- [x] Direct browser writes to order headers/items are blocked; seller-order mapping and RLS policies are staged.
-- [x] Drafted a server-side checkout RPC that recalculates prices, locks stock and creates multi-seller orders atomically; it has not yet been applied or tested.
-- [x] Drafted a seller fulfilment RPC scoped to an explicitly owned active store; it has not yet been applied or tested.
-- [x] Create a dedicated PURCHII Supabase project in Frankfurt (`eu-central-1`); verified `ACTIVE_HEALTHY`.
-- [x] Apply the initial marketplace migration; verified 14 public tables with RLS enabled.
-- [x] Apply the least-privilege API grants migration; anonymous access is limited to catalogue reads, while orders, seller applications and private vehicle checks are not available to `anon`.
-- [x] Configure Vercel browser-safe Supabase variables for `development` branch previews only; production remains untouched.
-- [ ] Run Supabase security/performance advisors and verify every RLS policy and storage rule against live test accounts.
-- [ ] Test seller CSV import with real approved seller accounts, including duplicate rows, malformed CSVs, category validation and partial-failure recovery.
-- [ ] Configure the Vercel browser-safe variables only after project identity is confirmed.
+### Build and preview
+- [x] Browser-safe Supabase URL and publishable key are configured for Vercel Preview deployments from `development` only; production variables remain untouched.
+- [x] GitHub CI workflow was changed to run typecheck and production build on development pushes and pull requests.
+- [ ] Latest source changes have not yet received a successful build verification. The most recent Vercel build failed on Supabase client nullability errors; those references were corrected, but Vercel's deployment API then reported a 24-hour deployment creation limit. GitHub Actions has not returned a workflow run yet.
+- [ ] Re-run typecheck/build and deploy a fresh development preview when the deployment limit clears. Do not share a failed deployment as a usable preview.
 
-PURCHII now has its own dedicated Supabase project (`fqvnzybospdtjkjuyyqk`) in Frankfurt. The old Vercel Supabase integration variables remain separate; the app uses only the new Vite-prefixed URL and publishable key on the `development` preview branch, with `VITE_PURCHII_BACKEND_READY=true`. No production environment variables were changed. The security advisor flags the four authenticated SECURITY DEFINER RPCs as externally callable; each function performs an internal authenticated-user, store-owner or trusted-admin check, but these checks still require dedicated negative/positive tests. Performance advisors also report unindexed foreign keys and multiple permissive policies for follow-up review. The security advisor flags the authenticated-only SECURITY DEFINER RPCs for review; they retain internal identity, ownership or trusted-admin checks, and anonymous EXECUTE has been revoked. Never expose service-role, secret or database credentials in browser variables.
+## Live data status
+The PURCHII database currently contains zero products, zero published listings and zero active stores. This is not a reason to insert fabricated stock. The marketplace will populate when real sellers and dealerships register, submit documents, receive approval, and upload their own catalogues.
 
-## Remaining work before a genuine end-to-end release
-1. Complete and test end-to-end authentication, customer profiles, seller applications, approved stores, products, vehicle details and image uploads against the dedicated project.
-2. Replace localStorage-only catalogue, cart, checkout and order workflows with live database reads and the secure checkout RPC; keep vehicles on the enquiry/agent path rather than ordinary cart checkout.
-3. Wire seller order status updates and admin moderation to authenticated backend functions and trusted roles; test access boundaries with separate customer, seller and admin accounts.
-4. Resolve or document the Supabase security/performance advisor findings, including foreign-key indexes and policy overlap.
-5. Select and sandbox-test a Zambian payment provider; keep COD as the only active option until then.
-6. Agree delivery fees, delivery zones, returns and seller service-level rules.
-7. Add email verification, password reset, support notifications and legal documents.
-8. Run automated user-flow, mobile, accessibility, security and performance tests.
-9. Obtain explicit owner approval before any production deployment.
+## Remaining work before genuine end-to-end release
+1. Finish customer account profile, address book and wishlist persistence.
+2. Complete product edit/image management and vehicle verification evidence.
+3. Finish live admin audit log, categories, homepage merchandising, commissions and seller package settings.
+4. Add order cancellation/dispute, returns/refunds and customer notification flows.
+5. Confirm payment provider approval for Zambia marketplace/split payouts; implement sandbox, webhook signature verification, reconciliation and settlement ledger only after approval.
+6. Define delivery zones, rates, seller fulfilment SLAs and courier integrations.
+7. Complete privacy notice, terms, seller agreement, returns policy and Zambia regulatory/business readiness checks.
+8. Bootstrap the first trusted admin account manually after account creation.
+9. Run typecheck/build, browser flows, mobile/accessibility, security and performance tests with test accounts.
+10. Recruit real vendors and dealerships and test seller CSV imports with their own catalogues.
+11. Obtain explicit owner approval before any production deployment.
 
-## Database migration
-The schema in `supabase/migrations/202612120001_initial_marketplace_schema.sql` has been applied to the dedicated PURCHII project on 12 December 2026. The database currently contains structure and policies, not real catalogue or customer data. Application-level integration and security tests remain outstanding.
+## Migration and environment notes
+The initial schema and least-privilege grants are applied to the dedicated PURCHII Supabase project. Follow-up applied migrations cover profile-role protection, private seller verification documents, seller application submission, admin document review/approval, document replacement, and seller listing/store column privileges. Vercel Preview variables point to the dedicated project only. Never expose service-role or secret keys in browser variables.
