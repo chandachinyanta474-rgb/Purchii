@@ -164,7 +164,7 @@ function HomePage() {
       const parsed = saved ? JSON.parse(saved) as Array<{ id: number; quantity?: number }> : [];
       return parsed.flatMap((entry) => {
         const item = marketplaceProducts.find((product) => product.id === entry.id);
-        if (!item) return [];
+        if (!item || item.vehicle) return [];
         return Array.from({ length: Math.max(1, entry.quantity ?? 1) }, () => ({ id: item.id, name: item.name, seller: item.seller, town: item.town, price: item.price, category: item.category, image: item.image, secondaryImage: item.secondaryImage, note: item.note }));
       });
     } catch {
@@ -179,7 +179,7 @@ function HomePage() {
     const quantities = cartItems.reduce<Record<number, number>>((count, item) => ({ ...count, [item.id]: (count[item.id] ?? 0) + 1 }), {});
     const sharedCart = Object.entries(quantities).flatMap(([id, quantity]) => {
       const product = marketplaceProducts.find((item) => item.id === Number(id));
-      return product ? [{ ...product, quantity }] : [];
+      return product && !product.vehicle ? [{ ...product, quantity }] : [];
     });
     writeCart(sharedCart);
   }, [cartItems]);
@@ -463,7 +463,7 @@ function ProductCard({ product, index, onSelect, onAdd }: { product: Product; in
         <div className="product-meta"><span>{product.category}</span><span><Store size={14} /> Seller profile</span></div>
         <button className="product-name" type="button" onClick={() => onSelect(product)}>{product.name}</button>
         <p className="product-seller">{product.seller} · {product.town}</p>
-        <div className="product-bottom"><div><strong>{formatPrice(product.price)}</strong><small>{product.note}</small></div><button className="add-button" type="button" onClick={() => onAdd(product)} aria-label={`Add ${product.name} to cart`}><Plus size={18} /></button></div>
+        <div className="product-bottom"><div><strong>{formatPrice(product.price)}</strong><small>{product.note}</small></div>{product.category === 'Cars' ? <button className="add-button" type="button" onClick={() => onSelect(product)} aria-label={`View ${product.name}`}><ArrowUpRight size={18} /></button> : <button className="add-button" type="button" onClick={() => onAdd(product)} aria-label={`Add ${product.name} to cart`}><Plus size={18} /></button>}</div>
       </div>
     </motion.article>
   );
