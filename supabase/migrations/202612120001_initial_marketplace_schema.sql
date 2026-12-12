@@ -237,7 +237,7 @@ create or replace function public.guard_product_publication()
 returns trigger language plpgsql set search_path = '' as $
 begin
   if not public.is_marketplace_admin() then
-    if new.status in ('published','rejected') then
+    if new.status is distinct from old.status and new.status in ('published','rejected') then
       raise exception 'Only marketplace administrators can publish or reject listings';
     end if;
     if new.is_featured is distinct from old.is_featured then
@@ -266,11 +266,11 @@ create policy "Profiles are readable by their owner" on public.profiles for sele
 create policy "Users update their own profile" on public.profiles for update to authenticated using (id = (select auth.uid())) with check (id = (select auth.uid()));
 
 create policy "Active stores are public" on public.stores for select to anon, authenticated using (status = 'active' or owner_id = (select auth.uid()));
-create policy "Owners create stores" on public.stores for insert to authenticated with check (owner_id = (select auth.uid()));
+create policy "Owners create stores" on public.stores for insert to authenticated with check (owner_id = (select auth.uid()) and status = 'pending_review' and verified_at is null);
 create policy "Owners update stores" on public.stores for update to authenticated using (owner_id = (select auth.uid())) with check (owner_id = (select auth.uid()));
 
 create policy "Published products are public" on public.products for select to anon, authenticated using (status = 'published' or exists (select 1 from public.stores s where s.id = store_id and s.owner_id = (select auth.uid())));
-create policy "Store owners create products" on public.products for insert to authenticated with check (exists (select 1 from public.stores s where s.id = store_id and s.owner_id = (select auth.uid())));
+create policy "Store owners create products" on public.products for insert to authenticated with check (status in ('draft','pending_review') and is_featured = false and exists (select 1 from public.stores s where s.id = store_id and s.owner_id = (select auth.uid()) and s.status = 'active'));
 create policy "Store owners update products" on public.products for update to authenticated using (exists (select 1 from public.stores s where s.id = store_id and s.owner_id = (select auth.uid()))) with check (exists (select 1 from public.stores s where s.id = store_id and s.owner_id = (select auth.uid())));
 create policy "Store owners delete products" on public.products for delete to authenticated using (exists (select 1 from public.stores s where s.id = store_id and s.owner_id = (select auth.uid())));
 
@@ -282,9 +282,9 @@ create policy "Store owners manage vehicle details" on public.vehicle_details fo
 
 create policy "Users manage their addresses" on public.addresses for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 create policy "Buyers view their orders" on public.orders for select to authenticated using (buyer_id = (select auth.uid()));
-create policy "Buyers create their orders" on public.orders for insert to authenticated with check (buyer_id = (select auth.uid()));
+-- Direct client-side order writes are deliberately disabled. Checkout must be implemented
+-- through a server-validated transaction that recalculates prices and reserves stock.
 create policy "Buyers view their order items" on public.order_items for select to authenticated using (exists (select 1 from public.orders o where o.id = order_id and o.buyer_id = (select auth.uid())) or exists (select 1 from public.stores s where s.id = store_id and s.owner_id = (select auth.uid())));
-create policy "Buyers add items to their orders" on public.order_items for insert to authenticated with check (exists (select 1 from public.orders o where o.id = order_id and o.buyer_id = (select auth.uid())));
 create policy "Users manage their wishlist" on public.wishlists for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 create policy "Published reviews are public" on public.reviews for select to anon, authenticated using (status = 'published' or buyer_id = (select auth.uid()));
 create policy "Buyers create reviews" on public.reviews for insert to authenticated with check (buyer_id = (select auth.uid()) and exists (select 1 from public.orders o join public.order_items oi on oi.order_id = o.id where o.buyer_id = (select auth.uid()) and oi.id = order_item_id and oi.product_id = reviews.product_id));
@@ -311,4 +311,35 @@ grant usage on schema public to anon, authenticated;
 grant select on public.stores, public.products, public.product_images, public.vehicle_details, public.reviews to anon, authenticated;
 grant select, insert, update on public.profiles to authenticated;
 grant select, insert, update, delete on public.stores, public.products, public.product_images, public.vehicle_details, public.addresses, public.wishlists to authenticated;
-grant select, insert on public.orders, public.order_items, public.seller_applications, public.support_requests, public.reviews to authenticated;
+grant select on public.orders, public.order_items to authenticated;
+grant insert on public.seller_applications, public.support_requests, public.reviews to authenticated;
+
+-- Product images are public to view but private to upload/manage. Each seller's
+-- objects must live under a first-level folder matching their authenticated user ID.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('product-images', 'product-images', true, 10485760, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+create policy "Public can view product images" on storage.objects
+for select to anon, authenticated using (bucket_id = 'product-images');
+
+create policy "Sellers upload own product images" on storage.objects
+for insert to authenticated with check (
+  bucket_id = 'product-images'
+  and (storage.foldername(name))[1] = (select auth.uid())::text
+);
+
+create policy "Sellers update own product images" on storage.objects
+for update to authenticated using (
+  bucket_id = 'product-images'
+  and (storage.foldername(name))[1] = (select auth.uid())::text
+) with check (
+  bucket_id = 'product-images'
+  and (storage.foldername(name))[1] = (select auth.uid())::text
+);
+
+create policy "Sellers delete own product images" on storage.objects
+for delete to authenticated using (
+  bucket_id = 'product-images'
+  and (storage.foldername(name))[1] = (select auth.uid())::text
+);
