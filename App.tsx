@@ -212,8 +212,10 @@ function HomePage() {
     const bVehicle = b.category === 'Cars' || b.category === 'Cars & Vehicles' ? 1 : 0;
     return aVehicle - bVehicle;
   }), [visibleProducts]);
-  const featuredProduct = featuredProducts.length ? featuredProducts[heroIndex % featuredProducts.length] : products.find(product=>product.category==='Phones & Technology')??products[0];
+  const featuredProduct = featuredProducts.length ? featuredProducts[heroIndex % featuredProducts.length] : supabaseConfigured ? {id:-1,name:'',seller:'',town:'Zambia',price:0,category:'',image:'',secondaryImage:'',note:''} as Product : products.find(product=>product.category==='Phones & Technology')??products[0];
+  const hasFeaturedProduct = featuredProducts.length > 0 || !supabaseConfigured;
   const featuredIsLive=Boolean(featuredProducts.length&&featuredProduct.remoteId);
+  const handleProductHover = (product: Product) => { const index=featuredProducts.findIndex(item => item.remoteId && product.remoteId ? item.remoteId===product.remoteId : item.id===product.id); if(index>=0)setHeroIndex(index); };
 
   useEffect(() => {
     setHeroIndex(0);
@@ -359,7 +361,7 @@ function HomePage() {
             <div className="hero-proof"><BadgeCheck size={18} /><span>{featuredIsLive?`Published seller listings · availability confirmed by each seller`:supabaseConfigured?`Illustrative preview · no live seller listings yet`:`Preview catalogue · sellers not yet verified`}</span></div>
           </div>
           <div className="hero-visual">
-            <AnimatePresence mode="sync" initial={false}>
+            {hasFeaturedProduct ? <AnimatePresence mode="sync" initial={false}>
               <motion.img
                 key={featuredProduct.remoteId??featuredProduct.id}
                 style={{ y: heroImageY, position: 'absolute', inset: 0 }}
@@ -370,9 +372,9 @@ function HomePage() {
                 exit={{ opacity: 0, scale: 1.015 }}
                 transition={{ opacity: { duration: 1.05, ease: [0.22, 1, 0.36, 1] }, scale: { duration: 1.35, ease: [0.22, 1, 0.36, 1] } }}
               />
-            </AnimatePresence>
+            </AnimatePresence> : <div className="hero-empty-state"><span>SELLER SPOTLIGHT</span><strong>Great finds start with trusted sellers.</strong><p>New product and vehicle listings will appear here as approved sellers join PURCHII.</p><button type="button" onClick={() => navigate('/sell')}>Become a seller <ArrowUpRight size={16}/></button></div>}
             <div className="hero-visual-overlay" />
-            <button className="hero-product-tag" type="button" onClick={() => navigate(featuredProduct.remoteId?`/product/${featuredProduct.remoteId}`:`/browse`)}><span>{featuredIsLive?`Featured ${featuredProduct.category}`:`Preview example · ${featuredProduct.category}`}</span><strong>{featuredProduct.name}</strong><small>{formatPrice(featuredProduct.price)} · {featuredProduct.town}</small></button>
+            {hasFeaturedProduct && <button className="hero-product-tag" type="button" onClick={() => navigate(featuredProduct.remoteId?`/product/${featuredProduct.remoteId}`:`/browse`)}><span>{featuredIsLive?`Featured ${featuredProduct.category}`:`Preview example · ${featuredProduct.category}`}</span><strong>{featuredProduct.name}</strong><small>{formatPrice(featuredProduct.price)} · {featuredProduct.town}</small></button>}
             <div className="hero-location-tag"><MapPin size={14} /> Zambia marketplace</div>
             {featuredProducts.length > 1 && (
               <div className="hero-carousel-controls" aria-label="Featured products">
@@ -421,7 +423,7 @@ function HomePage() {
           </div>
           {visibleProducts.length > 0 ? (
             <div className="product-grid">
-              {visibleProducts.map((product, index) => <ProductCard key={product.remoteId??product.id} product={product} index={index} onSelect={(product) => navigate(`/product/${product.remoteId??product.id}`)} onAdd={addToCart} />)}
+              {visibleProducts.map((product, index) => <ProductCard key={product.remoteId??product.id} product={product} index={index} onSelect={(product) => navigate(`/product/${product.remoteId??product.id}`)} onAdd={addToCart} onHover={handleProductHover} />)}
             </div>
           ) : (
             <div className="empty-state"><Search size={24} /><h3>No products found yet</h3><p>Try searching another product or browse all categories.</p><button className="button button-dark" type="button" onClick={() => { setSearchQuery(''); setActiveCategory('All'); }}>Clear filters</button></div>
@@ -492,9 +494,9 @@ function HomePage() {
   );
 }
 
-function ProductCard({ product, index, onSelect, onAdd }: { product: Product; index: number; onSelect: (product: Product) => void; onAdd: (product: Product) => void }) {
+function ProductCard({ product, index, onSelect, onAdd, onHover }: { product: Product; index: number; onSelect: (product: Product) => void; onAdd: (product: Product) => void; onHover?: (product: Product) => void }) {
   return (
-    <motion.article className="product-card" initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.4, delay: index * 0.06 }}>
+    <motion.article className="product-card" onMouseEnter={() => onHover?.(product)} onFocus={() => onHover?.(product)} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.4, delay: index * 0.06 }}>
       <button className="product-image-wrap" type="button" onClick={() => onSelect(product)} aria-label={`View ${product.name}`}>
         <img className="product-image-primary" src={product.image} alt={product.name} />
         <span className="product-badge">{product.remoteId?'Live seller listing':'Sample listing'}</span>
