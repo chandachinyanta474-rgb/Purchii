@@ -11,7 +11,7 @@
 ## Product direction
 PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product areas include phones and technology, electronics and appliances, fashion, home and living, beauty, sports, groceries, wholesale and cars/vehicles. Cars are a major vertical, not the dominant homepage category. Ordinary products use cart checkout; vehicles use structured specifications, dealership/seller checks and buyer enquiries/viewings.
 
-## Current implementation status — 13 December 2026
+## Current implementation status — 12 December 2026
 
 ### Latest development increment
 - Dealership storefronts now have optional public brand/make specialties, service areas, business hours, year established and appointment-based viewing details. Sellers can manage these from Store Settings; public profiles label the information as seller-supplied and remind buyers to confirm before travelling. Store phone and email are now directly actionable on the public profile. The fields are optional and do not affect seller verification.
@@ -90,7 +90,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] Vehicles are excluded from ordinary cart checkout and use a dedicated guest/signed-in enquiry and viewing-request flow; sellers manage leads in their portal.
 - [x] Private seller verification is required before store activation.
 - [x] Private vehicle registration, ownership and optional inspection document uploads, admin review workflow and a safe buyer-facing verification status are implemented. Sellers can submit private vehicle documents; only admins can approve or mark a vehicle verified. Admins can request updated copies of previously approved evidence with a mandatory reason; verification is withdrawn until corrected evidence is reviewed.
-- [ ] Add richer dealership profiles. Vehicle registration, ownership and inspection documents already have a private upload and admin-review queue; vehicle records are not self-verifiable by sellers.
+- [x] Add richer dealership profiles: optional vehicle makes/brands, service areas, opening hours, operating year and appointment-based viewing details. These are seller-supplied public fields and do not affect verification. Vehicle registration, ownership and inspection documents remain private and admin-reviewed.
 
 ### Payments, delivery and revenue
 - [x] Atomic cash-on-delivery order placement, multi-seller order splitting, cart cleanup and per-store fulfilment updates are implemented in the database.
@@ -115,7 +115,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] Browser-safe Supabase URL and publishable key are configured for Vercel Preview deployments from `development` only; production variables remain untouched.
 - [x] GitHub CI workflow was changed to run typecheck and production build on development pushes and pull requests.
 - [x] GitHub Actions typecheck and production build passed on development commit `d16bf70108c33c0e3856bebe39f7d559b43f272c`.
-- [ ] Vercel has a READY, SSO-protected development preview for commit `d22e710dfd28f87574fa66bf571d2f00081b9e5b`; it is stale and does not include the latest application changes through `49af85a7e72e8719cab9f51232cf71c6a8bebd6c`. Do not share it as a current preview. The Vercel project reports `live=false`; no production deployment has been made.
+- [ ] Create and verify a fresh protected development preview after the current code freeze. The existing READY preview for commit `c5dacfa318b5cd8f2dbb2e1119476f8dbd5426f0` remains preserved but does not include the dealership-profile increment. The intermediate build for `60f065799ed609f32702df18c79096a3346a8554` failed on a URL-regex syntax error; corrected in `5619f95ce9ab0a8d17acae1af32e486c191d4c65`, whose GitHub CI typecheck and production build passed. A new Vercel preview for the corrected commit has not yet been verified. The Vercel project reports `live=false`; no production deployment has been made.
 - [ ] Create and verify a fresh protected development preview only after the remaining release checks are complete and the owner authorises preview deployment.
 
 ## Live data status
@@ -146,5 +146,13 @@ This checkpoint records read-only checks performed against the dedicated PURCHII
 - Read-only live database counts: 0 products, 0 active stores, 0 orders and 10 active marketplace categories. No sample inventory has been inserted into the live database.
 - Read-only role simulation: anonymous access can read the active category catalogue and public product/store tables, but has no table-level SELECT privilege on orders, profiles or private seller/vehicle document tables. An authenticated non-admin test identity with no matching account rows saw zero orders, profiles or private verification documents. This is a limited policy smoke test, not a substitute for real account-to-account isolation tests.
 - SECURITY DEFINER inventory review: 15 authenticated-callable functions were reported by the Supabase linter; each inspected function uses an empty search path and none of those functions is executable by `anon`. The function bodies inspected include authentication and admin/owner checks. Keep the linter warnings visible until positive and negative tests are run with actual buyer, seller and administrator accounts; do not dismiss them solely because the current checks look guarded.
-- Migration history is not yet reconciled: Git contains 53 migration files while Supabase reports 51 applied migration records. Five repository filenames have no exact name match in the applied history, and one applied history name has no exact repository filename. Several relevant functions/tables are present in the live schema, but exact file-to-history equivalence has not yet been established. Do not blindly replay migrations, rename historical files, reset the database or run a bulk migration sync. Reconcile each change against the live schema and Git history first.
+- Migration history is not yet fully reconciled. The new dealership profile migration was applied as `20261212194751_add_dealership_storefront_profile_details`; its repository filename is aligned to that applied version. Older historical filename/version differences remain. Do not blindly replay migrations, rename historical files, reset the database or run a bulk migration sync. Reconcile each change against the live schema and Git history first.
 - Preview refresh remains pending until the owner approves a new protected preview after the outstanding release checks. Production/main remains untouched.
+
+
+## Latest code verification — 12 December 2026
+
+- Development head: `5619f95ce9ab0a8d17acae1af32e486c191d4c65`.
+- GitHub Actions run `49018504148` completed successfully: TypeScript check and Vite production build passed after correcting a malformed URL-validation regex in the dealership settings form.
+- Supabase migration `20261212194751_add_dealership_storefront_profile_details` applied successfully. Read-only checks confirmed all five new columns and four constraints exist; anonymous SELECT and authenticated UPDATE column privileges match the intended public-profile/owner-edit model.
+- The failed Vercel deployment for the intermediate commit `60f065799ed609f32702df18c79096a3346a8554` is retained as a failed preview record. The prior READY preview remains intact. The corrected commit has not yet been confirmed in a READY Vercel preview.
