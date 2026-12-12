@@ -42,6 +42,7 @@ create table public.products (
   description text not null default '',
   category text not null,
   subcategory text,
+  attributes jsonb not null default '{}'::jsonb check (jsonb_typeof(attributes) = 'object' and (not (attributes ? 'variations') or jsonb_typeof(attributes->'variations') = 'array')),
   price_zmw numeric(14,2) not null check (price_zmw >= 0),
   compare_at_zmw numeric(14,2) check (compare_at_zmw is null or compare_at_zmw >= price_zmw),
   quantity_available integer not null default 0 check (quantity_available >= 0),
@@ -130,6 +131,7 @@ create table public.order_items (
   product_title text not null,
   unit_price_zmw numeric(14,2) not null check (unit_price_zmw >= 0),
   quantity integer not null check (quantity > 0),
+  selected_variations jsonb not null default '{}'::jsonb check (jsonb_typeof(selected_variations) = 'object'),
   created_at timestamptz not null default now()
 );
 
@@ -431,10 +433,40 @@ begin
 
   if exists (
     select 1
-    from jsonb_to_recordset(p_items) as x(product_id uuid, quantity integer)
+    from jsonb_to_recordset(p_items) as x(product_id uuid, quantity integer, selected_variations jsonb)
     where x.product_id is null or x.quantity is null or x.quantity < 1 or x.quantity > 100
+       or (x.selected_variations is not null and jsonb_typeof(x.selected_variations) <> 'object')
   ) then
     raise exception 'Each product quantity must be between 1 and 100';
+  end if;
+
+  if exists (
+    select 1
+    from jsonb_to_recordset(p_items) as x(product_id uuid, selected_variations jsonb)
+    join public.products p on p.id = x.product_id
+    cross join lateral jsonb_array_elements(coalesce(p.attributes->'variations', '[]'::jsonb)) v
+    where coalesce(x.selected_variations, '{}'::jsonb) ->> (v->>'label') is null
+  ) then
+    raise exception 'Choose all required product options before checkout';
+  end if;
+
+  if exists (
+    select 1
+    from jsonb_to_recordset(p_items) as x(product_id uuid, selected_variations jsonb)
+    join public.products p on p.id = x.product_id
+    cross join lateral jsonb_each_text(coalesce(x.selected_variations, '{}'::jsonb)) chosen
+    where not exists (
+      select 1
+      from jsonb_array_elements(coalesce(p.attributes->'variations', '[]'::jsonb)) v
+      where v->>'label' = chosen.key
+        and exists (
+          select 1
+          from jsonb_array_elements_text(coalesce(v->'options', '[]'::jsonb)) opt
+          where opt = chosen.value
+        )
+    )
+  ) then
+    raise exception 'A selected product option is no longer available';
   end if;
 
   -- Aggregate duplicate product IDs so a cart cannot bypass stock checks by
@@ -482,10 +514,10 @@ begin
   );
 
   for v_item in
-    select x.product_id, sum(x.quantity)::integer as quantity
-    from jsonb_to_recordset(p_items) as x(product_id uuid, quantity integer)
-    group by x.product_id
-    order by x.product_id
+    select x.product_id, coalesce(x.selected_variations, '{}'::jsonb) as selected_variations, sum(x.quantity)::integer as quantity
+    from jsonb_to_recordset(p_items) as x(product_id uuid, quantity integer, selected_variations jsonb)
+    group by x.product_id, coalesce(x.selected_variations, '{}'::jsonb)
+    order by x.product_id, coalesce(x.selected_variations, '{}'::jsonb)::text
   loop
     select p.* into v_product
     from public.products p
@@ -498,10 +530,10 @@ begin
     for update of p;
 
     insert into public.order_items (
-      order_id, product_id, store_id, product_title, unit_price_zmw, quantity
+      order_id, product_id, store_id, product_title, unit_price_zmw, quantity, selected_variations
     ) values (
       v_order_id, v_product.id, v_product.store_id, v_product.title,
-      v_product.price_zmw, v_item.quantity
+      v_product.price_zmw, v_item.quantity, coalesce(v_item.selected_variations, '{}'::jsonb)
     );
 
     insert into public.order_sellers (order_id, store_id)
