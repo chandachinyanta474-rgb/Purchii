@@ -229,6 +229,10 @@ function HomePage() {
   };
 
   const addToCart = (product: Product) => {
+    if (product.category === 'Cars' || product.category === 'Cars & Vehicles') {
+      showToast('Vehicle listings are handled by seller enquiry, not the shopping bag.');
+      return;
+    }
     setCartItems((items) => [...items, product]);
     showToast(`${product.name} added to your bag`);
   };
@@ -481,8 +485,8 @@ function TrustItem({ icon, title, text }: { icon: ReactNode; title: string; text
 
 function ProductModal({ product, onClose, onAdd }: { product: Product; onClose: () => void; onAdd: (product: Product) => void }) {
   const navigate = useNavigate();
-  const isVehicle = product.category === 'Cars & Vehicles';
-  return <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}><motion.div className="product-modal" initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 24, opacity: 0 }} onClick={(event) => event.stopPropagation()}><button className="modal-close" type="button" onClick={onClose} aria-label="Close product details"><X size={20} /></button><div className="modal-image"><img src={product.image} alt={product.name} /></div><div className="modal-content"><p className="eyebrow">{product.category} · Zambia marketplace preview</p><h2>{product.name}</h2><div className="modal-price">{formatPrice(product.price)}</div><p className="modal-description">A considered find from {product.seller}. This is a sample listing. Seller identity, availability and delivery have not been independently confirmed.</p><div className="modal-details"><span><Store size={16} /> Sample seller profile</span><span><Truck size={16} /> 1–2 day delivery</span><span><RotateCcw size={16} /> Returns in writing</span></div>{isVehicle ? <button className="button button-copper full-button" type="button" onClick={() => { onClose(); navigate('/product/' + product.id); }}>View vehicle details <ArrowUpRight size={18}/></button> : <button className="button button-copper full-button" type="button" onClick={() => { onAdd(product); onClose(); }}>Add to bag <ShoppingBag size={18}/></button>}</div></motion.div></motion.div>;
+  const isVehicle = product.category === 'Cars & Vehicles' || product.category === 'Cars';
+  return <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}><motion.div className="product-modal" initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 24, opacity: 0 }} onClick={(event) => event.stopPropagation()}><button className="modal-close" type="button" onClick={onClose} aria-label="Close product details"><X size={20} /></button><div className="modal-image"><img src={product.image} alt={product.name} /></div><div className="modal-content"><p className="eyebrow">{product.category} · Zambia marketplace preview</p><h2>{product.name}</h2><div className="modal-price">{formatPrice(product.price)}</div><p className="modal-description">A considered find from {product.seller}. This is a sample listing. Seller identity, availability and delivery have not been independently confirmed.</p><div className="modal-details"><span><Store size={16} /> Sample seller profile</span><span><Truck size={16} /> Delivery to be confirmed</span><span><RotateCcw size={16} /> Sample return terms</span></div>{isVehicle ? <button className="button button-copper full-button" type="button" onClick={() => { onClose(); navigate('/product/' + product.id); }}>View vehicle details <ArrowUpRight size={18}/></button> : <button className="button button-copper full-button" type="button" onClick={() => { onAdd(product); onClose(); }}>Add to bag <ShoppingBag size={18}/></button>}</div></motion.div></motion.div>;
 }
 
 function CartDrawer({ items, total, onClose, onRemove, onCheckout }: { items: Product[]; total: number; onClose: () => void; onRemove: (id: number) => void; onCheckout: () => void }) {
