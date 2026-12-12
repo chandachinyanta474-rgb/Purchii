@@ -18,6 +18,7 @@
 - [x] Checkout preview with cash-on-delivery selection only, local order confirmation and order history.
 - [x] Order tracking reflects the saved order status; unknown order references are not replaced by unrelated sample orders.
 - [x] Guest profile editor, sign-in and sign-up screens prepared for Supabase Auth.
+- [x] Local address book with create, edit, remove and default-address selection; checkout can prefill a saved address.
 - [x] Local return request, review draft and support request flows.
 - [x] Unmatched routes show a helpful recovery page rather than a blank screen.
 
@@ -38,12 +39,13 @@
 - [x] Local seller order queue, status progression and dashboard metrics derived from recorded local orders.
 - [x] Analytics and payouts no longer show invented sales or balances.
 - [x] Supabase Storage upload path prepared and gated behind confirmed backend configuration and seller sign-in.
+- [x] Seller application submission can write to the database only after backend opt-in and authenticated sign-in.
 
 ### Administration and trust — local preview implemented
 - [x] Admin queues are derived from local seller applications, product drafts, orders, support requests and return requests.
 - [x] Local review markers and queue search.
 - [x] Sample sellers, product ratings, order histories and sales metrics no longer masquerade as verified activity.
-- [ ] Real admin authentication, role checks and server-side moderation remain blocked on backend setup.
+- [ ] Real admin authentication, role checks and server-side moderation UI remain blocked on backend setup; server-side approval/moderation functions are staged.
 - [ ] Persistent audit log and privileged admin actions remain to be wired to the live database.
 
 ## Important preview limitations
@@ -55,6 +57,8 @@ The current frontend workflows that are not connected to a confirmed backend use
 - [x] Initial schema draft includes profiles, stores, products, vehicle details, orders, order items, multi-seller order associations, wishlists, reviews, seller applications and support requests.
 - [x] RLS policies restrict seller ownership and trusted admin actions; sellers cannot publish or feature their own listings.
 - [x] Product image bucket and per-user upload policies are staged.
+- [x] Atomic cash-on-delivery checkout RPC recalculates product prices, locks stock rows, blocks vehicles from standard cart checkout and creates multi-seller orders.
+- [x] Seller-scoped order status RPC and admin-only seller approval/listing moderation functions are staged.
 - [x] Direct browser writes to order headers/items are blocked; seller-order mapping and RLS policies are staged.
 - [x] Drafted a server-side checkout RPC that recalculates prices, locks stock and creates multi-seller orders atomically; it has not yet been applied or tested.
 - [x] Drafted a seller fulfilment RPC scoped to an explicitly owned active store; it has not yet been applied or tested.
