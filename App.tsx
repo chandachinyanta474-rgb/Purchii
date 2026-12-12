@@ -435,8 +435,8 @@ function HomePage() {
         </section>
 
         <section className="seller-section container section-spacing" id="sell">
-          <div className="seller-intro"><p className="eyebrow">The people behind the products</p><h2>Good things come<br />with a name.</h2><p>Every seller profile should show who is behind a listing. The current catalogue is sample data; seller identities are not yet verified.</p><button className="button button-copper" type="button" onClick={() => navigate('/sell')}>Start selling <ArrowUpRight size={18} /></button></div>
-          <div className="seller-list">{(supabaseConfigured?liveSellers:sellers).map((seller, index) => <SellerCard key={seller.id??seller.name} seller={seller} index={index} />)}</div>
+          <div className="seller-intro"><p className="eyebrow">The people behind the products</p><h2>Good things come<br />with a name.</h2><p>{supabaseConfigured?(liveSellers.length?'Meet approved sellers with active PURCHII stores. Open a store profile to explore its live listings.':'Seller profiles will appear here as approved vendors join and publish their catalogues.'):'Sample seller stories are shown for the design preview; they are not live stores or verified businesses.'}</p><button className="button button-copper" type="button" onClick={() => navigate('/sell')}>Start selling <ArrowUpRight size={18} /></button></div>
+          <div className="seller-list">{(supabaseConfigured?liveSellers:sellers).length?(supabaseConfigured?liveSellers:sellers).map((seller, index) => <SellerCard key={seller.id??seller.name} seller={seller} index={index} />):<p className="panel-lede">No active seller stores yet. Approved sellers will appear here.</p>}</div>
         </section>
 
         <section className="trust-section" id="trust">
