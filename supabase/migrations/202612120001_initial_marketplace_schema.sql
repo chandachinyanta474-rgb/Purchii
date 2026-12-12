@@ -429,6 +429,14 @@ begin
     raise exception 'A complete delivery address is required';
   end if;
 
+  if exists (
+    select 1
+    from jsonb_to_recordset(p_items) as x(product_id uuid, quantity integer)
+    where x.product_id is null or x.quantity is null or x.quantity < 1 or x.quantity > 100
+  ) then
+    raise exception 'Each product quantity must be between 1 and 100';
+  end if;
+
   -- Aggregate duplicate product IDs so a cart cannot bypass stock checks by
   -- repeating the same product on multiple JSON lines.
   for v_item in
