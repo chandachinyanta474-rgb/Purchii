@@ -512,6 +512,7 @@ as $$
 declare
   v_store_id uuid;
   v_current_status text;
+  v_order_status public.order_status;
   v_overall_status public.order_status;
 begin
   if auth.uid() is null then
@@ -527,6 +528,18 @@ begin
 
   if v_store_id is null then
     raise exception 'An active seller store is required';
+  end if;
+
+  select status into v_order_status
+  from public.orders
+  where id = p_order_id
+  for update;
+
+  if not found then
+    raise exception 'This order is unavailable to your store';
+  end if;
+  if v_order_status in ('cancelled','disputed') then
+    raise exception 'Cancelled or disputed orders cannot be advanced by a seller';
   end if;
 
   select seller_status into v_current_status
