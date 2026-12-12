@@ -495,6 +495,7 @@ grant execute on function public.place_order(jsonb, jsonb, text) to authenticate
 -- only as the participating stores progress through fulfilment.
 create or replace function public.update_seller_order_status(
   p_order_id uuid,
+  p_store_id uuid,
   p_next_status text
 )
 returns void
@@ -516,7 +517,7 @@ begin
 
   select id into v_store_id
   from public.stores
-  where owner_id = auth.uid() and status = 'active';
+  where id = p_store_id and owner_id = auth.uid() and status = 'active';
 
   if v_store_id is null then
     raise exception 'An active seller store is required';
@@ -563,5 +564,5 @@ begin
 end;
 $$;
 
-revoke all on function public.update_seller_order_status(uuid, text) from public, anon;
-grant execute on function public.update_seller_order_status(uuid, text) to authenticated;
+revoke all on function public.update_seller_order_status(uuid, uuid, text) from public, anon;
+grant execute on function public.update_seller_order_status(uuid, uuid, text) to authenticated;
