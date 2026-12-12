@@ -405,16 +405,43 @@ function SellerOnboarding() {
   const [form,setForm]=useState<Application>(()=>{const saved=readStorage<Partial<Application>>('purchii-seller-application',{});return {...empty,...saved,documents:saved.documents??[],acceptedTerms:saved.acceptedTerms??false};});
   const [step,setStep]=useState(1);
   const [error,setError]=useState('');
+  const [saving,setSaving]=useState(false);
   const update=(key:keyof Application,value:string|boolean|string[])=>{setForm(current=>{const next={...current,[key]:value};writeStorage('purchii-seller-application',next);return next;});setError('');};
   const toggleDocument=(item:string)=>update('documents',form.documents.includes(item)?form.documents.filter(value=>value!==item):[...form.documents,item]);
-  const next=(event:FormEvent<HTMLFormElement>)=>{
+  const next=async(event:FormEvent<HTMLFormElement>)=>{
     event.preventDefault();
     if(step===1&&(!form.seller.trim()||!form.store.trim()||!form.phone.trim()||!form.location.trim())){setError('Please add your name, store name, phone number and business location.');return;}
     if(step===3&&(!form.payout||!form.acceptedTerms)){setError('Choose a payout preference and accept the seller responsibilities.');return;}
     if(step<4){setStep(step+1);return;}
-    const submitted={...form,status:'Submitted for review'};
-    writeStorage('purchii-seller-application',submitted);
-    navigate('/seller-portal');
+    setSaving(true);
+    try {
+      let status='Draft · not submitted';
+      if(supabaseConfigured&&supabase){
+        const {data:{user},error:userError}=await supabase.auth.getUser();
+        if(userError)throw userError;
+        if(!user){setError('Please sign in to submit a seller application.');setSaving(false);return;}
+        const locationParts=form.location.split(',');
+        const {error:insertError}=await supabase.from('seller_applications').insert({
+          user_id:user.id,
+          proposed_store_name:form.store,
+          contact_phone:form.phone,
+          contact_email:form.email||null,
+          town:locationParts[0]?.trim()||form.location,
+          province:locationParts.slice(1).join(',').trim()||'Zambia',
+          business_description:form.description,
+          document_status:'not_submitted'
+        });
+        if(insertError)throw insertError;
+        status='Application received · documents pending';
+      }
+      const submitted={...form,status};
+      writeStorage('purchii-seller-application',submitted);
+      navigate('/seller-portal');
+    } catch(err) {
+      setError(err instanceof Error?err.message:'Unable to save your seller application.');
+    } finally {
+      setSaving(false);
+    }
   };
   return <PageContainer className="onboarding-page"><Link className="back-link" to="/sell"><ArrowLeft size={15}/> Seller registration</Link>
     <div className="onboarding-header"><div><p className="eyebrow">Seller application</p><h1>Start with the basics.</h1><p>Your application is saved in this browser. It is not sent to a live marketplace database until secure seller accounts are connected.</p></div><span className="status-pill">{form.status}</span></div>
@@ -425,7 +452,7 @@ function SellerOnboarding() {
         {step===3&&<><h2>Choose a preferred payout channel.</h2><p className="panel-lede">This is a preference only. Never enter a mobile-money PIN, bank password or account credentials here.</p><div className="payment-options">{['Airtel Money','MTN MoMo','Bank transfer'].map(item=><button className={form.payout===item?'is-selected':''} type="button" key={item} onClick={()=>update('payout',item)}><span className="payment-mark">{item==='Airtel Money'?'A':item==='MTN MoMo'?'M':'B'}</span><span><strong>{item}</strong><small>Preference only · not connected</small></span></button>)}</div><label className="check-row"><input type="checkbox" checked={form.acceptedTerms} onChange={e=>update('acceptedTerms',e.target.checked)}/>I agree to provide accurate listings, honour stated prices and delivery commitments, and follow marketplace rules.</label></>}
         {step===4&&<><h2>Your seller workspace is ready.</h2><p className="panel-lede">Your application will be marked as submitted in this local preview. You can create product and vehicle listing drafts, but nothing is published and no seller verification is granted automatically.</p><div className="settings-notice"><Store size={18}/><div><strong>{form.store||'Your store'}</strong><p>{form.location} · {form.documents.length} document checklist item(s) selected.</p></div></div></>}
         {error&&<p className="form-error">{error}</p>}
-        <div className="onboarding-actions"><button className="button button-light" type="button" onClick={()=>{writeStorage('purchii-seller-application',form);navigate('/sell');}}>Save and exit</button><button className="button button-copper" type="submit">{step===4?'Open seller workspace':'Save and continue'} <ArrowUpRight size={16}/></button></div>
+        <div className="onboarding-actions"><button className="button button-light" type="button" onClick={()=>{writeStorage('purchii-seller-application',form);navigate('/sell');}}>Save and exit</button><button className="button button-copper" type="submit">{saving?'Saving…':step===4?'Save application':'Save and continue'} <ArrowUpRight size={16}/></button></div>
       </form>
     </div>
   </PageContainer>;
