@@ -22,7 +22,7 @@ npm run build
 - `development`: active development and private preview branch.
 
 ## Configuration
-Copy `.env.example` to `.env.local` for local development. Only publishable/anon Supabase client settings belong in Vite variables. Never add a service-role key or database password to the frontend.
+Copy `.env.example` to `.env.local` for local development. Only publishable/anon Supabase client settings belong in Vite variables. Never add a service-role key or database password to the frontend. The app stays disconnected until VITE_PURCHII_BACKEND_READY=true is set after confirming the URL belongs to a dedicated PURCHII project.
 
 ## Data integrity
 Current catalogue and workspace screens include demo content. Demo records are not live seller stock, customer orders, payment records, ratings, or business metrics. Replace them with verified marketplace data before launch.
