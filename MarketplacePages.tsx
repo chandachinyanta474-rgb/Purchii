@@ -545,7 +545,7 @@ function NewSellerProduct() {
     if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024){setError('Choose a JPG, PNG or WebP image under 10 MB.');return;}
     setUploading(true);
     try{
-      const {data:{user},error:userError}=await supabase.auth.getUser();
+      const {data:{user},error:userError}=await client.auth.getUser();
       if(userError)throw userError;
       if(!user)throw new Error('Sign in before uploading a seller image.');
       const {data:store,error:storeError}=await client.from('stores').select('id').eq('owner_id',user.id).eq('status','active').maybeSingle();
