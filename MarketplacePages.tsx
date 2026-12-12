@@ -723,7 +723,7 @@ function NewSellerProduct() {
     }catch(err){setError(err instanceof Error?err.message:'Image upload failed.');}
     finally{setUploading(false);}
   };
-  const uploadImages=async(files:FileList)=>{for(const file of Array.from(files))await uploadImage(file);};
+  const uploadImages=async(files:FileList)=>{const selected=Array.from(files);if(selected.length>6-imagePaths.length){setError('A listing can have a maximum of six photos.');return;}for(const file of selected)await uploadImage(file);};
   const isVehicle = form.category === 'Cars & Vehicles';
   const sizeOptions=[...new Set(form.sizes.split(',').map(value=>value.trim()).filter(Boolean))];
   const colourOptions=[...new Set(form.colours.split(',').map(value=>value.trim()).filter(Boolean))];
