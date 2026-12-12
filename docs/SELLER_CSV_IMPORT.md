@@ -31,6 +31,8 @@ Sellers upload and maintain their own catalogues from the Seller Portal. PURCHII
 | `colour` | No | Vehicle colour |
 | `viewing_town` | No | Town where a vehicle can be viewed |
 | `negotiable` | No | `true` or `false` |
+| `sizes` | No | Size/pack options separated by `|`, e.g. `128GB|256GB` |
+| `colours` | No | Colour options separated by `|`, e.g. `Black|Blue` |
 
 For vehicles, use the exact category `Cars & Vehicles` and provide make, model and year. Vehicle listings must also receive private registration and proof-of-ownership documents through the edit-listing screen before an administrator can publish them.
 
@@ -38,7 +40,7 @@ For vehicles, use the exact category `Cars & Vehicles` and provide make, model a
 - CSV file must be smaller than 5 MB and include one header row plus at least one product row.
 - Each import is limited to 500 product rows; split larger catalogues into multiple uploads.
 - Condition must be `new`, `pre_owned` or `refurbished`. Vehicle fuel and transmission values are validated, and `negotiable` must be `true` or `false`.
-- Required general fields must be present in the header.
+- Required general fields must be present in the header. Size and colour columns are optional; separate options with `|` so commas in descriptions and names remain valid CSV values.
 - Category names must match the current PURCHII category catalogue exactly.
 - Prices, stock quantities, years and mileage are validated before records are created.
 - An invalid row rejects the import rather than silently publishing partial or incorrect catalogue data.
