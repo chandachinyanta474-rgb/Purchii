@@ -1,0 +1,1 @@
+create index if not exists support_requests_responded_by_idx on public.support_requests(responded_by);
