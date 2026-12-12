@@ -80,7 +80,6 @@ export function MarketplaceRoutes() {
       <Route path="sell/onboarding" element={<CustomerLayout><SellerOnboarding /></CustomerLayout>} />
       <Route path="seller-portal/*" element={<SellerPortalRoutes />} />
       <Route path="admin/*" element={<AdminPortalRoutes />} />
-      <Route path="*" element={<CustomerLayout><PageContainer><EmptyState title="We couldn’t find that page." text="The address may have changed. Browse the marketplace or return to the homepage." action={<Link className="button button-dark" to="/browse">Browse marketplace</Link>} /></PageContainer></CustomerLayout>} />
       <Route path="*" element={<CustomerLayout><RouteNotFound /></CustomerLayout>} />
     </Routes>
   );
