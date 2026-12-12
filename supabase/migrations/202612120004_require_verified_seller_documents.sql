@@ -45,8 +45,13 @@ begin
       and d.user_id = v_application.user_id
       and d.document_type = 'proof_of_address'
       and d.review_status = 'approved'
+  ) or exists (
+    select 1 from public.seller_application_documents d
+    where d.application_id = v_application.id
+      and d.user_id = v_application.user_id
+      and d.review_status <> 'approved'
   ) then
-    raise exception 'NRC and proof of address must both be reviewed and approved';
+    raise exception 'All submitted seller documents, including NRC and proof of address, must be approved';
   end if;
   if exists (select 1 from public.stores where owner_id = v_application.user_id) then
     raise exception 'This applicant already has a seller store';
