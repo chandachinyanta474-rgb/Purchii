@@ -166,11 +166,13 @@ function HomePage() {
   const [heroIndex, setHeroIndex] = useState(0);
   const [liveHomeProducts,setLiveHomeProducts]=useState<Product[]>([]);
   const [liveSellers,setLiveSellers]=useState<Seller[]>([]);
+  const [homepageContent,setHomepageContent]=useState<{announcement_text:string;hero_eyebrow:string;hero_description:string;primary_cta_text:string;secondary_cta_text:string}|null>(null);
   const [homeCategories,setHomeCategories]=useState<Category[]>(categories);
   const [activeCategory, setActiveCategory] = useState('All');
   useEffect(()=>{let active=true;const load=async()=>{if(!supabaseConfigured||!supabase){setLiveHomeProducts([]);return;}try{const {data,error}=await supabase!.from('products').select('id,title,category,price_zmw,description,quantity_available,condition,attributes,stores(id,name,town,status,verified_at),product_images(storage_path,sort_order)').eq('status','published').order('is_featured',{ascending:false}).order('published_at',{ascending:false}).limit(60);if(error)throw error;const rows=(data??[]).map((row:any)=>{const store=Array.isArray(row.stores)?row.stores[0]:row.stores;if(!store||store.status!=='active')return null;const photo=(row.product_images??[]).sort((x:any,y:any)=>x.sort_order-y.sort_order)[0];const image=photo?.storage_path?supabase!.storage.from('product-images').getPublicUrl(photo.storage_path).data.publicUrl:row.attributes?.image_url||marketplaceProducts[0].image;return {id:parseInt(String(row.id).replace(/-/g,'').slice(0,8),16),remoteId:row.id,sellerId:store.id,stock:Number(row.quantity_available),verified:Boolean(store.verified_at),condition:row.condition==='new'?'New':'Pre-owned',name:row.title,seller:store.name??'PURCHII seller',town:store.town??'Zambia',price:Number(row.price_zmw),category:row.category,image,secondaryImage:image,note:row.description?.slice(0,90)??''} as Product;}).filter(Boolean) as Product[];if(active)setLiveHomeProducts(rows);}catch(error){console.error('PURCHII homepage catalogue could not load',error);if(active)setLiveHomeProducts([]);}};void load();return()=>{active=false;};},[]);
   useEffect(()=>{let active=true;const load=async()=>{if(!supabaseConfigured||!supabase){setLiveSellers([]);return;}try{const {data,error}=await supabase.from('stores').select('id,name,town,description,logo_url,verified_at,products(count)').eq('status','active').order('created_at',{ascending:false}).limit(12);if(error)throw error;const rows=(data??[]).map((store:any)=>({id:store.id,isLive:true,verified:Boolean(store.verified_at),name:store.name,town:store.town,image:store.logo_url||marketplaceProducts[0].image,products:(store.products?.[0]?.count??0)+' published listings',story:store.description||'An independent seller on PURCHII.'} as Seller));if(active)setLiveSellers(rows);}catch(error){console.error('PURCHII seller directory could not load',error);if(active)setLiveSellers([]);}};void load();return()=>{active=false;};},[]);
   useEffect(()=>{let active=true;const load=async()=>{if(!supabaseConfigured||!supabase){setHomeCategories(categories);return;}try{const {data,error}=await supabase.from('marketplace_categories').select('name,short_name,subcategories').eq('is_active',true).order('sort_order',{ascending:true});if(error)throw error;const aliasNames:Record<string,string>={Tech:'Phones & Technology',Cars:'Cars & Vehicles',Fashion:'Fashion & Clothing',Home:'Home & Living',Appliances:'Electronics & Appliances',Wholesale:'Business & Wholesale'};const rows=(data??[]).map((row:any)=>{const fallback=categories.find(item=>item.name===row.name||item.name===aliasNames[row.short_name]);return {name:row.name,detail:(row.subcategories??[]).slice(0,2).join(' · ')||'Explore this category',image:fallback?.image??images.boutique};});if(active)setHomeCategories(rows);}catch(error){console.error('PURCHII managed homepage categories could not load',error);if(active)setHomeCategories([]);}};void load();return()=>{active=false;};},[]);
+  useEffect(()=>{let active=true;const load=async()=>{if(!supabaseConfigured||!supabase)return;try{const {data,error}=await supabase.from('marketplace_homepage_content').select('announcement_text,hero_eyebrow,hero_description,primary_cta_text,secondary_cta_text').eq('id','main').eq('is_active',true).maybeSingle();if(error)throw error;if(active)setHomepageContent(data??null);}catch(error){console.error('PURCHII homepage content could not load',error);}};void load();return()=>{active=false;};},[]);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const [cartItems, setCartItems] = useState<CartLine[]>(() => readCart());
@@ -277,7 +279,7 @@ function HomePage() {
   return (
     <div className="app-shell">
       <div className="announcement-bar">
-        <span>{supabaseConfigured?(liveHomeProducts.length?'PURCHII marketplace · Published seller listings · Nationwide discovery':'PURCHII is welcoming sellers · Live listings appear as stores are approved'):'PURCHII preview · Sample listings and prices · Vehicles and products across Zambia.'}</span>
+        <span>{homepageContent?.announcement_text??(supabaseConfigured?(liveHomeProducts.length?'PURCHII marketplace · Published seller listings · Nationwide discovery':'PURCHII is welcoming sellers · Live listings appear as stores are approved'):'PURCHII preview · Sample listings and prices · Vehicles and products across Zambia.')}</span>
         <button type="button" onClick={() => scrollTo('trust')}>Why PURCHII <ArrowUpRight size={14} /></button>
       </div>
 
@@ -335,7 +337,7 @@ function HomePage() {
               <button type="button" onClick={() => setCategory('Cars')}>Shop cars & vehicles</button>
               <button type="button" onClick={() => setCategory('Tech')}>Shop tech</button>
               <button type="button" onClick={() => setCategory('Fashion')}>Shop fashion</button>
-              <button type="button" onClick={() => navigate('/sell')}>Sell on PURCHII</button>
+              <button type="button" onClick={() => navigate('/sell')}>{homepageContent?.secondary_cta_text??'Sell on PURCHII'}</button>
               <button type="button" onClick={() => navigate('/cart')}>Your bag ({cartCount})</button>
             </motion.div>
           )}
@@ -345,11 +347,11 @@ function HomePage() {
       <main id="top">
         <section className="hero container">
           <div className="hero-copy">
-            <p className="eyebrow light"><span className="eyebrow-dot" /> Zambia's considered marketplace</p>
+            <p className="eyebrow light"><span className="eyebrow-dot" /> {homepageContent?.hero_eyebrow??"Zambia's considered marketplace"}</p>
             <h1>Know who<br />you&apos;re buying<br /><em>from.</em></h1>
-            <p className="hero-description">Shop phones, electronics, fashion, home essentials and vehicles from Zambian sellers.</p>
+            <p className="hero-description">{homepageContent?.hero_description??'Shop phones, electronics, fashion, home essentials and vehicles from Zambian sellers.'}</p>
             <div className="hero-actions">
-              <button className="button button-copper" type="button" onClick={() => navigate('/browse')}>Shop now <ArrowUpRight size={18} /></button>
+              <button className="button button-copper" type="button" onClick={() => navigate('/browse')}>{homepageContent?.primary_cta_text??'Shop now'} <ArrowUpRight size={18} /></button>
               <button className="button button-light" type="button" onClick={() => navigate('/sell')}>Sell on PURCHII</button>
             </div>
             <div className="hero-proof"><BadgeCheck size={18} /><span>{featuredIsLive?`Published seller listings · availability confirmed by each seller`:supabaseConfigured?`Illustrative preview · no live seller listings yet`:`Preview catalogue · sellers not yet verified`}</span></div>
