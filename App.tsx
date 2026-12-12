@@ -332,7 +332,7 @@ function HomePage() {
               <button className="button button-copper" type="button" onClick={() => navigate('/browse')}>Shop now <ArrowUpRight size={18} /></button>
               <button className="button button-light" type="button" onClick={() => navigate('/sell')}>Sell on PURCHII</button>
             </div>
-            <div className="hero-proof"><BadgeCheck size={18} /><span>Local sellers, transparent prices</span></div>
+            <div className="hero-proof"><BadgeCheck size={18} /><span>Preview catalogue · sellers not yet verified</span></div>
           </div>
           <div className="hero-visual">
             <motion.img key={featuredProduct.id} style={{ y: heroImageY }} src={featuredProduct.image} alt={featuredProduct.name} />
