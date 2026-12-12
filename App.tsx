@@ -462,7 +462,7 @@ function ProductCard({ product, index, onSelect, onAdd }: { product: Product; in
     <motion.article className="product-card" initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.4, delay: index * 0.06 }}>
       <button className="product-image-wrap" type="button" onClick={() => onSelect(product)} aria-label={`View ${product.name}`}>
         <img className="product-image-primary" src={product.image} alt={product.name} />
-        <span className="product-badge">'Sample listing'</span>
+        <span className="product-badge">Sample listing</span>
         <span className="product-heart"><Heart size={16} /></span>
       </button>
       <div className="product-info">
