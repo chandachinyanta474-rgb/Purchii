@@ -181,7 +181,7 @@ function BrowsePage({ searchMode = false }: { searchMode?: boolean }) {
       const matchesVehicleMake = !isVehicleCategory || vehicleMake === 'All makes' || vehicle?.make === vehicleMake;
       const matchesVehicleModel = !isVehicleCategory || vehicleModel === 'All models' || vehicle?.model === vehicleModel;
       const matchesVehicleBodyType = !isVehicleCategory || vehicleBodyType === 'All body types' || vehicle?.bodyType === vehicleBodyType;
-      const matchesVehicleMileage = !isVehicleCategory || (vehicle?.mileageKm ?? 0) <= maxMileage;
+      const matchesVehicleMileage = !isVehicleCategory || maxMileage >= 500000 || (vehicle?.mileageKm != null && vehicle.mileageKm <= maxMileage);
       const matchesVehicleFuel = !isVehicleCategory || vehicleFuel === 'All fuel types' || vehicle?.fuel === vehicleFuel;
       const matchesVehicleTransmission = !isVehicleCategory || vehicleTransmission === 'All transmissions' || vehicle?.transmission === vehicleTransmission;
       const matchesVehicleYear = !isVehicleCategory || vehicleYearFrom === 'Any year' || (vehicle?.year ?? 0) >= Number(vehicleYearFrom);
