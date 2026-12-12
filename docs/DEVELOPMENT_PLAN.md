@@ -114,7 +114,7 @@ The PURCHII database currently contains zero products, zero published listings, 
 
 ## Remaining work before genuine end-to-end release
 1. [x] Cart persistence uses canonical live product IDs across homepage, browse, product detail and checkout; listings with variants must be opened to select options before carting. Customer profile defaults no longer assume Lusaka, sign-up requires a name, and support/review receipt and moderation events notify buyers.
-2. Exercise vehicle verification evidence submission and admin review with dedicated seller/admin test accounts.
+2. [x] Complete the vehicle verification submission and review workflow, including private uploads, admin correction reasons, seller notifications, rejected-only replacement and a corrected storage-path policy. End-to-end evidence testing remains blocked until the owner creates dedicated seller and admin test accounts.
 3. Finish homepage campaign scheduling, commissions and seller package settings; category and editorial featured-listing controls are now database-backed.
 4. Add cancellation requests after seller acceptance, dispute resolution, refund execution and remaining customer/seller notification follow-through. Early-stage buyer cancellation is implemented; return requests still enter the admin support queue and no refund is processed automatically.
 5. Confirm payment provider approval for Zambia marketplace/split payouts; implement sandbox, webhook signature verification, reconciliation and settlement ledger only after approval.
