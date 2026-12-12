@@ -14,6 +14,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 ## Current implementation status — 12 December 2026
 
 ### Latest development increment
+- Added a buyer-owned cancellation RPC for orders still in `placed` status with pending cash-on-delivery payment. It restores stock, marks seller allocations cancelled, emits the existing seller-status notification trigger and writes an audit record. The buyer order history exposes cancellation only while eligible.
 - Added a managed marketplace category table with active/inactive visibility and admin-only write policies. The initial ten categories are seeded from the existing catalogue; the customer browse category filter and tabs now read the managed active list.
 - Seller edit workflow now supports removing existing and newly uploaded gallery images, with the retained gallery saved atomically through the existing owner-checked RPC; removed storage objects are cleaned up after the database update.
 - Seller edit workflow now exposes product option groups for variants such as storage, size and colour.
