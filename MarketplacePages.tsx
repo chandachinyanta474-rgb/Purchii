@@ -306,16 +306,17 @@ function AuthPage({mode}:{mode:'signin'|'signup'}) {
   const [error,setError]=useState('');
   const submit=async(event:FormEvent<HTMLFormElement>)=>{
     event.preventDefault();setError('');setMessage('');
-    if(!supabase){setError('Account services are not connected. The dedicated PURCHII Supabase project must be confirmed and configured first.');return;}
+    const client=supabase;
+    if(!client){setError('Account services are not connected. The dedicated PURCHII Supabase project must be confirmed and configured first.');return;}
     setLoading(true);
     try{
       if(mode==='signup'){
-        const {data,error:authError}=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName}}});
+        const {data,error:authError}=await client.auth.signUp({email,password,options:{data:{full_name:fullName}}});
         if(authError)throw authError;
         if(data.session)navigate('/account');
         else setMessage('Account request received. Check your email for a verification link before signing in.');
       }else{
-        const {error:authError}=await supabase.auth.signInWithPassword({email,password});
+        const {error:authError}=await client.auth.signInWithPassword({email,password});
         if(authError)throw authError;
         navigate('/account');
       }
@@ -329,12 +330,13 @@ function AccountPage() {
   const location = useLocation();
   const [userEmail,setUserEmail]=useState('');
   useEffect(()=>{
-    if(!supabase)return;
-    supabase.auth.getUser().then(({data})=>setUserEmail(data.user?.email??''));
-    const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>setUserEmail(session?.user.email??''));
+    const client=supabase;
+    if(!client)return;
+    client.auth.getUser().then(({data})=>setUserEmail(data.user?.email??''));
+    const {data:{subscription}}=client.auth.onAuthStateChange((_event,session)=>setUserEmail(session?.user.email??''));
     return ()=>subscription.unsubscribe();
   },[]);
-  const signOut=async()=>{if(supabase){await supabase.auth.signOut();setUserEmail('');}};
+  const signOut=async()=>{const client=supabase;if(client){await client.auth.signOut();setUserEmail('');}};
   const section = location.pathname.split('/')[2] ?? 'profile';
   return <PageContainer className="account-page"><PageIntro eyebrow="Account" title={section === 'orders' ? 'Your orders.' : section === 'reviews' ? 'Your reviews.' : section === 'returns' ? 'Returns and refunds.' : section === 'addresses' ? 'Your saved addresses.' : 'Welcome back.'} description={userEmail?'Your account session is active.':'Browse as a guest, then sign in to keep your PURCHII activity together.'} action={userEmail?<button className="button button-light" type="button" onClick={signOut}>Sign out</button>:<Link className="button button-light" to="/account/sign-in">Sign in <UserRound size={17}/></Link>} /><div className="account-layout"><aside className="account-sidebar"><div className="account-avatar">{userEmail?userEmail.slice(0,1).toUpperCase():'G'}</div><strong>{userEmail||'Marketplace guest'}</strong><span>{userEmail?'Signed-in account':'Guest account · Lusaka'}</span><nav>{[['profile', 'Profile'], ['addresses', 'Addresses'], ['orders', 'Orders'], ['reviews', 'Reviews'], ['returns', 'Returns']].map(([key, label]) => <Link className={section === key ? 'is-active' : ''} to={key === 'profile' ? '/account' : `/account/${key}`} key={key}>{label}<ChevronRight size={15} /></Link>)}<Link to="/wishlist">Wishlist <Heart size={15} /></Link></nav></aside><div className="account-content">{section === 'orders' ? <OrderHistory /> : section === 'reviews' ? <ReviewsPage /> : section === 'returns' ? <ReturnsPage /> : section === 'addresses' ? <AddressBookPage /> : <ProfilePage />}</div></div></PageContainer>;
 }
