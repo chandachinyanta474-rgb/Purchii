@@ -400,7 +400,7 @@ function HomePage() {
         <div className="footer-main container">
           <div className="footer-brand"><button className="wordmark wordmark-light" type="button" onClick={() => scrollTo('top')}>PURCHII<span>.</span></button><p>Discover. Shop. Enjoy.</p><small>Made for Zambia, with room to go further.</small></div>
           <div className="footer-column"><strong>Shop</strong><button type="button" onClick={() => scrollTo('categories')}>Categories</button><button type="button" onClick={() => scrollTo('trending')}>Trending</button><button type="button" onClick={() => navigate('/browse')}>Collections</button></div>
-          <div className="footer-column"><strong>Sell</strong><button type="button" onClick={() => scrollTo('sell')}>Register</button><button type="button" onClick={() => navigate('/sell')}>Seller guide</button><button type="button" onClick={() => navigate('/sell')}>Fees</button></div>
+          <div className="footer-column"><strong>Sell</strong><button type="button" onClick={() => navigate('/sell')}>Register</button><button type="button" onClick={() => navigate('/sell')}>Seller guide</button><button type="button" onClick={() => navigate('/sell')}>Fees</button></div>
           <div className="footer-column"><strong>Help</strong><button type="button" onClick={() => navigate('/account/orders')}>Track order</button><button type="button" onClick={() => navigate('/policies')}>Returns</button><button type="button" onClick={() => navigate('/support')}>Contact</button></div>
         </div>
         <div className="footer-bottom container"><span>© 2026 PURCHII</span><span>Prices in Zambian Kwacha</span><span>Built for local commerce</span></div>
@@ -423,7 +423,7 @@ function HomePage() {
       </AnimatePresence>
 
       <AnimatePresence>
-        {isCartOpen && <CartDrawer items={cartItems} total={cartTotal} onClose={() => setIsCartOpen(false)} onRemove={(id) => setCartItems((items) => items.filter((item) => item.id !== id))} onCheckout={() => showToast('Checkout opens in Stage 2')} />}
+        {isCartOpen && <CartDrawer items={cartItems} total={cartTotal} onClose={() => setIsCartOpen(false)} onRemove={(id) => setCartItems((items) => items.filter((item) => item.id !== id))} onCheckout={() => { setIsCartOpen(false); navigate('/cart'); }} />}
       </AnimatePresence>
     </div>
   );
