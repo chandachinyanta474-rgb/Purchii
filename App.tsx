@@ -46,6 +46,8 @@ type Seller = {
 };
 
 const images = {
+  car: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1100&q=85',
+  carAlt: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1100&q=85',
   hero: 'https://images.pexels.com/photos/6373146/pexels-photo-6373146.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
   phone: 'https://images.pexels.com/photos/18311088/pexels-photo-18311088.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
   phoneAlt: 'https://images.pexels.com/photos/12935120/pexels-photo-12935120.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
@@ -62,6 +64,7 @@ const images = {
 };
 
 const categories: Category[] = [
+  { name: 'Cars', detail: 'Find your next drive', image: images.car },
   { name: 'Tech', detail: 'Phones & more', image: images.phone },
   { name: 'Fashion', detail: 'Made to be seen', image: images.fashion },
   { name: 'Home', detail: 'Live comfortably', image: images.kitchen },
@@ -70,6 +73,8 @@ const categories: Category[] = [
 ];
 
 const products: Product[] = [
+  { id: 6, name: 'Toyota Corolla 1.8', seller: 'Copperbelt Motors', town: 'Kitwe', price: 185000, category: 'Cars', image: images.car, secondaryImage: images.carAlt, note: '2018 · Automatic · Petrol · Used' },
+  { id: 7, name: 'Premium SUV', seller: 'City Auto Zambia', town: 'Lusaka', price: 420000, category: 'Cars', image: images.carAlt, secondaryImage: images.car, note: '2020 · Automatic · Diesel · Used' },
   {
     id: 1,
     name: 'Galaxy A55 5G',
