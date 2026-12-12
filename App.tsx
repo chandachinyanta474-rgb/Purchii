@@ -187,9 +187,18 @@ function HomePage() {
   const heroImageY = useTransform(scrollY, [0, 600], [0, 24]);
 
   const visibleProducts = useMemo(() => {
-    const filteredByCategory = activeCategory === 'All'
+    const categoryAliases: Record<string, string> = {
+      Cars: 'Cars & Vehicles',
+      Tech: 'Phones & Technology',
+      Fashion: 'Fashion & Clothing',
+      Home: 'Home & Living',
+      Appliances: 'Electronics & Appliances',
+      Wholesale: 'Business & Wholesale',
+    };
+    const selectedCategory = categoryAliases[activeCategory] ?? activeCategory;
+    const filteredByCategory = selectedCategory === 'All'
       ? products
-      : products.filter((product) => product.category === activeCategory);
+      : products.filter((product) => product.category === selectedCategory);
 
     if (!searchQuery.trim()) return filteredByCategory;
 
@@ -364,7 +373,7 @@ function HomePage() {
             <div><p className="eyebrow">Curated for you</p><h2>{activeCategory === 'All' ? 'Trending this week' : `Best of ${activeCategory}`}</h2></div>
             <div className="section-controls">
               <div className="filter-pills" aria-label="Product category filters">
-                {['All', 'Tech', 'Fashion', 'Home'].map((filter) => <button key={filter} className={activeCategory === filter ? 'is-active' : ''} type="button" onClick={() => setCategory(filter)}>{filter}</button>)}
+                {['All', 'Cars', 'Tech', 'Fashion', 'Home'].map((filter) => <button key={filter} className={activeCategory === filter ? 'is-active' : ''} type="button" onClick={() => setCategory(filter)}>{filter}</button>)}
               </div>
               <button className="circle-button" type="button" onClick={() => scrollTo('trending')} aria-label="View more products"><ArrowUpRight size={18} /></button>
             </div>
