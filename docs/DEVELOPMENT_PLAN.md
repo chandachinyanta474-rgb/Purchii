@@ -14,6 +14,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 ## Current implementation status — 12 December 2026
 
 ### Latest development increment
+- Added a managed marketplace category table with active/inactive visibility and admin-only write policies. The initial ten categories are seeded from the existing catalogue; the customer browse category filter and tabs now read the managed active list.
 - Seller edit workflow now supports removing existing and newly uploaded gallery images, with the retained gallery saved atomically through the existing owner-checked RPC; removed storage objects are cleaned up after the database update.
 - Seller edit workflow now exposes product option groups for variants such as storage, size and colour.
 - Live product detail pages load related recommendations from the published catalogue instead of showing unrelated sample inventory.
@@ -61,7 +62,8 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] Database permissions prevent ordinary users from changing their profile role, activating stores, publishing/featuring products or changing store ownership.
 - [ ] A first trusted admin account still needs to be bootstrapped manually after the owner creates a PURCHII account. Do not add a public self-service admin-registration path.
 - [x] Persistent audit log records seller/store, product publication, seller and vehicle document reviews, customer reviews, order fulfilment, vehicle enquiries and support status changes. Audit details avoid storing private file paths or buyer message content.
-- [ ] Admin category, homepage merchandising, commission and content settings are still placeholders.
+- [x] Admin can manage marketplace categories in a dedicated RLS-protected table: add, rename, reorder, update subcategories and hide/show categories; customer browse filters and tabs read the active managed categories.
+- [ ] Homepage merchandising, commission and seller package settings still need owner-approved business rules and live configuration.
 
 ### Vehicles
 - [x] Cars & Vehicles is a primary category with structured make/model/year/mileage/fuel/transmission/body-type details and search filters.
@@ -103,7 +105,7 @@ The PURCHII database currently contains zero products, zero published listings a
 ## Remaining work before genuine end-to-end release
 1. Finish cart persistence edge cases, customer profile defaults and review/return notification follow-through.
 2. Exercise vehicle verification evidence submission and admin review with dedicated seller/admin test accounts.
-3. Finish live admin audit log, categories, homepage merchandising, commissions and seller package settings.
+3. Finish homepage merchandising, commissions and seller package settings; category management is now database-backed.
 4. Add order cancellation, dispute resolution, refund execution and customer/seller notification flows. Return requests currently enter the admin support queue; no refund is processed automatically.
 5. Confirm payment provider approval for Zambia marketplace/split payouts; implement sandbox, webhook signature verification, reconciliation and settlement ledger only after approval.
 6. Define delivery zones, rates, seller fulfilment SLAs and courier integrations.
