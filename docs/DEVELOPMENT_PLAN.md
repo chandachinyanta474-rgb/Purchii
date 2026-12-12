@@ -13,6 +13,11 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 
 ## Current implementation status — 12 December 2026
 
+### Latest development increment
+- Seller edit workflow now supports removing existing and newly uploaded gallery images, with the retained gallery saved atomically through the existing owner-checked RPC; removed storage objects are cleaned up after the database update.
+- Seller edit workflow now exposes product option groups for variants such as storage, size and colour.
+- Live product detail pages load related recommendations from the published catalogue instead of showing unrelated sample inventory.
+
 ### Customer marketplace
 - [x] Responsive storefront, category navigation, search, category and vehicle filters, sorting and product detail routes.
 - [x] Homepage hero uses a smoother crossfade/scale transition; technology and everyday categories are prioritised ahead of vehicles in the featured rotation.
@@ -62,7 +67,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] CSV imports can include vehicle specification columns; incomplete vehicle rows are rejected.
 - [x] Vehicles are excluded from ordinary cart checkout and use a dedicated guest/signed-in enquiry and viewing-request flow; sellers manage leads in their portal.
 - [x] Private seller verification is required before store activation.
-- [ ] Add private vehicle ownership/registration/inspection document uploads, admin review workflow and a safe buyer-facing verification status. Sellers can submit private vehicle documents and see their own status, but only admins can approve or mark a vehicle verified.
+- [x] Private vehicle registration, ownership and optional inspection document uploads, admin review workflow and a safe buyer-facing verification status are implemented. Sellers can submit private vehicle documents; only admins can approve or mark a vehicle verified.
 - [ ] Add richer dealership profiles. Vehicle registration, ownership and inspection documents already have a private upload and admin-review queue; vehicle records are not self-verifiable by sellers.
 
 ### Payments, delivery and revenue
