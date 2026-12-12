@@ -347,7 +347,7 @@ function HomePage() {
           </div>
           {visibleProducts.length > 0 ? (
             <div className="product-grid">
-              {visibleProducts.map((product, index) => <ProductCard key={product.id} product={product} index={index} onSelect={setSelectedProduct} onAdd={addToCart} />)}
+              {visibleProducts.map((product, index) => <ProductCard key={product.id} product={product} index={index} onSelect={(product) => navigate(`/product/${product.id}`)} onAdd={addToCart} />)}
             </div>
           ) : (
             <div className="empty-state"><Search size={24} /><h3>No products found yet</h3><p>Try searching another product or browse all categories.</p><button className="button button-dark" type="button" onClick={() => { setSearchQuery(''); setActiveCategory('All'); }}>Clear filters</button></div>
@@ -355,7 +355,7 @@ function HomePage() {
         </section>
 
         <section className="feature-section container section-spacing">
-          <div className="section-heading"><div><p className="eyebrow">Explore with intention</p><h2>Collections and sellers</h2></div><button className="text-button" type="button" onClick={() => showToast('More collections are being curated')}>See all <ArrowUpRight size={16} /></button></div>
+          <div className="section-heading"><div><p className="eyebrow">Explore with intention</p><h2>Collections and sellers</h2></div><button className="text-button" type="button" onClick={() => navigate('/browse')}>See all <ArrowUpRight size={16} /></button></div>
           <div className="feature-grid">
             <button className="collection-card collection-campus" type="button" onClick={() => setCategory('Fashion')}>
               <img src={images.textile} alt="Bright African textile and fashion" /><div className="collection-shade" /><div className="collection-copy"><span>01 · Collection</span><strong>Back to campus</strong><small>Fresh starts, made local <ArrowUpRight size={14} /></small></div>
@@ -388,8 +388,8 @@ function HomePage() {
       <footer className="site-footer">
         <div className="footer-main container">
           <div className="footer-brand"><button className="wordmark wordmark-light" type="button" onClick={() => scrollTo('top')}>PURCHII<span>.</span></button><p>Discover. Shop. Enjoy.</p><small>Made for Zambia, with room to go further.</small></div>
-          <div className="footer-column"><strong>Shop</strong><button type="button" onClick={() => scrollTo('categories')}>Categories</button><button type="button" onClick={() => scrollTo('trending')}>Trending</button><button type="button" onClick={() => showToast('Collections are being curated')}>Collections</button></div>
-          <div className="footer-column"><strong>Sell</strong><button type="button" onClick={() => scrollTo('sell')}>Register</button><button type="button" onClick={() => showToast('Seller guide is coming soon')}>Seller guide</button><button type="button" onClick={() => showToast('Fees are shared during onboarding')}>Fees</button></div>
+          <div className="footer-column"><strong>Shop</strong><button type="button" onClick={() => scrollTo('categories')}>Categories</button><button type="button" onClick={() => scrollTo('trending')}>Trending</button><button type="button" onClick={() => navigate('/browse')}>Collections</button></div>
+          <div className="footer-column"><strong>Sell</strong><button type="button" onClick={() => scrollTo('sell')}>Register</button><button type="button" onClick={() => navigate('/sell')}>Seller guide</button><button type="button" onClick={() => navigate('/sell')}>Fees</button></div>
           <div className="footer-column"><strong>Help</strong><button type="button" onClick={() => navigate('/account/orders')}>Track order</button><button type="button" onClick={() => navigate('/policies')}>Returns</button><button type="button" onClick={() => navigate('/support')}>Contact</button></div>
         </div>
         <div className="footer-bottom container"><span>© 2026 PURCHII</span><span>Prices in Zambian Kwacha</span><span>Built for local commerce</span></div>
@@ -398,7 +398,7 @@ function HomePage() {
       <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
         <button type="button" onClick={() => scrollTo('top')}><Store size={19} /><span>Home</span></button>
         <button type="button" onClick={() => scrollTo('categories')}><Search size={19} /><span>Browse</span></button>
-        <button type="button" onClick={() => setIsCartOpen(true)}><ShoppingBag size={19} /><span>Cart {cartItems.length > 0 && `(${cartItems.length})`}</span></button>
+        <button type="button" onClick={() => navigate('/cart')}><ShoppingBag size={19} /><span>Cart {cartItems.length > 0 && `(${cartItems.length})`}</span></button>
         <button type="button" onClick={() => navigate('/account/orders')}><Truck size={19} /><span>Orders</span></button>
         <button type="button" onClick={() => navigate('/account')}><UserRound size={19} /><span>Me</span></button>
       </nav>
