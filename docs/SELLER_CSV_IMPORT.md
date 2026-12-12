@@ -36,6 +36,8 @@ For vehicles, use the exact category `Cars & Vehicles` and provide make, model a
 
 ## Import limits and validation
 - CSV file must be smaller than 5 MB and include one header row plus at least one product row.
+- Each import is limited to 500 product rows; split larger catalogues into multiple uploads.
+- Condition must be `new`, `pre_owned` or `refurbished`. Vehicle fuel and transmission values are validated, and `negotiable` must be `true` or `false`.
 - Required general fields must be present in the header.
 - Category names must match the current PURCHII category catalogue exactly.
 - Prices, stock quantities, years and mileage are validated before records are created.
