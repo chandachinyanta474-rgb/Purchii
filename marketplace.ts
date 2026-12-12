@@ -1,3 +1,15 @@
+export type VehicleDetails = {
+  make: string;
+  model: string;
+  year: number;
+  mileageKm: number | null;
+  fuel: 'Petrol' | 'Diesel' | 'Hybrid' | 'Electric' | 'Other';
+  transmission: 'Manual' | 'Automatic' | 'CVT' | 'Other';
+  bodyType: string;
+  engineCapacity?: string;
+  colour?: string;
+};
+
 export type Product = {
   id: number;
   name: string;
@@ -19,6 +31,7 @@ export type Product = {
   reviews: number;
   delivery: string;
   returnPolicy: string;
+  vehicle?: VehicleDetails;
 };
 
 export type SellerProfile = {
@@ -84,8 +97,8 @@ export const categories = [
 ];
 
 export const products: Product[] = [
-  { id: 101, name: 'Toyota Corolla 1.8', sellerId: 'copperbelt-motors', seller: 'Copperbelt Motors', town: 'Kitwe', category: 'Cars & Vehicles', subcategory: 'Cars', price: 185000, image: images.car, secondaryImage: images.carAlt, note: '2018 · Automatic · Petrol · Used', stock: 1, verified: false, condition: 'Pre-owned', description: 'Example vehicle listing. Confirm registration, ownership, service history, inspection status and all fees directly with the seller before making payment.', variations: [], rating: 0, reviews: 0, delivery: 'Viewing and collection arranged with seller', returnPolicy: 'Vehicle sales are subject to a written agreement and inspection; marketplace sample listing only.' },
-  { id: 102, name: 'Premium SUV', sellerId: 'city-auto', seller: 'City Auto Zambia', town: 'Lusaka', category: 'Cars & Vehicles', subcategory: 'SUVs', price: 420000, image: images.carAlt, secondaryImage: images.car, note: '2020 · Automatic · Diesel · Used', stock: 1, verified: false, condition: 'Pre-owned', description: 'Example SUV listing. Arrange an independent inspection and verify the vehicle identity and seller documentation before any deposit.', variations: [], rating: 0, reviews: 0, delivery: 'Viewing and collection arranged with seller', returnPolicy: 'Vehicle sales are subject to a written agreement and inspection; marketplace sample listing only.' },
+  { id: 101, name: 'Toyota Corolla 1.8', sellerId: 'copperbelt-motors', seller: 'Copperbelt Motors', town: 'Kitwe', category: 'Cars & Vehicles', subcategory: 'Cars', price: 185000, image: images.car, secondaryImage: images.carAlt, note: '2018 · Automatic · Petrol · Used', stock: 1, verified: false, condition: 'Pre-owned', description: 'Example vehicle listing. Confirm registration, ownership, service history, inspection status and all fees directly with the seller before making payment.', variations: [], rating: 0, reviews: 0, delivery: 'Viewing and collection arranged with seller', returnPolicy: 'Vehicle sales are subject to a written agreement and inspection; marketplace sample listing only.', vehicle: { make: 'Toyota', model: 'Corolla', year: 2018, mileageKm: 86000, fuel: 'Petrol', transmission: 'Automatic', bodyType: 'Sedan', engineCapacity: '1.8L', colour: 'White' } },
+  { id: 102, name: 'Premium SUV', sellerId: 'city-auto', seller: 'City Auto Zambia', town: 'Lusaka', category: 'Cars & Vehicles', subcategory: 'SUVs', price: 420000, image: images.carAlt, secondaryImage: images.car, note: '2020 · Automatic · Diesel · Used', stock: 1, verified: false, condition: 'Pre-owned', description: 'Example SUV listing. Arrange an independent inspection and verify the vehicle identity and seller documentation before any deposit.', variations: [], rating: 0, reviews: 0, delivery: 'Viewing and collection arranged with seller', returnPolicy: 'Vehicle sales are subject to a written agreement and inspection; marketplace sample listing only.', vehicle: { make: 'Toyota', model: 'Fortuner', year: 2020, mileageKm: 54000, fuel: 'Diesel', transmission: 'Automatic', bodyType: 'SUV', engineCapacity: '2.8L', colour: 'Silver' } },
   { id: 1, name: 'Galaxy A55 5G', sellerId: 'kab-mobile', seller: 'Kabwe Mobile Hub', town: 'Lusaka', category: 'Phones & Technology', subcategory: 'Phones', price: 4899, image: images.phone, secondaryImage: images.phoneAlt, note: '256GB · Navy', stock: 8, verified: true, condition: 'New', description: 'A dependable everyday phone with a bright display, long battery life and enough storage for work and play.', variations: [{ label: 'Colour', options: ['Navy', 'Iceblue'] }, { label: 'Storage', options: ['128GB', '256GB'] }], rating: 4.8, reviews: 24, delivery: 'Lusaka in 1–2 days', returnPolicy: '7-day return if unused and in original packaging.' },
   { id: 2, name: 'Everyday Work Laptop', sellerId: 'techline', seller: 'Techline Zambia', town: 'Lusaka', category: 'Phones & Technology', subcategory: 'Laptops', price: 11250, image: images.laptop, secondaryImage: images.laptopAlt, note: '16GB RAM · 512GB SSD', stock: 4, verified: true, condition: 'New', description: 'A focused workstation for business, study and creative work, selected for reliable everyday performance.', variations: [{ label: 'Memory', options: ['8GB', '16GB'] }, { label: 'Finish', options: ['Silver'] }], rating: 4.7, reviews: 18, delivery: 'Lusaka in 1–2 days', returnPolicy: '7-day return on unopened items.' },
   { id: 3, name: 'Chitenge Weekend Set', sellerId: 'mosi-studio', seller: 'Mosi Studio', town: 'Kitwe', category: 'Fashion & Clothing', subcategory: 'Traditional wear', price: 680, image: images.fashion, secondaryImage: images.fashionAlt, note: 'Hand-finished · One size', stock: 12, verified: true, condition: 'New', description: 'A vibrant, easy silhouette cut from expressive printed fabric and finished by hand in the Copperbelt.', variations: [{ label: 'Size', options: ['S/M', 'L/XL'] }], rating: 4.9, reviews: 31, delivery: 'Nationwide in 3–5 days', returnPolicy: 'Size exchanges accepted within 7 days.' },
