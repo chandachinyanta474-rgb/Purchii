@@ -33,6 +33,7 @@ export type Product = {
   returnPolicy: string;
   remoteId?: string;
   storagePath?: string;
+  listingStatus?: string;
   vehicle?: VehicleDetails;
 };
 
