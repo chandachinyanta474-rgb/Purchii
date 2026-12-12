@@ -36,6 +36,7 @@ type Product = {
   stock?: number;
   condition?: 'New' | 'Pre-owned';
   verified?: boolean;
+  variations?: {label:string;options:string[]}[];
 };
 
 type Category = {
