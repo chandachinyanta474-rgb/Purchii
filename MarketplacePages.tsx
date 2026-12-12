@@ -621,7 +621,8 @@ function SellerOnboarding() {
         if(userError)throw userError;
         if(!user){setError('Please sign in to submit a seller application.');setSaving(false);return;}
         const appId=await ensureApplication();
-        const {error:submitError}=await client.from('seller_applications').update({document_status:'submitted',payout_preference:form.payout,seller_type:form.sellerType}).eq('id',appId).eq('user_id',user.id);
+        const parts=form.location.split(',');
+        const {error:submitError}=await client.rpc('submit_seller_application',{p_application_id:appId,p_seller_type:form.sellerType,p_proposed_store_name:form.store,p_contact_phone:form.phone,p_contact_email:form.email||null,p_town:parts[0]?.trim()||form.location,p_province:parts.slice(1).join(',').trim()||'Zambia',p_business_description:form.description,p_payout_preference:form.payout});
         if(submitError)throw submitError;
         status='Submitted for review';
       }
