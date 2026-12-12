@@ -43,7 +43,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] Homepage featured rotation reads the live published catalogue and labels the fallback imagery as illustrative when no seller listings exist.
 
 ### Seller onboarding and catalogue
-- [x] Seller applications are persisted for signed-in applicants; approved active stores are required before seller catalogue access.
+- [x] Seller applications are persisted for signed-in applicants; approved active stores are required before seller catalogue access. Applicant writes are limited to their own editable details; submission state and review metadata are server-controlled by a document-validating RPC.
 - [x] Private seller verification bucket is configured (`seller-documents`, private, 10 MB, PDF/JPG/PNG only).
 - [x] Seller onboarding uploads NRC and proof-of-address documents, with optional PACRA/dealership authority documents. Files are private and visible only to the applicant and authorised admins.
 - [x] Admin document review can approve/reject documents; seller activation is blocked until required documents and all submitted documents are approved. Rejections now require a correction reason, display that reason to the applicant and notify the seller; replacements are permitted only after rejection, not while a document is pending or already approved. The database also enforces PACRA approval for registered businesses and dealership authority for dealership applicants before store activation.
