@@ -31,6 +31,8 @@ export type Product = {
   reviews: number;
   delivery: string;
   returnPolicy: string;
+  remoteId?: string;
+  storagePath?: string;
   vehicle?: VehicleDetails;
 };
 
