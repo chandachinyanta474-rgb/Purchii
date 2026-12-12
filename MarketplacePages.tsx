@@ -1,5 +1,5 @@
 import './marketplace.css';
-import { FormEvent, ReactNode, useMemo, useState } from 'react';
+import { FormEvent, ReactNode, useEffect, useMemo, useState } from 'react';
 import { Link, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -156,6 +156,14 @@ function BrowsePage({ searchMode = false }: { searchMode?: boolean }) {
   const [vehicleYearFrom, setVehicleYearFrom] = useState('Any year');
   const [sort, setSort] = useState('Featured');
   const [filtersOpen, setFiltersOpen] = useState(false);
+
+  useEffect(() => {
+    setQuery(searchMode ? params.get('q') ?? '' : '');
+  }, [params, searchMode]);
+
+  useEffect(() => {
+    setSelectedCategory(routeCategory ? decodeURIComponent(routeCategory) : 'All');
+  }, [routeCategory]);
 
   const filteredProducts = useMemo(() => {
     const result = products.filter((product) => {
