@@ -45,6 +45,9 @@ type Category = {
 };
 
 type Seller = {
+  id?: string;
+  isLive?: boolean;
+  verified?: boolean;
   name: string;
   town: string;
   image: string;
@@ -162,8 +165,10 @@ function HomePage() {
   const navigate = useNavigate();
   const [heroIndex, setHeroIndex] = useState(0);
   const [liveHomeProducts,setLiveHomeProducts]=useState<Product[]>([]);
+  const [liveSellers,setLiveSellers]=useState<Seller[]>([]);
   const [activeCategory, setActiveCategory] = useState('All');
   useEffect(()=>{let active=true;const load=async()=>{if(!supabaseConfigured||!supabase){setLiveHomeProducts([]);return;}try{const {data,error}=await supabase!.from('products').select('id,title,category,price_zmw,description,quantity_available,condition,attributes,stores(id,name,town,status,verified_at),product_images(storage_path,sort_order)').eq('status','published').order('is_featured',{ascending:false}).order('published_at',{ascending:false}).limit(60);if(error)throw error;const rows=(data??[]).map((row:any)=>{const store=Array.isArray(row.stores)?row.stores[0]:row.stores;if(!store||store.status!=='active')return null;const photo=(row.product_images??[]).sort((x:any,y:any)=>x.sort_order-y.sort_order)[0];const image=photo?.storage_path?supabase!.storage.from('product-images').getPublicUrl(photo.storage_path).data.publicUrl:row.attributes?.image_url||marketplaceProducts[0].image;return {id:parseInt(String(row.id).replace(/-/g,'').slice(0,8),16),remoteId:row.id,sellerId:store.id,stock:Number(row.quantity_available),verified:Boolean(store.verified_at),condition:row.condition==='new'?'New':'Pre-owned',name:row.title,seller:store.name??'PURCHII seller',town:store.town??'Zambia',price:Number(row.price_zmw),category:row.category,image,secondaryImage:image,note:row.description?.slice(0,90)??''} as Product;}).filter(Boolean) as Product[];if(active)setLiveHomeProducts(rows);}catch(error){console.error('PURCHII homepage catalogue could not load',error);if(active)setLiveHomeProducts([]);}};void load();return()=>{active=false;};},[]);
+  useEffect(()=>{let active=true;const load=async()=>{if(!supabaseConfigured||!supabase){setLiveSellers([]);return;}try{const {data,error}=await supabase.from('stores').select('id,name,town,description,logo_url,verified_at,products(count)').eq('status','active').order('created_at',{ascending:false}).limit(12);if(error)throw error;const rows=(data??[]).map((store:any)=>({id:store.id,isLive:true,verified:Boolean(store.verified_at),name:store.name,town:store.town,image:store.logo_url||marketplaceProducts[0].image,products:(store.products?.[0]?.count??0)+' published listings',story:store.description||'An independent seller on PURCHII.'} as Seller));if(active)setLiveSellers(rows);}catch(error){console.error('PURCHII seller directory could not load',error);if(active)setLiveSellers([]);}};void load();return()=>{active=false;};},[]);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const [cartItems, setCartItems] = useState<CartLine[]>(() => readCart());
@@ -431,7 +436,7 @@ function HomePage() {
 
         <section className="seller-section container section-spacing" id="sell">
           <div className="seller-intro"><p className="eyebrow">The people behind the products</p><h2>Good things come<br />with a name.</h2><p>Every seller profile should show who is behind a listing. The current catalogue is sample data; seller identities are not yet verified.</p><button className="button button-copper" type="button" onClick={() => navigate('/sell')}>Start selling <ArrowUpRight size={18} /></button></div>
-          <div className="seller-list">{sellers.map((seller, index) => <SellerCard key={seller.name} seller={seller} index={index} />)}</div>
+          <div className="seller-list">{(supabaseConfigured?liveSellers:sellers).map((seller, index) => <SellerCard key={seller.id??seller.name} seller={seller} index={index} />)}</div>
         </section>
 
         <section className="trust-section" id="trust">
@@ -500,7 +505,8 @@ function ProductCard({ product, index, onSelect, onAdd }: { product: Product; in
 }
 
 function SellerCard({ seller, index }: { seller: Seller; index: number }) {
-  return <motion.article className="seller-card" initial={{ opacity: 0, x: index === 0 ? -18 : 18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.45 }}><img src={seller.image} alt={`${seller.name} seller story`} /><div className="seller-card-overlay" /><div className="seller-card-content"><div className="seller-avatar">{seller.name.slice(0, 1)}</div><div><h3>{seller.name}</h3><p>{seller.town}</p><small>{seller.products}</small></div><span className="seller-sample-label">Sample seller</span></div><div className="seller-story">{seller.story} <ArrowUpRight size={15} /></div></motion.article>;
+  const navigate=useNavigate();
+  return <motion.article className="seller-card" role={seller.id?'link':undefined} tabIndex={seller.id?0:undefined} onClick={()=>seller.id&&navigate('/seller/'+seller.id)} onKeyDown={event=>{if(seller.id&&(event.key==='Enter'||event.key===' ')){event.preventDefault();navigate('/seller/'+seller.id);}}} initial={{ opacity: 0, x: index === 0 ? -18 : 18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.45 }}><img src={seller.image} alt={`${seller.name} seller story`} /><div className="seller-card-overlay" /><div className="seller-card-content"><div className="seller-avatar">{seller.name.slice(0, 1)}</div><div><h3>{seller.name}</h3><p>{seller.town}</p><small>{seller.products}</small></div><span className="seller-sample-label">{seller.isLive?(seller.verified?'Verified seller':'Active seller'):'Sample seller'}</span></div><div className="seller-story">{seller.story} <ArrowUpRight size={15} /></div></motion.article>;
 }
 
 function TrustItem({ icon, title, text }: { icon: ReactNode; title: string; text: string }) {
