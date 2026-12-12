@@ -1,63 +1,78 @@
 # PURCHII development plan
 
 ## Working agreement
-- The GitHub `main` branch is the release branch. Development happens on `development`.
-- Vercel previews are for private review; do not make a public launch or promote a deployment without explicit owner approval.
-- Purchii must use a dedicated Supabase project. Never point it at NIRA/ZIN, ZEI-1.0, or nzeru.
+- GitHub `main` remains the release branch. All current work stays on `development`.
+- Vercel deployments from `development` are private previews. Do not promote or publicly launch without explicit owner approval.
+- PURCHII must use a dedicated Supabase project. Never point it at NIRA/ZIN, ZEI-1.0, or nzeru.
 - Never put Supabase service-role keys, payment secrets, or other private credentials in browser code or Git.
 - Demo/sample listings, metrics, seller identities, reviews, and orders must be clearly labelled and must never be mistaken for live marketplace data.
 
-## Platform acceptance checklist
-### Customer marketplace
-- [ ] Responsive home, category browsing, full-text search, sorting and filters
-- [ ] Product detail pages, image galleries, stock/variation handling
-- [ ] Cart with per-seller delivery calculations
-- [ ] Customer accounts, profile and saved addresses
-- [ ] Checkout and order history/tracking
-- [ ] Wishlist, verified-purchase reviews, returns/disputes and support
+## Current implementation status — 12 December 2026
 
-### Vehicles (core category)
-- [ ] Dedicated Cars & Vehicles landing and search experience
-- [ ] Make, model, year, price, mileage, fuel, transmission, body type and location filters
-- [ ] Vehicle-specific details, multiple images, seller/dealer profile and enquiry flow
-- [ ] Clear sample/demo labels until real dealers and inventory are onboarded
-- [ ] Buyer guidance to inspect vehicle and verify ownership/documentation before payment
+### Customer marketplace — frontend preview implemented
+- [x] Responsive homepage, category navigation, search, sorting and category filters.
+- [x] Featured-product carousel with matching image, title and price; manual previous/next controls.
+- [x] Product cards no longer crossfade to a different product on hover.
+- [x] Product detail pages, image gallery, local cart and wishlist.
+- [x] Vehicle category is a primary catalogue category, not a secondary accessory category.
+- [x] Checkout preview with cash-on-delivery selection only, local order confirmation and order history.
+- [x] Order tracking reflects the saved order status; unknown order references are not replaced by unrelated sample orders.
+- [x] Guest profile editor, sign-in and sign-up screens prepared for Supabase Auth.
+- [x] Local return request, review draft and support request flows.
+- [x] Unmatched routes show a helpful recovery page rather than a blank screen.
 
-### Sellers
-- [ ] Seller application and review workflow
-- [ ] Seller store profile and settings
-- [ ] Product and vehicle listing creation/edit/archive
-- [ ] Image uploads and stock management
-- [ ] Seller order fulfilment and customer messaging
-- [ ] Accurate analytics based on real orders only
+### Vehicles — frontend preview implemented
+- [x] Dedicated Cars & Vehicles catalogue route and prominent homepage entry.
+- [x] Structured make, model, year, mileage, fuel, transmission and body-type fields.
+- [x] Make, model, year, mileage, fuel and transmission filters.
+- [x] Vehicle enquiry route and seller profile pages.
+- [x] Buyer warning to inspect vehicles and verify ownership documents before any deposit.
+- [x] All sample vehicle listings and seller profiles remain explicitly unverified.
 
-### Administration and trust
-- [ ] Role-protected admin area (never rely on hidden links in the UI)
-- [ ] Seller, product, vehicle and review moderation
-- [ ] Order oversight, returns/disputes and support queues
-- [ ] Audit trail for privileged actions
-- [ ] Privacy, terms, delivery and returns documents reviewed before launch
+### Seller workspace — local prototype implemented
+- [x] Multi-step seller application draft with saved progress and verification-document checklist.
+- [x] Payout preference only; no PINs, passwords or bank credentials collected.
+- [x] Product and vehicle listing editor with vehicle-specific attributes.
+- [x] Draft inventory list with editable price and stock and remove action.
+- [x] Seller store settings saved locally.
+- [x] Local seller order queue, status progression and dashboard metrics derived from recorded local orders.
+- [x] Analytics and payouts no longer show invented sales or balances.
+- [x] Supabase Storage upload path prepared and gated behind confirmed backend configuration and seller sign-in.
 
-### Integrations and launch gates
-- [ ] Dedicated database, schema, Row Level Security and storage policies tested
-- [ ] Email verification, password reset and account lifecycle tested
-- [ ] Payment provider selected and sandbox-tested; no fake paid status
-- [ ] Delivery rules and seller fees agreed
-- [ ] Automated build, typecheck, lint and core user-flow tests pass
-- [ ] Mobile, desktop, accessibility, security and performance review
-- [ ] Owner explicitly approves public launch
+### Administration and trust — local preview implemented
+- [x] Admin queues are derived from local seller applications, product drafts, orders, support requests and return requests.
+- [x] Local review markers and queue search.
+- [x] Sample sellers, product ratings, order histories and sales metrics no longer masquerade as verified activity.
+- [ ] Real admin authentication, role checks and server-side moderation remain blocked on backend setup.
+- [ ] Persistent audit log and privileged admin actions remain to be wired to the live database.
 
-## Current code audit (12 December 2026)
-The current Vite/React project has a substantial visual prototype and routes for browse, product, cart, checkout, account, seller and admin. Several important paths are still prototype-only:
-- Product/catalogue and seller data are hard-coded in `marketplace.ts`.
-- Cart, orders, wishlist and seller drafts are stored in browser localStorage, not shared between devices or users.
-- Checkout creates a local demo order; it does not reserve stock or create a server-side order.
-- Payment options are labels only; Airtel Money and MTN MoMo are not integrated.
-- Seller and admin screens contain hard-coded sample names, statistics and queues. The admin route is not yet protected by server-side role checks.
-- Seller onboarding says document handling and payout details are not connected to live services.
-- Vehicle entries are explicitly examples and not real inventory.
+## Important preview limitations
+The current frontend workflows that are not connected to a confirmed backend use this browser's local storage. They do not sync between devices, browsers, sellers or customers. The catalogue is sample data, not confirmed stock or real prices. Delivery charges shown in the prototype are illustrative. No real payment is taken, no inventory is reserved by local checkout, and no seller application is sent to a review team unless the dedicated backend is explicitly enabled and the schema has been applied.
 
-These are development tasks, not launch-ready features. The platform should remain protected until all launch gates pass.
+## Backend readiness and security
+- [x] Supabase browser client is prepared and accepts only a publishable/legacy anon key.
+- [x] An explicit `VITE_PURCHII_BACKEND_READY=true` opt-in is required before the client connects, preventing accidental connection to another Supabase project.
+- [x] Initial schema draft includes profiles, stores, products, vehicle details, orders, order items, multi-seller order associations, wishlists, reviews, seller applications and support requests.
+- [x] RLS policies restrict seller ownership and trusted admin actions; sellers cannot publish or feature their own listings.
+- [x] Product image bucket and per-user upload policies are staged.
+- [x] Direct browser writes to order headers/items are blocked; a server-side checkout RPC recalculates prices, locks stock and creates multi-seller orders atomically.
+- [x] Seller order status changes are scoped to the authenticated seller's own store.
+- [ ] Apply and test the migration on a confirmed, dedicated PURCHII project.
+- [ ] Run Supabase security/performance advisors and verify every RLS policy and storage rule against live test accounts.
+- [ ] Configure the Vercel browser-safe variables only after project identity is confirmed.
 
-## Database
-The initial schema is staged at `supabase/migrations/202612120001_initial_marketplace_schema.sql`. It is a draft for the dedicated Purchii Supabase project and has not been applied or security-tested against a live database yet.
+A Supabase integration project reference is present in Vercel, but it does not match any project available through the currently connected Supabase account. Its identity and ownership therefore remain unverified. Do not apply the migration or enable the frontend connection until the owner confirms that it is the dedicated PURCHII database and the correct access is available.
+
+## Remaining work before a genuine end-to-end release
+1. Confirm access to the dedicated PURCHII Supabase project and apply the reviewed migration.
+2. Connect authentication, customer profiles, seller applications, approved stores, products, vehicle details and image uploads.
+3. Replace localStorage-only cart/checkout/order workflows with the secure checkout RPC and persistent order reads.
+4. Wire seller order status updates and admin moderation to authenticated backend functions and trusted roles.
+5. Select and sandbox-test a Zambian payment provider; keep COD as the only active option until then.
+6. Agree delivery fees, delivery zones, returns and seller service-level rules.
+7. Add email verification, password reset, support notifications and legal documents.
+8. Run automated user-flow, mobile, accessibility, security and performance tests.
+9. Obtain explicit owner approval before any production deployment.
+
+## Database migration
+The prepared schema is in `supabase/migrations/202612120001_initial_marketplace_schema.sql`. It has not been applied to any database. It must be reviewed and tested against the confirmed PURCHII project before activation.
