@@ -161,8 +161,12 @@ function HomePage() {
   const [cartItems, setCartItems] = useState<Product[]>(() => {
     try {
       const saved = localStorage.getItem('purchii-cart');
-      const parsed = saved ? JSON.parse(saved) as Array<{ id: number }> : [];
-      return parsed.map((item) => marketplaceProducts.find((product) => product.id === item.id)).filter((item): item is NonNullable<typeof item> => Boolean(item)).map((item) => ({ id: item.id, name: item.name, seller: item.seller, town: item.town, price: item.price, category: item.category, image: item.image, secondaryImage: item.secondaryImage, note: item.note }));
+      const parsed = saved ? JSON.parse(saved) as Array<{ id: number; quantity?: number }> : [];
+      return parsed.flatMap((entry) => {
+        const item = marketplaceProducts.find((product) => product.id === entry.id);
+        if (!item) return [];
+        return Array.from({ length: Math.max(1, entry.quantity ?? 1) }, () => ({ id: item.id, name: item.name, seller: item.seller, town: item.town, price: item.price, category: item.category, image: item.image, secondaryImage: item.secondaryImage, note: item.note }));
+      });
     } catch {
       return [];
     }
