@@ -495,7 +495,7 @@ function SellerProducts() {
 function NewSellerProduct() {
   const navigate = useNavigate();
   const application = readStorage<{seller:string;store:string;phone:string;email:string;location:string;description:string}>('purchii-seller-application', {seller:'',store:'',phone:'',email:'',location:'',description:''});
-  const [form, setForm] = useState({ name:'', price:'', stock:'1', category:categories[0].name, description:'', make:'Toyota', model:'', year:'2020', mileage:'', fuel:'Petrol', transmission:'Automatic', bodyType:'Sedan', imageUrl:'' });
+  const [form, setForm] = useState({ name:'', price:'', stock:'1', category:categories[0].name, description:'', make:'Toyota', model:'', year:'2020', mileage:'', fuel:'Petrol', transmission:'Automatic', bodyType:'Sedan', engineCapacity:'', colour:'', imageUrl:'' });
   const [error, setError] = useState('');
   const [uploading,setUploading]=useState(false);
   const update = (key: string, value: string) => setForm(current => ({...current,[key]:value}));
@@ -520,8 +520,8 @@ function NewSellerProduct() {
   const isVehicle = form.category === 'Cars & Vehicles';
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!form.name.trim() || Number(form.price) <= 0 || !form.description.trim() || (isVehicle && (!form.make.trim() || !form.model.trim() || !form.year))) {
-      setError('Add a title, valid price, description and all required vehicle details.'); return;
+    if (!form.name.trim() || !Number.isFinite(Number(form.price)) || Number(form.price) <= 0 || !form.description.trim() || !Number.isFinite(Number(form.stock)) || Number(form.stock) < 0 || (form.imageUrl.trim() && !/^https?:\/\//i.test(form.imageUrl.trim())) || (isVehicle && (!form.make.trim() || !form.model.trim() || !Number.isInteger(Number(form.year)) || Number(form.year) < 1950 || Number(form.year) > 2100 || (form.mileage.trim() && (!Number.isFinite(Number(form.mileage)) || Number(form.mileage) < 0)))) ) {
+      setError('Check the product title, price, stock, image URL and required vehicle details.'); return;
     }
     const sellerName = application.store || 'My seller store';
     const sellerId = sellerName.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'my-store';
@@ -531,11 +531,11 @@ function NewSellerProduct() {
       town: application.location || 'Zambia', category: form.category,
       subcategory: isVehicle ? 'Cars' : 'New listing', price: Number(form.price),
       image, secondaryImage: image, note: isVehicle ? form.year + ' · ' + form.transmission + ' · ' + form.fuel : 'Seller listing',
-      stock: Math.max(1, Number(form.stock) || 1), verified: false, condition: isVehicle ? 'Pre-owned' : 'New',
+      stock: Math.max(0, Number(form.stock) || 0), verified: false, condition: isVehicle ? 'Pre-owned' : 'New',
       description: form.description.trim(), variations: [], rating: 0, reviews: 0,
       delivery: isVehicle ? 'Viewing and collection arranged with seller' : 'Seller to confirm before purchase',
       returnPolicy: isVehicle ? 'Vehicle sale subject to independent inspection and written agreement.' : 'Seller policy to be confirmed before purchase.',
-      ...(isVehicle ? { vehicle: { make: form.make, model: form.model, year: Number(form.year), mileageKm: form.mileage ? Number(form.mileage) : null, fuel: form.fuel as 'Petrol'|'Diesel'|'Hybrid'|'Electric'|'Other', transmission: form.transmission as 'Manual'|'Automatic'|'CVT'|'Other', bodyType: form.bodyType } } : {})
+      ...(isVehicle ? { vehicle: { make: form.make.trim(), model: form.model.trim(), year: Number(form.year), mileageKm: form.mileage ? Number(form.mileage) : null, fuel: form.fuel as 'Petrol'|'Diesel'|'Hybrid'|'Electric'|'Other', transmission: form.transmission as 'Manual'|'Automatic'|'CVT'|'Other', bodyType: form.bodyType, ...(form.engineCapacity.trim()?{engineCapacity:form.engineCapacity.trim()}:{}), ...(form.colour.trim()?{colour:form.colour.trim()}:{}) } } : {})
     };
     const current = readStorage<Product[]>('purchii-seller-products', []);
     writeStorage('purchii-seller-products', [...current, newProduct]);
@@ -554,7 +554,7 @@ function NewSellerProduct() {
         <Field label="Product image URL (optional)" value={form.imageUrl} onChange={v=>update('imageUrl',v)} placeholder="https://..."/><label className="field"><span>Or upload a product image</span><input type="file" accept="image/jpeg,image/png,image/webp" disabled={!supabaseConfigured||uploading} onChange={event=>{const file=event.target.files?.[0];if(file)void uploadImage(file);}}/></label><p className="prototype-note">{uploading?'Uploading image…':supabaseConfigured?'Uploads require a signed-in seller and the configured product-images bucket.':'Secure uploads are disabled until the dedicated PURCHII backend is confirmed.'}</p>
         <label className="field"><span>Description</span><textarea value={form.description} onChange={e=>update('description',e.target.value)} placeholder="Describe condition, features and what is included."/></label>
       </div></div>
-      {isVehicle && <section className="vehicle-editor"><p className="eyebrow">Vehicle details · required</p><div className="field-grid"><Field label="Make" value={form.make} onChange={v=>update('make',v)} placeholder="Toyota"/><Field label="Model" value={form.model} onChange={v=>update('model',v)} placeholder="Corolla"/></div><div className="field-grid"><Field label="Year" value={form.year} onChange={v=>update('year',v)} placeholder="2020"/><Field label="Mileage (km)" value={form.mileage} onChange={v=>update('mileage',v)} placeholder="85000"/></div><div className="field-grid"><label className="field"><span>Fuel</span><select value={form.fuel} onChange={e=>update('fuel',e.target.value)}>{['Petrol','Diesel','Hybrid','Electric','Other'].map(x=><option key={x}>{x}</option>)}</select></label><label className="field"><span>Transmission</span><select value={form.transmission} onChange={e=>update('transmission',e.target.value)}>{['Automatic','Manual','CVT','Other'].map(x=><option key={x}>{x}</option>)}</select></label></div><Field label="Body type" value={form.bodyType} onChange={v=>update('bodyType',v)} placeholder="Sedan, SUV, pickup..."/><p className="prototype-note">Vehicle listings must be independently inspected and ownership documents checked before any deposit. This draft does not verify the vehicle or seller.</p></section>}
+      {isVehicle && <section className="vehicle-editor"><p className="eyebrow">Vehicle details · required</p><div className="field-grid"><Field label="Make" value={form.make} onChange={v=>update('make',v)} placeholder="Toyota"/><Field label="Model" value={form.model} onChange={v=>update('model',v)} placeholder="Corolla"/></div><div className="field-grid"><Field label="Year" value={form.year} onChange={v=>update('year',v)} placeholder="2020"/><Field label="Mileage (km)" value={form.mileage} onChange={v=>update('mileage',v)} placeholder="85000"/></div><div className="field-grid"><label className="field"><span>Fuel</span><select value={form.fuel} onChange={e=>update('fuel',e.target.value)}>{['Petrol','Diesel','Hybrid','Electric','Other'].map(x=><option key={x}>{x}</option>)}</select></label><label className="field"><span>Transmission</span><select value={form.transmission} onChange={e=>update('transmission',e.target.value)}>{['Automatic','Manual','CVT','Other'].map(x=><option key={x}>{x}</option>)}</select></label></div><Field label="Body type" value={form.bodyType} onChange={v=>update('bodyType',v)} placeholder="Sedan, SUV, pickup..."/><div className="field-grid"><Field label="Engine capacity (optional)" value={form.engineCapacity} onChange={v=>update('engineCapacity',v)} placeholder="e.g. 2.0L"/><Field label="Colour (optional)" value={form.colour} onChange={v=>update('colour',v)} placeholder="White"/></div><p className="prototype-note">Vehicle listings must be independently inspected and ownership documents checked before any deposit. This draft does not verify the vehicle or seller.</p></section>}
       {error && <p className="form-error">{error}</p>}
       <div className="editor-footer"><span>Saved in this browser · not published</span><button className="button button-copper" type="submit">Save as draft <Check size={16}/></button></div>
     </form>
