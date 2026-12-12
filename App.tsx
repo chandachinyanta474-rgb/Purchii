@@ -201,8 +201,14 @@ function HomePage() {
   const featuredProduct = visibleProducts.length ? visibleProducts[heroIndex % visibleProducts.length] : products[0];
 
   useEffect(() => {
+    setHeroIndex(0);
+  }, [activeCategory, searchQuery]);
+
+  useEffect(() => {
     if (visibleProducts.length < 2) return;
-    const rotation = window.setInterval(() => setHeroIndex((current) => (current + 1) % visibleProducts.length), 5000);
+    const rotation = window.setInterval(() => {
+      setHeroIndex((current) => (current + 1) % visibleProducts.length);
+    }, 5000);
     return () => window.clearInterval(rotation);
   }, [visibleProducts.length]);
 
@@ -317,7 +323,14 @@ function HomePage() {
             <motion.img key={featuredProduct.id} style={{ y: heroImageY }} src={featuredProduct.image} alt={featuredProduct.name} />
             <div className="hero-visual-overlay" />
             <button className="hero-product-tag" type="button" onClick={() => navigate(`/product/${featuredProduct.id}`)}><span>Featured {featuredProduct.category}</span><strong>{featuredProduct.name}</strong><small>{formatPrice(featuredProduct.price)} · {featuredProduct.town}</small></button>
-            <div className="hero-location-tag"><MapPin size={14} /> Lusaka delivery</div>
+            <div className="hero-location-tag"><MapPin size={14} /> Zambia marketplace</div>
+            {visibleProducts.length > 1 && (
+              <div className="hero-carousel-controls" aria-label="Featured products">
+                <button type="button" onClick={() => setHeroIndex((current) => (current - 1 + visibleProducts.length) % visibleProducts.length)} aria-label="Previous featured product">‹</button>
+                <span>{(heroIndex % visibleProducts.length) + 1} / {visibleProducts.length}</span>
+                <button type="button" onClick={() => setHeroIndex((current) => (current + 1) % visibleProducts.length)} aria-label="Next featured product">›</button>
+              </div>
+            )}
             <div className="hero-circle-text">LOCAL<br />FINDS<br /><span>✳</span></div>
           </div>
         </section>
@@ -434,7 +447,6 @@ function ProductCard({ product, index, onSelect, onAdd }: { product: Product; in
     <motion.article className="product-card" initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.4, delay: index * 0.06 }}>
       <button className="product-image-wrap" type="button" onClick={() => onSelect(product)} aria-label={`View ${product.name}`}>
         <img className="product-image-primary" src={product.image} alt={product.name} />
-        <img className="product-image-secondary" src={product.secondaryImage} alt="" aria-hidden="true" />
         <span className="product-badge">{product.category === 'Wholesale' ? 'Bulk ready' : 'Local pick'}</span>
         <span className="product-heart"><Heart size={16} /></span>
       </button>
