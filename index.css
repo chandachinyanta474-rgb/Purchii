@@ -82,7 +82,7 @@ h1 em, h2 em { color: var(--copper-light); font-style: normal; }
 .hero-visual > img { width: 100%; height: 100%; object-fit: cover; object-position: 52% 50%; scale: 1.04; animation: hero-settle .9s cubic-bezier(.22,.61,.36,1) forwards; }
 @keyframes hero-settle { to { scale: 1; } }
 .hero-visual-overlay { position: absolute; inset: 0; background: rgba(15,92,74,.09); pointer-events: none; }
-.hero-product-tag { position: absolute; right: 36px; bottom: 36px; min-width: 172px; padding: 13px 15px; display: flex; flex-direction: column; gap: 3px; background: rgba(244,245,241,.94); color: var(--ink); }
+.hero-product-tag { position: absolute; right: 36px; bottom: 36px; min-width: 172px; padding: 13px 15px; display: flex; flex-direction: column; gap: 3px; border: 0; cursor: pointer; text-align: left; background: rgba(244,245,241,.94); color: var(--ink); }
 .hero-product-tag span, .hero-product-tag small { color: var(--slate); font-size: 10px; }
 .hero-product-tag strong { font-family: 'Bricolage Grotesque', sans-serif; font-size: 16px; letter-spacing: -.03em; }
 .hero-location-tag { position: absolute; top: 28px; right: 30px; display: flex; align-items: center; gap: 6px; color: var(--ink); font-size: 11px; }
@@ -120,8 +120,8 @@ h2 { margin-bottom: 0; font-size: clamp(32px, 3.2vw, 46px); line-height: .98; fo
 .product-image-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .32s ease, transform .45s ease; }
 .product-image-primary { opacity: 1; }
 .product-image-secondary { opacity: 0; }
-.product-card:hover .product-image-primary { opacity: 0; transform: scale(1.03); }
-.product-card:hover .product-image-secondary { opacity: 1; transform: scale(1.03); }
+.product-card:hover .product-image-primary { opacity: 1; transform: scale(1.035); }
+.product-card:hover .product-image-secondary { opacity: 0; }
 .product-badge { position: absolute; top: 12px; left: 12px; padding: 5px 8px; background: rgba(244,245,241,.9); color: var(--ink); font-size: 10px; }
 .product-heart { position: absolute; top: 11px; right: 11px; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(244,245,241,.9); color: var(--ink); opacity: 0; transform: translateY(4px); transition: opacity .2s ease, transform .2s ease; }
 .product-card:hover .product-heart { opacity: 1; transform: translateY(0); }
