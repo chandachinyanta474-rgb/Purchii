@@ -55,6 +55,13 @@ export type SellerProfile = {
   sellerType?: 'individual'|'business'|'dealership';
   websiteUrl?: string;
   whatsappPhone?: string;
+  phone?: string;
+  email?: string;
+  brandSpecialties?: string[];
+  serviceAreas?: string[];
+  businessHours?: string;
+  yearEstablished?: number;
+  viewingByAppointment?: boolean;
   delivery: string;
   returnPolicy: string;
 };

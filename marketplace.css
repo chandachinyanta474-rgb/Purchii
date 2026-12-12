@@ -393,3 +393,14 @@
   .notification-row { flex-direction: column; }
   .notification-actions { width: 100%; }
 }
+
+
+/* Dealership profile details */
+.dealership-profile-details{margin:28px 0;padding:22px;background:var(--white);border:1px solid var(--rule)}
+.dealership-profile-details h2{margin:0;font-size:24px}
+.dealership-profile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:16px;background:var(--rule);border:1px solid var(--rule)}
+.dealership-profile-grid>div{display:grid;gap:6px;padding:14px;background:var(--white)}
+.dealership-profile-grid span{color:var(--slate);font-size:10px}
+.dealership-profile-grid strong{font-size:12px;overflow-wrap:anywhere}
+.dealership-profile-note{margin:14px 0 0;color:var(--slate);font-size:10px;line-height:1.6}
+@media(max-width:760px){.dealership-profile-grid{grid-template-columns:1fr 1fr}.dealership-profile-details{padding:15px}}
