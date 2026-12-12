@@ -1,0 +1,1 @@
+create index if not exists marketplace_homepage_content_updated_by_idx on public.marketplace_homepage_content(updated_by);
