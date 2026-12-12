@@ -133,7 +133,13 @@ function CustomerBottomNav() {
 }
 
 function CartCount() {
-  const count = readCart().reduce((sum, item) => sum + item.quantity, 0);
+  const [count,setCount]=useState(()=>readCart().reduce((sum,item)=>sum+item.quantity,0));
+  useEffect(()=>{
+    const refresh=()=>setCount(readCart().reduce((sum,item)=>sum+item.quantity,0));
+    window.addEventListener('purchii-cart-updated',refresh);
+    window.addEventListener('storage',refresh);
+    return()=>{window.removeEventListener('purchii-cart-updated',refresh);window.removeEventListener('storage',refresh);};
+  },[]);
   return count > 0 ? <small>{count}</small> : null;
 }
 
