@@ -250,7 +250,7 @@ function HomePage() {
     if(stock<1){showToast('This listing is currently out of stock.');return;}
     const existing=current.find(item=>item.cartLineKey===lineKey);
     if(existing&&existing.quantity>=stock){showToast('Only '+stock+' unit(s) are available for this listing.');return;}
-    const liveLine:CartLine={id:product.id,remoteId:product.remoteId,sellerId:product.sellerId,seller:product.seller,town:product.town,name:product.name,category:product.category,subcategory:product.category,price:product.price,image:product.image,secondaryImage:product.secondaryImage,note:product.note,stock,verified:Boolean(product.verified),condition:product.condition??'New',description:product.note,variations:[],rating:0,reviews:0,delivery:'Confirm delivery with the seller',returnPolicy:'Review the seller policy before ordering'};
+    const liveLine:Omit<CartLine,'quantity'>={id:product.id,remoteId:product.remoteId,sellerId:product.sellerId,seller:product.seller,town:product.town,name:product.name,category:product.category,subcategory:product.category,price:product.price,image:product.image,secondaryImage:product.secondaryImage,note:product.note,stock,verified:Boolean(product.verified),condition:product.condition??'New',description:product.note,variations:[],rating:0,reviews:0,delivery:'Confirm delivery with the seller',returnPolicy:'Review the seller policy before ordering'};
     const next=existing?current.map(item=>item.cartLineKey===lineKey?{...item,quantity:item.quantity+1}:item):[...current,{...liveLine,quantity:1,cartLineKey:lineKey,selectedVariations:{}}];
     writeCart(next);setCartItems(next);showToast(`${product.name} added to your bag`);
   };
