@@ -497,7 +497,7 @@ function SellerProducts() {
 function NewSellerProduct() {
   const navigate = useNavigate();
   const application = readStorage<{seller:string;store:string;phone:string;email:string;location:string;description:string}>('purchii-seller-application', {seller:'',store:'',phone:'',email:'',location:'',description:''});
-  const [form, setForm] = useState({ name:'', price:'', stock:'1', category:categories[0].name, description:'', make:'Toyota', model:'', year:'2020', mileage:'', fuel:'Petrol', transmission:'Automatic', bodyType:'Sedan', engineCapacity:'', colour:'', imageUrl:'' });
+  const [form, setForm] = useState({ name:'', price:'', stock:'1', category:'', description:'', make:'Toyota', model:'', year:'2020', mileage:'', fuel:'Petrol', transmission:'Automatic', bodyType:'Sedan', engineCapacity:'', colour:'', imageUrl:'' });
   const [error, setError] = useState('');
   const [uploading,setUploading]=useState(false);
   const update = (key: string, value: string) => setForm(current => ({...current,[key]:value}));
@@ -522,10 +522,11 @@ function NewSellerProduct() {
   const isVehicle = form.category === 'Cars & Vehicles';
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!form.name.trim() || !Number.isFinite(Number(form.price)) || Number(form.price) <= 0 || !form.description.trim() || !Number.isFinite(Number(form.stock)) || Number(form.stock) < 0 || (form.imageUrl.trim() && !/^https?:\/\//i.test(form.imageUrl.trim())) || (isVehicle && (!form.make.trim() || !form.model.trim() || !Number.isInteger(Number(form.year)) || Number(form.year) < 1950 || Number(form.year) > 2100 || (form.mileage.trim() && (!Number.isFinite(Number(form.mileage)) || Number(form.mileage) < 0)))) ) {
+    if (!form.name.trim() || !form.category || !Number.isFinite(Number(form.price)) || Number(form.price) <= 0 || !form.description.trim() || !Number.isFinite(Number(form.stock)) || Number(form.stock) < 0 || (form.imageUrl.trim() && !/^https?:\/\//i.test(form.imageUrl.trim())) || (isVehicle && (!form.make.trim() || !form.model.trim() || !Number.isInteger(Number(form.year)) || Number(form.year) < 1950 || Number(form.year) > 2100 || (form.mileage.trim() && (!Number.isFinite(Number(form.mileage)) || Number(form.mileage) < 0)))) ) {
       setError('Check the product title, price, stock, image URL and required vehicle details.'); return;
     }
-    const sellerName = application.store || 'My seller store';
+    if(!application.store.trim()){setError('Complete your seller application and add a store name before creating a listing draft.');return;}
+    const sellerName = application.store;
     const sellerId = sellerName.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'my-store';
     const image = form.imageUrl.trim() || (isVehicle ? images.car : images.boutique);
     const newProduct: Product = {
@@ -552,7 +553,7 @@ function NewSellerProduct() {
       <div>
         <Field label="Product name" value={form.name} onChange={v=>update('name',v)} placeholder="What are you selling?"/>
         <div className="field-grid"><Field label="Price in ZMW" value={form.price} onChange={v=>update('price',v)} placeholder="e.g. 2500"/><Field label="Quantity available" value={form.stock} onChange={v=>update('stock',v)} placeholder="1"/></div>
-        <label className="field"><span>Category</span><select value={form.category} onChange={e=>update('category',e.target.value)}>{categories.map(category=><option value={category.name} key={category.name}>{category.name}</option>)}</select></label>
+        <label className="field"><span>Category</span><select required value={form.category} onChange={e=>update('category',e.target.value)}><option value="">Choose a category</option>{categories.map(category=><option value={category.name} key={category.name}>{category.name}</option>)}</select></label>
         <Field label="Product image URL (optional)" value={form.imageUrl} onChange={v=>update('imageUrl',v)} placeholder="https://..."/><label className="field"><span>Or upload a product image</span><input type="file" accept="image/jpeg,image/png,image/webp" disabled={!supabaseConfigured||uploading} onChange={event=>{const file=event.target.files?.[0];if(file)void uploadImage(file);}}/></label><p className="prototype-note">{uploading?'Uploading image…':supabaseConfigured?'Uploads require a signed-in seller and the configured product-images bucket.':'Secure uploads are disabled until the dedicated PURCHII backend is confirmed.'}</p>
         <label className="field"><span>Description</span><textarea value={form.description} onChange={e=>update('description',e.target.value)} placeholder="Describe condition, features and what is included."/></label>
       </div></div>
