@@ -259,3 +259,42 @@
 .vehicle-spec-panel{margin:22px 0;padding:18px;background:var(--white);border:1px solid var(--rule)}
 .vehicle-spec-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.vehicle-spec-heading .eyebrow{margin:0}.vehicle-spec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}.vehicle-spec-grid>div{display:grid;gap:5px;padding:12px;background:var(--white)}.vehicle-spec-grid span{color:var(--slate);font-size:10px;text-transform:capitalize}.vehicle-spec-grid strong{color:var(--ink);font-size:13px}.vehicle-safety-note{margin:13px 0 0;color:var(--slate);font-size:10px;line-height:1.6}.detail-actions .button:disabled{opacity:.65;cursor:not-allowed}
 @media(max-width:760px){.vehicle-spec-heading{align-items:flex-start;flex-direction:column}.vehicle-spec-grid{grid-template-columns:1fr 1fr}}
+
+
+/* Seller inventory editor and vehicle listing fields */
+.inventory-edit input {
+  width: 100%;
+  min-width: 74px;
+  max-width: 112px;
+  border: 1px solid var(--line, #deded8);
+  border-radius: 4px;
+  background: var(--paper, #fff);
+  color: var(--ink, #20231f);
+  padding: 8px;
+  font: inherit;
+}
+.inventory-edit input:focus {
+  outline: 2px solid var(--copper, #b46d43);
+  outline-offset: 1px;
+}
+.vehicle-editor {
+  margin-top: 26px;
+  padding: 22px;
+  border: 1px solid var(--line, #deded8);
+  background: rgba(255,255,255,.55);
+}
+.vehicle-editor > .eyebrow { margin-bottom: 16px; }
+.vehicle-editor .prototype-note { margin-top: 12px; }
+.admin-search input {
+  border: 0;
+  outline: 0;
+  min-width: 180px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.admin-search input:focus { outline: 0; }
+@media (max-width: 700px) {
+  .inventory-edit input { min-width: 58px; max-width: 76px; padding: 6px 4px; }
+  .vehicle-editor { padding: 14px; }
+}
