@@ -355,7 +355,7 @@ function HomePage() {
           <div className="hero-visual">
             <AnimatePresence mode="sync" initial={false}>
               <motion.img
-                key={featuredProduct.id}
+                key={featuredProduct.remoteId??featuredProduct.id}
                 style={{ y: heroImageY, position: 'absolute', inset: 0 }}
                 src={featuredProduct.image}
                 alt={featuredProduct.name}
