@@ -198,7 +198,7 @@ function HomePage() {
     const bVehicle = b.category === 'Cars' || b.category === 'Cars & Vehicles' ? 1 : 0;
     return aVehicle - bVehicle;
   }), [visibleProducts]);
-  const featuredProduct = featuredProducts.length ? featuredProducts[heroIndex % featuredProducts.length] : products[0];
+  const featuredProduct = featuredProducts.length ? featuredProducts[heroIndex % featuredProducts.length] : products.find(product=>product.category==='Phones & Technology')??products[0];
   const featuredIsLive=Boolean(featuredProducts.length&&featuredProduct.remoteId);
 
   useEffect(() => {
