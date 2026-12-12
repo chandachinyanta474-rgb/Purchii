@@ -17,6 +17,8 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - Buyers can cancel their own unpaid orders while still in `placed` status and before any seller accepts. Stock restoration, order/seller status changes, seller notifications and the audit record are handled atomically by an authenticated owner-checked RPC. The buyer order history only offers cancellation while the order is eligible.
 - Category management is database-backed with ten initial categories, admin-only writes and public read access only for active categories. Browse filters/tabs, seller listing forms and CSV category validation now consume the managed active category list.
 - Admin can curate up to eight already-published listings for unpaid editorial featured placement. Customer browse prioritises featured listings; no sponsored-ad claim or charge is made.
+- Support requests now include staff replies visible in the buyer's support history; sending a reply creates an in-app notification for the buyer. Replies do not execute refunds or promise a financial remedy.
+- Added indexes for the previously unindexed marketplace foreign-key columns identified in the database review.
 - Added a buyer-owned cancellation RPC for orders still in `placed` status with pending cash-on-delivery payment. It restores stock, marks seller allocations cancelled, emits the existing seller-status notification trigger and writes an audit record. The buyer order history exposes cancellation only while eligible.
 - Added a managed marketplace category table with active/inactive visibility and admin-only write policies. The initial ten categories are seeded from the existing catalogue; the customer browse category filter and tabs now read the managed active list.
 - Seller edit workflow now supports removing existing and newly uploaded gallery images, with the retained gallery saved atomically through the existing owner-checked RPC; removed storage objects are cleaned up after the database update.
@@ -34,6 +36,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] Customer profile name/phone, saved addresses, wishlist and cart items use Supabase account records when signed in.
 - [x] Verified-purchase reviews are submitted against delivered order items; review eligibility is enforced by RLS.
 - [x] Buyer returns/refunds are submitted as order-linked support requests; refunds are not automatically executed.
+- [x] Signed-in buyers can review their support-request status and read staff replies; staff replies generate an in-app notification.
 - [x] In-app notifications cover order events, seller applications, vehicle enquiries, reviews and support status changes; external email/SMS delivery is still unconfigured.
 - [x] Homepage featured rotation reads the live published catalogue and labels the fallback imagery as illustrative when no seller listings exist.
 
@@ -61,7 +64,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] Admin product queue approves or rejects seller listings through the server-side moderation RPC.
 - [x] Admin vehicle checks queue reviews private registration, ownership and optional inspection documents; server-side publication checks block unverified vehicles.
 - [x] Customer review moderation queue publishes or hides verified-purchase reviews.
-- [x] Admin order queue reads live orders; support queue can update request status.
+- [x] Admin order queue reads live orders; support queue can update request status and send a customer-visible written reply.
 - [x] Buyer return/refund requests are written to the live support queue and linked to the originating order.
 - [x] Database permissions prevent ordinary users from changing their profile role, activating stores, publishing/featuring products or changing store ownership.
 - [ ] A first trusted admin account still needs to be bootstrapped manually after the owner creates a PURCHII account. Do not add a public self-service admin-registration path.
@@ -93,7 +96,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] Anonymous access cannot place orders, review seller documents, archive listings, read orders or read private seller documents.
 - [x] Verified authenticated column privileges: customers cannot change profile role; sellers cannot publish/feature listings or activate/verify stores; sellers can edit permitted product price/stock and store-detail fields.
 - [x] Critical Supabase security checks currently report no critical findings. Public vehicle verification is exposed through a minimal RLS-protected status table, not a SECURITY DEFINER view.
-- [ ] Security/performance warning review remains: authenticated-only SECURITY DEFINER RPCs are intentional guarded endpoints but need positive/negative tests; multiple permissive RLS policies (43 warnings) and foreign-key indexing need follow-up. The remaining 10 authenticated SECURITY DEFINER warnings are guarded RPCs with explicit admin/owner checks. Unused anonymous SECURITY DEFINER entry points and one duplicate vehicle enquiry index have been removed. Critical findings: zero.
+- [ ] Security/performance warning review remains: authenticated-only SECURITY DEFINER RPCs are intentional guarded endpoints but need positive/negative tests; multiple permissive RLS policies (43 warnings) still need review. The remaining 10 authenticated SECURITY DEFINER warnings are guarded RPCs with explicit admin/owner checks and empty search paths. Unused anonymous SECURITY DEFINER entry points and one duplicate vehicle enquiry index have been removed. Missing foreign-key indexes identified in the current review have now been added. Critical findings: zero.
 - [ ] Test every policy with separate customer, seller, admin and anonymous accounts, including cross-store order access and private document URLs.
 - [ ] Reconcile migration filenames in Git with the applied Supabase migration history before using Supabase CLI migration workflows. The schema has been applied directly to the dedicated project and should not be blindly replayed.
 
