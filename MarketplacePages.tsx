@@ -692,8 +692,10 @@ function NewSellerProduct() {
   const [form, setForm] = useState({ name:'', price:'', stock:'1', category:'', description:'', make:'Toyota', model:'', year:'2020', mileage:'', fuel:'Petrol', transmission:'Automatic', bodyType:'Sedan', engineCapacity:'', colour:'', sizes:'', colours:'', condition:'New', imageUrl:'' });
   const [error, setError] = useState('');
   const [uploading,setUploading]=useState(false);
-  const [imagePath,setImagePath]=useState('');
-  const update = (key: string, value: string) => { if(key==='imageUrl'&&!uploading)setImagePath(''); setForm(current => ({...current,[key]:value})); };
+  const [imagePaths,setImagePaths]=useState<string[]>([]);
+  const [imagePreviews,setImagePreviews]=useState<string[]>([]);
+  const imagePath=imagePaths[0]??'';
+  const update = (key: string, value: string) => setForm(current => ({...current,[key]:value}));
   const uploadImage = async (file:File) => {
     setError('');
     const client=supabase;
@@ -712,19 +714,21 @@ function NewSellerProduct() {
       const {error:uploadError}=await client.storage.from('product-images').upload(path,file,{contentType:file.type,upsert:false});
       if(uploadError)throw uploadError;
       const {data}=client.storage.from('product-images').getPublicUrl(path);
-      setImagePath(path);
-      update('imageUrl',data.publicUrl);
+      setImagePaths(current=>[...current,path]);
+      setImagePreviews(current=>[...current,data.publicUrl]);
+      setForm(current=>({...current,imageUrl:current.imageUrl||data.publicUrl}));
     }catch(err){setError(err instanceof Error?err.message:'Image upload failed.');}
     finally{setUploading(false);}
   };
+  const uploadImages=async(files:FileList)=>{for(const file of Array.from(files))await uploadImage(file);};
   const isVehicle = form.category === 'Cars & Vehicles';
   const sizeOptions=[...new Set(form.sizes.split(',').map(value=>value.trim()).filter(Boolean))];
   const colourOptions=[...new Set(form.colours.split(',').map(value=>value.trim()).filter(Boolean))];
   const variations=isVehicle?[]:[...(sizeOptions.length?[{label:'Size',options:sizeOptions}]:[]),...(colourOptions.length?[{label:'Colour',options:colourOptions}]:[])];
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if ((supabaseConfigured&&form.imageUrl.trim()&&!imagePath) || !form.name.trim() || !form.category || !Number.isFinite(Number(form.price)) || Number(form.price) <= 0 || !form.description.trim() || !Number.isFinite(Number(form.stock)) || Number(form.stock) < 0 || (form.imageUrl.trim() && !/^https?:\/\//i.test(form.imageUrl.trim())) || (isVehicle && (!form.make.trim() || !form.model.trim() || !Number.isInteger(Number(form.year)) || Number(form.year) < 1950 || Number(form.year) > 2100 || (form.mileage.trim() && (!Number.isFinite(Number(form.mileage)) || Number(form.mileage) < 0)))) ) {
-      setError(supabaseConfigured&&form.imageUrl.trim()&&!imagePath?'Upload images through the secure image uploader when the PURCHII backend is enabled.':'Check the product title, price, stock, image URL and required vehicle details.'); return;
+    if ((supabaseConfigured&&!imagePaths.length) || !form.name.trim() || !form.category || !Number.isFinite(Number(form.price)) || Number(form.price) <= 0 || !form.description.trim() || !Number.isFinite(Number(form.stock)) || Number(form.stock) < 0 || (form.imageUrl.trim() && !/^https?:\/\//i.test(form.imageUrl.trim())) || (isVehicle && (!form.make.trim() || !form.model.trim() || !Number.isInteger(Number(form.year)) || Number(form.year) < 1950 || Number(form.year) > 2100 || (form.mileage.trim() && (!Number.isFinite(Number(form.mileage)) || Number(form.mileage) < 0)))) ) {
+      setError(supabaseConfigured&&!imagePaths.length?'Upload at least one clear product photo before saving this listing.':'Check the product title, price, stock and required vehicle details.'); return;
     }
     let sellerName=application.store||'Your store';
     let sellerTown=application.location||'Zambia';
@@ -762,8 +766,9 @@ function NewSellerProduct() {
                 });
                 if(vehicleError)throw vehicleError;
               }
-              if(imagePath){
-                const {error:imageError}=await client.from('product_images').insert({product_id:remoteId,storage_path:imagePath,alt_text:form.name.trim(),sort_order:0});
+              if(imagePaths.length){
+                const imageRows=imagePaths.map((path,index)=>({product_id:remoteId,storage_path:path,alt_text:form.name.trim(),sort_order:index}));
+                const {error:imageError}=await client.from('product_images').insert(imageRows);
                 if(imageError)throw imageError;
               }
             }catch(detailError){
@@ -772,7 +777,7 @@ function NewSellerProduct() {
             }
           }
       }catch(remoteError){
-        if(imagePath)await client.storage.from('product-images').remove([imagePath]);
+        if(imagePaths.length)await client.storage.from('product-images').remove(imagePaths);
         setError(remoteError instanceof Error?remoteError.message:'Unable to sync this draft to PURCHII.');
         return;
       }
@@ -781,7 +786,7 @@ function NewSellerProduct() {
       id: Date.now(), remoteId, storagePath:imagePath||undefined, listingStatus:'draft', name: form.name.trim(), sellerId, seller: sellerName,
       town: sellerTown, category: form.category,
       subcategory: isVehicle ? 'Cars' : 'New listing', price: Number(form.price),
-      image, secondaryImage: image, note: isVehicle ? form.year + ' · ' + form.transmission + ' · ' + form.fuel : 'Seller listing',
+      image, secondaryImage:imagePreviews[1]??image, gallery:imagePreviews.length?imagePreviews:[image], note: isVehicle ? form.year + ' · ' + form.transmission + ' · ' + form.fuel : 'Seller listing',
       stock: Math.max(0, Number(form.stock) || 0), verified: false, condition: form.condition as 'New'|'Pre-owned',
       description: form.description.trim(), variations, rating: 0, reviews: 0,
       delivery: isVehicle ? 'Viewing and collection arranged with seller' : 'Seller to confirm before purchase',
@@ -798,12 +803,12 @@ function NewSellerProduct() {
     <Link className="back-link" to="/seller-portal/products"><ArrowLeft size={15}/> Back to products</Link>
     <div className="workspace-actions"><div><p className="eyebrow">Catalogue</p><h2>Add a product</h2><p className="workspace-lede">Create a product or vehicle listing. Your draft is saved to PURCHII and reviewed before it appears to customers.</p></div><span className="status-pill">Draft listing</span></div>
     <form className="workspace-card product-editor" onSubmit={submit}>
-      <div className="editor-grid"><div className="image-upload"><Plus size={22}/><strong>Product image</strong><span>Upload clear photos of the actual item. Add more views where needed.</span></div>
+      <div className="editor-grid"><div className="image-upload"><Plus size={22}/><strong>Product photos</strong><span>Upload up to 6 clear photos of the actual item.</span>{imagePreviews.length>0&&<div className="uploaded-image-previews">{imagePreviews.map((src,index)=><img key={src} src={src} alt={form.name+' image '+(index+1)}/>)}</div>}</div>
       <div>
         <Field label="Product name" value={form.name} onChange={v=>update('name',v)} placeholder="What are you selling?"/>
         <div className="field-grid"><Field label="Price in ZMW" value={form.price} onChange={v=>update('price',v)} placeholder="e.g. 2500"/><Field label="Quantity available" value={form.stock} onChange={v=>update('stock',v)} placeholder="1"/></div>
         <label className="field"><span>Category</span><select required value={form.category} onChange={e=>update('category',e.target.value)}><option value="">Choose a category</option>{categories.map(category=><option value={category.name} key={category.name}>{category.name}</option>)}</select></label><label className="field"><span>Condition</span><select value={form.condition} onChange={e=>update('condition',e.target.value)}>{['New','Pre-owned','Refurbished'].map(value=><option key={value}>{value}</option>)}</select></label>{!isVehicle&&<section className="variation-editor"><p className="eyebrow">Product options · optional</p><div className="field-grid"><Field label="Sizes (comma-separated)" value={form.sizes} onChange={v=>update('sizes',v)} placeholder="S, M, L, XL"/><Field label="Colours (comma-separated)" value={form.colours} onChange={v=>update('colours',v)} placeholder="Black, White, Blue"/></div><p className="prototype-note">Customers choose these options before adding the item to their bag.</p></section>}
-        <Field label="Product image URL (optional)" value={form.imageUrl} onChange={v=>update('imageUrl',v)} placeholder="https://..."/><label className="field"><span>Or upload a product image</span><input type="file" accept="image/jpeg,image/png,image/webp" disabled={!supabaseConfigured||uploading} onChange={event=>{const file=event.target.files?.[0];if(file)void uploadImage(file);}}/></label><p className="prototype-note">{uploading?'Uploading image…':supabaseConfigured?'Images are stored in PURCHII and shown after listing approval.':'Secure uploads are disabled until the dedicated PURCHII backend is confirmed.'}</p>
+        <label className="field"><span>Upload product photos</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={!supabaseConfigured||uploading||imagePaths.length>=6} onChange={event=>{if(event.target.files)void uploadImages(event.target.files);event.currentTarget.value='';}}/></label><p className="prototype-note">{uploading?'Uploading image…':supabaseConfigured?'Images are stored securely in PURCHII and shown after listing approval.':'Secure uploads are disabled until the dedicated PURCHII backend is confirmed.'}</p>
         <label className="field"><span>Description</span><textarea value={form.description} onChange={e=>update('description',e.target.value)} placeholder="Describe condition, features and what is included."/></label>
       </div></div>
       {isVehicle && <section className="vehicle-editor"><p className="eyebrow">Vehicle details · required</p><div className="field-grid"><Field label="Make" value={form.make} onChange={v=>update('make',v)} placeholder="Toyota"/><Field label="Model" value={form.model} onChange={v=>update('model',v)} placeholder="Corolla"/></div><div className="field-grid"><Field label="Year" value={form.year} onChange={v=>update('year',v)} placeholder="2020"/><Field label="Mileage (km)" value={form.mileage} onChange={v=>update('mileage',v)} placeholder="85000"/></div><div className="field-grid"><label className="field"><span>Fuel</span><select value={form.fuel} onChange={e=>update('fuel',e.target.value)}>{['Petrol','Diesel','Hybrid','Electric','Other'].map(x=><option key={x}>{x}</option>)}</select></label><label className="field"><span>Transmission</span><select value={form.transmission} onChange={e=>update('transmission',e.target.value)}>{['Automatic','Manual','CVT','Other'].map(x=><option key={x}>{x}</option>)}</select></label></div><Field label="Body type" value={form.bodyType} onChange={v=>update('bodyType',v)} placeholder="Sedan, SUV, pickup..."/><div className="field-grid"><Field label="Engine capacity (optional)" value={form.engineCapacity} onChange={v=>update('engineCapacity',v)} placeholder="e.g. 2.0L"/><Field label="Colour (optional)" value={form.colour} onChange={v=>update('colour',v)} placeholder="White"/></div><p className="prototype-note">Vehicle listings must be independently inspected and ownership documents checked before any deposit. This draft does not verify the vehicle or seller.</p></section>}
