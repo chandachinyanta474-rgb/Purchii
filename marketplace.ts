@@ -64,6 +64,7 @@ export type DemoOrder = {
   total: number;
   address: string;
   city: string;
+  province?: string;
   payment: string;
 };
 
