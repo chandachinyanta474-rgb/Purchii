@@ -217,7 +217,7 @@ function WishlistButton({ productId }: { productId: number }) {
 function ProductPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const product = [...products, ...readStorage<Product[]>('purchii-seller-products', [])].find((item) => item.id === Number(id));
+  const product = products.find((item) => item.id === Number(id));
   const [activeImage, setActiveImage] = useState(product?.image ?? '');
   const [quantity, setQuantity] = useState(1);
   const [selectedVariation, setSelectedVariation] = useState<Record<string, string>>({});
@@ -234,7 +234,7 @@ function SellerStorefront() {
   const existingSeller=sellers.find((item) => item.id === sellerId);
   const seller:SellerProfile|undefined=existingSeller??(sellerId===localSellerId&&savedSeller.store?{id:localSellerId,name:savedSeller.store,town:savedSeller.location||'Zambia',province:'Zambia',image:images.boutique,coverImage:images.textile,description:savedSeller.description||'Seller profile saved in this browser preview.',categories:[],rating:0,reviews:0,verified:false,delivery:'Confirm delivery arrangements with the seller before purchase.',returnPolicy:'Seller return terms must be agreed in writing before purchase.'}:undefined);
   if (!seller) return <PageContainer><EmptyState title="Seller storefront not found." text="Browse other local sellers and discover something new." action={<Link className="button button-dark" to="/browse">Browse marketplace</Link>} /></PageContainer>;
-  const sellerProducts = [...products, ...readStorage<Product[]>('purchii-seller-products', [])].filter((product) => product.sellerId === seller.id);
+  const sellerProducts = products.filter((product) => product.sellerId === seller.id);
   return <><div className="storefront-cover"><img src={seller.coverImage} alt="" /><div className="storefront-cover-shade" /><PageContainer><Link className="back-link light-link" to="/browse"><ArrowLeft size={15} /> Back to marketplace</Link></PageContainer></div><PageContainer className="storefront-page"><div className="storefront-profile"><img className="storefront-avatar" src={seller.image} alt="" /><div><div className="seller-title-row"><h1>{seller.name}</h1>{seller.verified ? <span className="verified-label"><BadgeCheck size={14} /> Verified seller</span> : <span className="status-pill">Sample seller profile</span>}</div><p><MapPin size={14} /> {seller.town}, {seller.province} · {seller.reviews ? seller.rating + ' rating from ' + seller.reviews + ' reviews' : 'No verified reviews yet'}</p></div><Link className="button button-dark" to={'/support?subject='+encodeURIComponent('Seller enquiry')+'&seller='+encodeURIComponent(seller.name)}>Contact seller <ArrowUpRight size={16} /></Link></div><div className="storefront-info-grid"><div><p className="eyebrow">About the store</p><p>{seller.description}</p></div><div><p className="eyebrow">Delivery</p><p>{seller.delivery}</p></div><div><p className="eyebrow">Returns</p><p>{seller.returnPolicy}</p></div></div><div className="section-heading storefront-products-heading"><div><p className="eyebrow">Shop this seller</p><h2>{sellerProducts.length} products</h2></div><Link className="text-button" to={`/search?q=${encodeURIComponent(seller.name)}`}>View search <ArrowUpRight size={15} /></Link></div><div className="market-product-grid">{sellerProducts.map((product) => <MarketplaceProductCard product={product} key={product.id} />)}</div></PageContainer></>;
 }
 
