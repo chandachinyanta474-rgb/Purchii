@@ -29,6 +29,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - Seller edit workflow now exposes product option groups for variants such as storage, size and colour.
 - Live product detail pages load related recommendations from the published catalogue instead of showing unrelated sample inventory.
 - Approved sellers can now be asked by an administrator to replace an outdated verification document. The correction reason is mandatory; the old private file remains recorded until the seller uploads a replacement, and the replacement enters the normal admin review queue.
+- Approved vehicle registration, ownership or inspection evidence can also be sent back for an administrator-requested update. The public verified status is withdrawn immediately, and server-side policies require a rejected document before replacement uploads are accepted.
 
 ### Customer marketplace
 - [x] Responsive storefront, category navigation, search, category and vehicle filters, sorting and product detail routes.
@@ -85,7 +86,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] CSV imports can include vehicle specification columns; incomplete vehicle rows are rejected.
 - [x] Vehicles are excluded from ordinary cart checkout and use a dedicated guest/signed-in enquiry and viewing-request flow; sellers manage leads in their portal.
 - [x] Private seller verification is required before store activation.
-- [x] Private vehicle registration, ownership and optional inspection document uploads, admin review workflow and a safe buyer-facing verification status are implemented. Sellers can submit private vehicle documents; only admins can approve or mark a vehicle verified.
+- [x] Private vehicle registration, ownership and optional inspection document uploads, admin review workflow and a safe buyer-facing verification status are implemented. Sellers can submit private vehicle documents; only admins can approve or mark a vehicle verified. Admins can request updated copies of previously approved evidence with a mandatory reason; verification is withdrawn until corrected evidence is reviewed.
 - [ ] Add richer dealership profiles. Vehicle registration, ownership and inspection documents already have a private upload and admin-review queue; vehicle records are not self-verifiable by sellers.
 
 ### Payments, delivery and revenue
@@ -119,7 +120,7 @@ The PURCHII database currently contains zero products, zero published listings, 
 
 ## Remaining work before genuine end-to-end release
 1. [x] Cart persistence uses canonical live product IDs across homepage, browse, product detail and checkout; listings with variants must be opened to select options before carting. Customer profile defaults no longer assume Lusaka, sign-up requires a name, and support/review receipt and moderation events notify buyers.
-2. [x] Complete the vehicle verification submission and review workflow, including private uploads, admin correction reasons, seller notifications, rejected-only replacement and a corrected storage-path policy. End-to-end evidence testing remains blocked until the owner creates dedicated seller and admin test accounts.
+2. [x] Complete the vehicle verification submission and review workflow, including private uploads, admin correction reasons, seller notifications, admin-requested replacement of approved evidence, server-side duplicate-upload prevention and a corrected storage-path policy. End-to-end evidence testing remains blocked until the owner creates dedicated seller and admin test accounts.
 3. Finish homepage campaign scheduling, commissions and seller package settings; category and editorial featured-listing controls are now database-backed.
 4. [x] Buyers can submit order-linked cancellation requests after seller acceptance; all affected store owners receive in-app alerts and the request enters the admin support queue. Early-stage cancellation still restores stock atomically before seller acceptance. Remaining: formal dispute handling, staff-controlled cancellation outcomes and actual refund execution. No refund is processed automatically.
 5. Confirm payment provider approval for Zambia marketplace/split payouts; implement sandbox, webhook signature verification, reconciliation and settlement ledger only after approval.
