@@ -3,7 +3,7 @@ create policy "Buyers submit verified reviews for moderation"
 on public.reviews for insert to authenticated
 with check (
   buyer_id = (select auth.uid())
-  and status = 'pending_review'
+  and status = 'under_review'
   and exists (
     select 1 from public.orders o
     join public.order_items oi on oi.order_id = o.id
@@ -23,8 +23,8 @@ as $$
 begin
   if auth.uid() is null or not public.is_marketplace_admin() then raise exception 'Administrator access is required'; end if;
   if p_decision not in ('publish','reject') then raise exception 'Decision must be publish or reject'; end if;
-  update public.reviews set status = case when p_decision = 'publish' then 'published' else 'rejected' end
-  where id = p_review_id and status = 'pending_review';
+  update public.reviews set status = case when p_decision = 'publish' then 'published' else 'hidden' end
+  where id = p_review_id and status = 'under_review';
   if not found then raise exception 'Review not found or no longer awaiting moderation'; end if;
 end;
 $$;
