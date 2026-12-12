@@ -158,7 +158,10 @@ export const readCart = (): CartLine[] => {
   });
 };
 
-export const writeCart = (cart: CartLine[]) => writeStorage('purchii-cart', cart.map(item=>({...item,cartLineKey:item.cartLineKey??makeCartLineKey(item)})));
+export const writeCart = (cart: CartLine[]) => {
+  writeStorage('purchii-cart', cart.map(item=>({...item,cartLineKey:item.cartLineKey??makeCartLineKey(item)})));
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('purchii-cart-updated'));
+};
 
 export const readOrders = () => readStorage<DemoOrder[]>('purchii-orders', []);
 export const writeOrders = (orders: DemoOrder[]) => writeStorage('purchii-orders', orders);
