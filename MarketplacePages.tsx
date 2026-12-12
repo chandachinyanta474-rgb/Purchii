@@ -55,7 +55,7 @@ import {
   writeStorage,
 } from './marketplace';
 
-const statusSteps = ['Order placed', 'Payment confirmed', 'Seller preparing order', 'Ready for collection', 'With delivery partner', 'Delivered'];
+const statusSteps = ['Order placed', 'Seller preparing order', 'Ready for collection', 'With delivery partner', 'Delivered'];
 
 export function MarketplaceRoutes() {
   return (
