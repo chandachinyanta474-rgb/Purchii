@@ -329,6 +329,7 @@ grant select on public.stores, public.products, public.product_images, public.ve
 grant select, insert, update on public.profiles to authenticated;
 grant select, insert, update, delete on public.stores, public.products, public.product_images, public.vehicle_details, public.addresses, public.wishlists to authenticated;
 grant select on public.orders, public.order_items, public.order_sellers to authenticated;
+grant insert, update, delete on public.order_sellers to authenticated;
 -- RLS policies below restrict write access on these tables to trusted admins.
 -- Buyers and sellers cannot write order headers/items directly from the browser.
 grant insert, update, delete on public.orders, public.order_items, public.seller_applications, public.support_requests, public.reviews to authenticated;
