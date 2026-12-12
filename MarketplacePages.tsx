@@ -530,7 +530,7 @@ function SellerProducts() {
 function NewSellerProduct() {
   const navigate = useNavigate();
   const application = readStorage<{seller:string;store:string;phone:string;email:string;location:string;description:string}>('purchii-seller-application', {seller:'',store:'',phone:'',email:'',location:'',description:''});
-  const [form, setForm] = useState({ name:'', price:'', stock:'1', category:'', description:'', make:'Toyota', model:'', year:'2020', mileage:'', fuel:'Petrol', transmission:'Automatic', bodyType:'Sedan', engineCapacity:'', colour:'', imageUrl:'' });
+  const [form, setForm] = useState({ name:'', price:'', stock:'1', category:'', description:'', make:'Toyota', model:'', year:'2020', mileage:'', fuel:'Petrol', transmission:'Automatic', bodyType:'Sedan', engineCapacity:'', colour:'', condition:'New', imageUrl:'' });
   const [error, setError] = useState('');
   const [uploading,setUploading]=useState(false);
   const update = (key: string, value: string) => setForm(current => ({...current,[key]:value}));
@@ -567,7 +567,7 @@ function NewSellerProduct() {
       town: application.location || 'Zambia', category: form.category,
       subcategory: isVehicle ? 'Cars' : 'New listing', price: Number(form.price),
       image, secondaryImage: image, note: isVehicle ? form.year + ' · ' + form.transmission + ' · ' + form.fuel : 'Seller listing',
-      stock: Math.max(0, Number(form.stock) || 0), verified: false, condition: isVehicle ? 'Pre-owned' : 'New',
+      stock: Math.max(0, Number(form.stock) || 0), verified: false, condition: form.condition,
       description: form.description.trim(), variations: [], rating: 0, reviews: 0,
       delivery: isVehicle ? 'Viewing and collection arranged with seller' : 'Seller to confirm before purchase',
       returnPolicy: isVehicle ? 'Vehicle sale subject to independent inspection and written agreement.' : 'Seller policy to be confirmed before purchase.',
@@ -586,7 +586,7 @@ function NewSellerProduct() {
       <div>
         <Field label="Product name" value={form.name} onChange={v=>update('name',v)} placeholder="What are you selling?"/>
         <div className="field-grid"><Field label="Price in ZMW" value={form.price} onChange={v=>update('price',v)} placeholder="e.g. 2500"/><Field label="Quantity available" value={form.stock} onChange={v=>update('stock',v)} placeholder="1"/></div>
-        <label className="field"><span>Category</span><select required value={form.category} onChange={e=>update('category',e.target.value)}><option value="">Choose a category</option>{categories.map(category=><option value={category.name} key={category.name}>{category.name}</option>)}</select></label>
+        <label className="field"><span>Category</span><select required value={form.category} onChange={e=>update('category',e.target.value)}><option value="">Choose a category</option>{categories.map(category=><option value={category.name} key={category.name}>{category.name}</option>)}</select></label><label className="field"><span>Condition</span><select value={form.condition} onChange={e=>update('condition',e.target.value)}>{['New','Pre-owned','Refurbished'].map(value=><option key={value}>{value}</option>)}</select></label>
         <Field label="Product image URL (optional)" value={form.imageUrl} onChange={v=>update('imageUrl',v)} placeholder="https://..."/><label className="field"><span>Or upload a product image</span><input type="file" accept="image/jpeg,image/png,image/webp" disabled={!supabaseConfigured||uploading} onChange={event=>{const file=event.target.files?.[0];if(file)void uploadImage(file);}}/></label><p className="prototype-note">{uploading?'Uploading image…':supabaseConfigured?'Uploads require a signed-in seller and the configured product-images bucket.':'Secure uploads are disabled until the dedicated PURCHII backend is confirmed.'}</p>
         <label className="field"><span>Description</span><textarea value={form.description} onChange={e=>update('description',e.target.value)} placeholder="Describe condition, features and what is included."/></label>
       </div></div>
