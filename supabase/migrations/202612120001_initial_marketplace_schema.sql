@@ -212,6 +212,43 @@ end;
 $$;
 create trigger profiles_role_guard before update on public.profiles for each row execute function public.prevent_self_role_change();
 
+-- Only a marketplace administrator (assigned through trusted app_metadata) can
+-- approve stores, publish listings, feature products, or change account roles.
+create or replace function public.is_marketplace_admin()
+returns boolean language sql stable set search_path = '' as $
+  select coalesce((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false);
+$;
+revoke all on function public.is_marketplace_admin() from public;
+grant execute on function public.is_marketplace_admin() to authenticated;
+
+create or replace function public.guard_store_approval()
+returns trigger language plpgsql set search_path = '' as $
+begin
+  if not public.is_marketplace_admin()
+     and (new.status is distinct from old.status or new.verified_at is distinct from old.verified_at) then
+    raise exception 'Only marketplace administrators can approve or verify stores';
+  end if;
+  return new;
+end;
+$;
+create trigger stores_approval_guard before update on public.stores for each row execute function public.guard_store_approval();
+
+create or replace function public.guard_product_publication()
+returns trigger language plpgsql set search_path = '' as $
+begin
+  if not public.is_marketplace_admin() then
+    if new.status in ('published','rejected') then
+      raise exception 'Only marketplace administrators can publish or reject listings';
+    end if;
+    if new.is_featured is distinct from old.is_featured then
+      raise exception 'Only marketplace administrators can feature listings';
+    end if;
+  end if;
+  return new;
+end;
+$;
+create trigger products_publication_guard before update on public.products for each row execute function public.guard_product_publication();
+
 alter table public.profiles enable row level security;
 alter table public.stores enable row level security;
 alter table public.products enable row level security;
@@ -250,11 +287,25 @@ create policy "Buyers view their order items" on public.order_items for select t
 create policy "Buyers add items to their orders" on public.order_items for insert to authenticated with check (exists (select 1 from public.orders o where o.id = order_id and o.buyer_id = (select auth.uid())));
 create policy "Users manage their wishlist" on public.wishlists for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 create policy "Published reviews are public" on public.reviews for select to anon, authenticated using (status = 'published' or buyer_id = (select auth.uid()));
-create policy "Buyers create reviews" on public.reviews for insert to authenticated with check (buyer_id = (select auth.uid()) and exists (select 1 from public.orders o join public.order_items oi on oi.order_id = o.id where o.buyer_id = (select auth.uid()) and oi.id = order_item_id and oi.product_id = product_id));
+create policy "Buyers create reviews" on public.reviews for insert to authenticated with check (buyer_id = (select auth.uid()) and exists (select 1 from public.orders o join public.order_items oi on oi.order_id = o.id where o.buyer_id = (select auth.uid()) and oi.id = order_item_id and oi.product_id = reviews.product_id));
 create policy "Users view their applications" on public.seller_applications for select to authenticated using (user_id = (select auth.uid()));
 create policy "Users submit applications" on public.seller_applications for insert to authenticated with check (user_id = (select auth.uid()));
 create policy "Users view their support requests" on public.support_requests for select to authenticated using (user_id = (select auth.uid()));
 create policy "Users create support requests" on public.support_requests for insert to authenticated with check (user_id = (select auth.uid()));
+
+-- Admin console access is based on trusted app_metadata, never a client-editable profile field.
+create policy "Admins manage profiles" on public.profiles for all to authenticated using (public.is_marketplace_admin()) with check (public.is_marketplace_admin());
+create policy "Admins manage stores" on public.stores for all to authenticated using (public.is_marketplace_admin()) with check (public.is_marketplace_admin());
+create policy "Admins manage products" on public.products for all to authenticated using (public.is_marketplace_admin()) with check (public.is_marketplace_admin());
+create policy "Admins manage product images" on public.product_images for all to authenticated using (public.is_marketplace_admin()) with check (public.is_marketplace_admin());
+create policy "Admins manage vehicle details" on public.vehicle_details for all to authenticated using (public.is_marketplace_admin()) with check (public.is_marketplace_admin());
+create policy "Admins manage addresses" on public.addresses for all to authenticated using (public.is_marketplace_admin()) with check (public.is_marketplace_admin());
+create policy "Admins manage orders" on public.orders for all to authenticated using (public.is_marketplace_admin()) with check (public.is_marketplace_admin());
+create policy "Admins manage order items" on public.order_items for all to authenticated using (public.is_marketplace_admin()) with check (public.is_marketplace_admin());
+create policy "Admins manage wishlists" on public.wishlists for all to authenticated using (public.is_marketplace_admin()) with check (public.is_marketplace_admin());
+create policy "Admins manage reviews" on public.reviews for all to authenticated using (public.is_marketplace_admin()) with check (public.is_marketplace_admin());
+create policy "Admins manage seller applications" on public.seller_applications for all to authenticated using (public.is_marketplace_admin()) with check (public.is_marketplace_admin());
+create policy "Admins manage support requests" on public.support_requests for all to authenticated using (public.is_marketplace_admin()) with check (public.is_marketplace_admin());
 
 grant usage on schema public to anon, authenticated;
 grant select on public.stores, public.products, public.product_images, public.vehicle_details, public.reviews to anon, authenticated;
