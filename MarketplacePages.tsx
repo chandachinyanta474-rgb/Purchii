@@ -450,12 +450,13 @@ function SellerOnboarding() {
     setSaving(true);
     try {
       let status='Draft · not submitted';
-      if(supabaseConfigured&&supabase){
-        const {data:{user},error:userError}=await supabase.auth.getUser();
+      const client=supabase;
+      if(supabaseConfigured&&client){
+        const {data:{user},error:userError}=await client.auth.getUser();
         if(userError)throw userError;
         if(!user){setError('Please sign in to submit a seller application.');setSaving(false);return;}
         const locationParts=form.location.split(',');
-        const {error:insertError}=await supabase.from('seller_applications').insert({
+        const {error:insertError}=await client.from('seller_applications').insert({
           user_id:user.id,
           proposed_store_name:form.store,
           contact_phone:form.phone,
