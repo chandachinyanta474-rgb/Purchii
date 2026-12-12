@@ -444,26 +444,50 @@ function AuthPage({mode}:{mode:'signin'|'signup'}) {
   const submit=async(event:FormEvent<HTMLFormElement>)=>{
     event.preventDefault();setError('');setMessage('');
     const client=supabase;
-    if(!client){setError('Account services are not connected. The dedicated PURCHII Supabase project must be confirmed and configured first.');return;}
+    if(!client){setError('Account services are not connected. Please try again when the marketplace preview is available.');return;}
     setLoading(true);
     try{
       if(mode==='signup'){
         if(!fullName.trim()){setError('Enter your full name before creating an account.');setLoading(false);return;}
-        const {data,error:authError}=await client.auth.signUp({email,password,options:{data:{full_name:fullName.trim()}}});
+        const {data,error:authError}=await client.auth.signUp({email:email.trim(),password,options:{data:{full_name:fullName.trim()}}});
         if(authError)throw authError;
         if(data.session)navigate('/account');
-        else setMessage('Account request received. Check your email for a verification link before signing in.');
+        else setMessage('Your account request was received. Check your email for a verification link before signing in.');
       }else{
-        const {error:authError}=await client.auth.signInWithPassword({email,password});
+        const {error:authError}=await client.auth.signInWithPassword({email:email.trim(),password});
         if(authError)throw authError;
         navigate('/account');
       }
     }catch(err){setError(err instanceof Error?err.message:'Unable to complete account request.');}
     finally{setLoading(false);}
   };
-  return <PageContainer className="account-auth-page"><Link className="back-link" to="/account"><ArrowLeft size={15}/> Back to account</Link><div className="auth-card"><p className="eyebrow">PURCHII account</p><h1>{mode==='signup'?'Create your account.':'Welcome back.'}</h1><p className="panel-lede">Keep your profile, orders and saved products together across devices once the live account service is connected.</p>{!supabaseConfigured&&<div className="settings-notice"><CircleHelp size={18}/><div><strong>Account service not configured</strong><p>Sign-up and sign-in are prepared in the code but remain disabled until the dedicated PURCHII Supabase project is confirmed.</p></div></div>}<form onSubmit={submit}>{mode==='signup'&&<Field label="Full name" value={fullName} onChange={setFullName} placeholder="Your full name"/>}<Field label="Email address" value={email} onChange={setEmail} placeholder="you@example.com"/><label className="field"><span>Password</span><input type="password" autoComplete={mode==='signup'?'new-password':'current-password'} value={password} onChange={e=>setPassword(e.target.value)} minLength={8} required placeholder="At least 8 characters"/></label>{error&&<p className="form-error">{error}</p>}{message&&<p className="saved-message">{message}</p>}<button className="button button-copper full-button" type="submit" disabled={loading||!supabaseConfigured}>{loading?'Please wait…':mode==='signup'?'Create account':'Sign in'}</button></form><p className="auth-switch">{mode==='signup'?'Already have an account?':'New to PURCHII?'} <Link to={mode==='signup'?'/account/sign-in':'/account/sign-up'}>{mode==='signup'?'Sign in':'Create an account'}</Link></p>{mode==='signin'&&<p className="auth-switch"><Link to="/account/reset-password">Forgot your password?</Link></p>}</div></PageContainer>;
+  return <PageContainer className="account-auth-page">
+    <Link className="back-link auth-back-link" to="/"><ArrowLeft size={15}/> Back to marketplace</Link>
+    <div className="auth-layout">
+      <aside className="auth-story-panel">
+        <div className="auth-story-top"><Link className="auth-wordmark" to="/">PURCHII<span>.</span></Link><span className="auth-country">ZAMBIA · MARKETPLACE</span></div>
+        <div className="auth-story-copy"><span className="auth-kicker">A better way to discover</span><h1>{mode==='signup'?'Good finds. Great people.':'Good to see you again.'}</h1><p>{mode==='signup'?'Create one account to discover products, connect with sellers and keep your marketplace activity together.':'Sign in to pick up where you left off, with your orders, saved products and seller conversations close at hand.'}</p></div>
+        <div className="auth-story-foot"><span className="auth-orbit" aria-hidden="true"><i/><i/><i/></span><div><strong>Discover with confidence.</strong><small>Explore products and stores from across Zambia.</small></div></div>
+      </aside>
+      <section className="auth-card" aria-labelledby="auth-heading">
+        <div className="auth-card-top"><span className="auth-step-mark">P</span><span>{mode==='signup'?'CREATE YOUR ACCOUNT':'MEMBER SIGN IN'}</span><span className="auth-secure">Secure access</span></div>
+        <div className="auth-heading"><p className="eyebrow">PURCHII ACCOUNT</p><h2 id="auth-heading">{mode==='signup'?'Join PURCHII':'Welcome back'}</h2><p>{mode==='signup'?'A few details and you are ready to explore.':'Enter your details to access your account.'}</p></div>
+        {!supabaseConfigured&&<div className="settings-notice"><CircleHelp size={18}/><div><strong>Account service unavailable in this preview</strong><p>Registration will be enabled when the connected marketplace preview is available.</p></div></div>}
+        <form className="auth-form" onSubmit={submit}>
+          {mode==='signup'&&<label className="auth-field"><span>Full name</span><input autoComplete="name" value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="e.g. Blessings Chanda" required/></label>}
+          <label className="auth-field"><span>Email address</span><input type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" required/></label>
+          <label className="auth-field"><span>Password</span><input type="password" autoComplete={mode==='signup'?'new-password':'current-password'} value={password} onChange={e=>setPassword(e.target.value)} minLength={8} required placeholder={mode==='signup'?'At least 8 characters':'Enter your password'}/></label>
+          {error&&<p className="form-error" role="alert">{error}</p>}
+          {message&&<p className="saved-message" role="status">{message}</p>}
+          <button className="auth-submit" type="submit" disabled={loading||!supabaseConfigured}>{loading?'Please wait…':mode==='signup'?'Create account':'Sign in'}<ArrowUpRight size={17}/></button>
+        </form>
+        <div className="auth-switch">{mode==='signup'?'Already have an account?':'New to PURCHII?'} <Link to={mode==='signup'?'/account/sign-in':'/account/sign-up'}>{mode==='signup'?'Sign in':'Create an account'}</Link></div>
+        {mode==='signin'&&<div className="auth-forgot"><Link to="/account/reset-password">Forgot your password?</Link></div>}
+        <div className="auth-card-foot"><span>By continuing, you agree to PURCHII&apos;s marketplace terms.</span><span>© PURCHII</span></div>
+      </section>
+    </div>
+  </PageContainer>;
 }
-
 function AccountPage() {
   const location = useLocation();
   const [userEmail,setUserEmail]=useState('');
