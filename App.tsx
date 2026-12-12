@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { FormEvent, ReactNode, useEffect, useMemo, useState } from 'react';
+import { products as marketplaceProducts, writeCart } from './marketplace';
 
 type Product = {
   id: number;
@@ -160,7 +161,8 @@ function HomePage() {
   const [cartItems, setCartItems] = useState<Product[]>(() => {
     try {
       const saved = localStorage.getItem('purchii-cart');
-      return saved ? JSON.parse(saved) as Product[] : [];
+      const parsed = saved ? JSON.parse(saved) as Array<{ id: number }> : [];
+      return parsed.map((item) => marketplaceProducts.find((product) => product.id === item.id)).filter((item): item is NonNullable<typeof item> => Boolean(item)).map((item) => ({ id: item.id, name: item.name, seller: item.seller, town: item.town, price: item.price, category: item.category, image: item.image, secondaryImage: item.secondaryImage, note: item.note }));
     } catch {
       return [];
     }
@@ -170,7 +172,12 @@ function HomePage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [toast, setToast] = useState('');
   useEffect(() => {
-    localStorage.setItem('purchii-cart', JSON.stringify(cartItems.map((item) => ({ ...item, quantity: 1 }))));
+    const quantities = cartItems.reduce<Record<number, number>>((count, item) => ({ ...count, [item.id]: (count[item.id] ?? 0) + 1 }), {});
+    const sharedCart = Object.entries(quantities).flatMap(([id, quantity]) => {
+      const product = marketplaceProducts.find((item) => item.id === Number(id));
+      return product ? [{ ...product, quantity }] : [];
+    });
+    writeCart(sharedCart);
   }, [cartItems]);
   const { scrollY } = useScroll();
   const heroImageY = useTransform(scrollY, [0, 600], [0, 24]);
