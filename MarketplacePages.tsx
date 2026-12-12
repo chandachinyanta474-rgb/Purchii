@@ -317,8 +317,16 @@ function AuthPage({mode}:{mode:'signin'|'signup'}) {
 
 function AccountPage() {
   const location = useLocation();
+  const [userEmail,setUserEmail]=useState('');
+  useEffect(()=>{
+    if(!supabase)return;
+    supabase.auth.getUser().then(({data})=>setUserEmail(data.user?.email??''));
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>setUserEmail(session?.user.email??''));
+    return ()=>subscription.unsubscribe();
+  },[]);
+  const signOut=async()=>{if(supabase){await supabase.auth.signOut();setUserEmail('');}};
   const section = location.pathname.split('/')[2] ?? 'profile';
-  return <PageContainer className="account-page"><PageIntro eyebrow="Account" title={section === 'orders' ? 'Your orders.' : section === 'reviews' ? 'Your reviews.' : section === 'returns' ? 'Returns and refunds.' : 'Welcome back.'} description="Browse as a guest, then keep your PURCHII activity together when you are ready." action={<Link className="button button-light" to="/account/sign-in">Sign in <UserRound size={17}/></Link>} /><div className="account-layout"><aside className="account-sidebar"><div className="account-avatar">M</div><strong>Marketplace guest</strong><span>Guest account · Lusaka</span><nav>{[['profile', 'Profile'], ['orders', 'Orders'], ['reviews', 'Reviews'], ['returns', 'Returns']].map(([key, label]) => <Link className={section === key ? 'is-active' : ''} to={key === 'profile' ? '/account' : `/account/${key}`} key={key}>{label}<ChevronRight size={15} /></Link>)}<Link to="/wishlist">Wishlist <Heart size={15} /></Link></nav></aside><div className="account-content">{section === 'orders' ? <OrderHistory /> : section === 'reviews' ? <ReviewsPage /> : section === 'returns' ? <ReturnsPage /> : <ProfilePage />}</div></div></PageContainer>;
+  return <PageContainer className="account-page"><PageIntro eyebrow="Account" title={section === 'orders' ? 'Your orders.' : section === 'reviews' ? 'Your reviews.' : section === 'returns' ? 'Returns and refunds.' : 'Welcome back.'} description={userEmail?'Your account session is active.':'Browse as a guest, then sign in to keep your PURCHII activity together.'} action={userEmail?<button className="button button-light" type="button" onClick={signOut}>Sign out</button>:<Link className="button button-light" to="/account/sign-in">Sign in <UserRound size={17}/></Link>} /><div className="account-layout"><aside className="account-sidebar"><div className="account-avatar">{userEmail?userEmail.slice(0,1).toUpperCase():'G'}</div><strong>{userEmail||'Marketplace guest'}</strong><span>{userEmail?'Signed-in account':'Guest account · Lusaka'}</span><nav>{[['profile', 'Profile'], ['orders', 'Orders'], ['reviews', 'Reviews'], ['returns', 'Returns']].map(([key, label]) => <Link className={section === key ? 'is-active' : ''} to={key === 'profile' ? '/account' : `/account/${key}`} key={key}>{label}<ChevronRight size={15} /></Link>)}<Link to="/wishlist">Wishlist <Heart size={15} /></Link></nav></aside><div className="account-content">{section === 'orders' ? <OrderHistory /> : section === 'reviews' ? <ReviewsPage /> : section === 'returns' ? <ReturnsPage /> : <ProfilePage />}</div></div></PageContainer>;
 }
 
 function ProfilePage() {
