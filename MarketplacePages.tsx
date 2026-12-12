@@ -256,10 +256,11 @@ function ProductPage() {
   const navigate = useNavigate();
   const localProduct = products.find((item) => item.id === Number(id)) ?? readStorage<Product[]>('purchii-live-products',[]).find((item) => item.remoteId === id || String(item.id) === id);
   const [remoteProduct,setRemoteProduct]=useState<Product|null>(null);
+  const [remoteFetched,setRemoteFetched]=useState(false);
   const [remoteLoading,setRemoteLoading]=useState(!localProduct);
   const [remoteError,setRemoteError]=useState('');
-  useEffect(()=>{let active=true;if(!id||! /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)){setRemoteLoading(false);return;}const load=async()=>{try{const item=await fetchLiveProduct(id);if(active)setRemoteProduct(item);}catch(err){if(active)setRemoteError(err instanceof Error?err.message:'Unable to load this listing.');}finally{if(active)setRemoteLoading(false);}};void load();return()=>{active=false;};},[id]);
-  const product = remoteProduct ?? localProduct;
+  useEffect(()=>{let active=true;if(!id||! /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)){setRemoteLoading(false);return;}const load=async()=>{try{const item=await fetchLiveProduct(id);if(active){setRemoteProduct(item);setRemoteFetched(true);}}catch(err){if(active)setRemoteError(err instanceof Error?err.message:'Unable to load this listing.');}finally{if(active)setRemoteLoading(false);}};void load();return()=>{active=false;};},[id]);
+  const product = remoteFetched ? remoteProduct : localProduct;
   const [activeImage, setActiveImage] = useState(product?.image ?? '');
   const [quantity, setQuantity] = useState(1);
   const [selectedVariation, setSelectedVariation] = useState<Record<string, string>>({});
