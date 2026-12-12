@@ -269,6 +269,9 @@ h2 { margin-bottom: 0; font-size: clamp(32px, 3.2vw, 46px); line-height: .98; fo
   .hero-description { font-size: 15px; }
   .hero-proof { margin-top: 35px; }
   .hero-visual { min-height: 375px; }
+  .hero-visual.is-empty { min-height: 375px; padding: 20px; }
+  .hero-empty-state { padding: 25px; }
+  .hero-visual.is-empty .hero-circle-text { display: none; }
   .hero-circle-text { top: 17%; left: 7%; transform: scale(.8) rotate(-13deg); transform-origin: left top; }
   .hero-product-tag { right: 20px; bottom: 20px; }
   .hero-carousel-controls { top: 18px; left: 18px; }
