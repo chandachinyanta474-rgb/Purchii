@@ -404,3 +404,7 @@
 .dealership-profile-grid strong{font-size:12px;overflow-wrap:anywhere}
 .dealership-profile-note{margin:14px 0 0;color:var(--slate);font-size:10px;line-height:1.6}
 @media(max-width:760px){.dealership-profile-grid{grid-template-columns:1fr 1fr}.dealership-profile-details{padding:15px}}
+
+
+/* Homepage campaign scheduling controls */
+.settings-form input[type="datetime-local"]{min-height:42px;padding:9px 10px;border:1px solid var(--rule);background:#fffefa;color:var(--ink);font:inherit;font-size:12px}
