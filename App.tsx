@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
 import { BrowserRouter, Route, Routes, useNavigate } from 'react-router-dom';
-const MarketplaceRoutes = lazy(() => import('./MarketplacePages').then(module => ({ default: module.MarketplaceRoutes })));
+import { MarketplaceRoutes } from './MarketplacePages';
 import {
   ArrowUpRight,
   BadgeCheck,
@@ -17,7 +17,7 @@ import {
   UserRound,
   X,
 } from 'lucide-react';
-import { FormEvent, ReactNode, lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { FormEvent, ReactNode, useEffect, useMemo, useState } from 'react';
 import { CartLine, products as marketplaceProducts, readCart, writeCart } from './marketplace';
 
 type Product = {
@@ -489,7 +489,7 @@ function AppRouter() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/*" element={<Suspense fallback={<div className="route-loading" role="status">Loading PURCHII marketplace…</div>}><MarketplaceRoutes /></Suspense>} />
+        <Route path="/*" element={<MarketplaceRoutes />} />
       </Routes>
     </BrowserRouter>
   );
