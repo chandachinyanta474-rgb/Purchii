@@ -28,6 +28,7 @@ import {
   Search,
   Settings,
   ShoppingBag,
+  Star,
   Store,
   Tag,
   Trash2,
