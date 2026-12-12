@@ -204,7 +204,7 @@ create trigger auth_user_profile_created after insert on auth.users for each row
 create or replace function public.prevent_self_role_change()
 returns trigger language plpgsql set search_path = '' as $$
 begin
-  if new.role is distinct from old.role and current_user not in ('postgres','service_role','supabase_admin') then
+  if new.role is distinct from old.role and not public.is_marketplace_admin() then
     raise exception 'Account roles can only be changed by marketplace administrators';
   end if;
   return new;
