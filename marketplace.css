@@ -298,3 +298,28 @@
   .inventory-edit input { min-width: 58px; max-width: 76px; padding: 6px 4px; }
   .vehicle-editor { padding: 14px; }
 }
+
+.address-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line, #deded8);
+}
+.address-card p { margin: 8px 0 0; color: var(--muted, #6d716d); line-height: 1.6; }
+.address-card .status-pill { margin-left: 8px; }
+.address-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.address-actions button {
+  border: 1px solid var(--line, #deded8);
+  padding: 7px 10px;
+  background: transparent;
+  color: var(--ink, #20231f);
+  font: inherit;
+  font-size: 12px;
+}
+.address-actions button:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 640px) {
+  .address-card { flex-direction: column; }
+  .address-actions { width: 100%; }
+}
