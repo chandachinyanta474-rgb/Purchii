@@ -470,7 +470,26 @@ function NewSellerProduct() {
   const application = readStorage<{seller:string;store:string;phone:string;email:string;location:string;description:string}>('purchii-seller-application', {seller:'',store:'',phone:'',email:'',location:'',description:''});
   const [form, setForm] = useState({ name:'', price:'', stock:'1', category:categories[0].name, description:'', make:'Toyota', model:'', year:'2020', mileage:'', fuel:'Petrol', transmission:'Automatic', bodyType:'Sedan', imageUrl:'' });
   const [error, setError] = useState('');
+  const [uploading,setUploading]=useState(false);
   const update = (key: string, value: string) => setForm(current => ({...current,[key]:value}));
+  const uploadImage = async (file:File) => {
+    setError('');
+    if(!supabase||!supabaseConfigured){setError('Secure image uploads are waiting for the dedicated PURCHII storage connection.');return;}
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024){setError('Choose a JPG, PNG or WebP image under 10 MB.');return;}
+    setUploading(true);
+    try{
+      const {data:{user},error:userError}=await supabase.auth.getUser();
+      if(userError)throw userError;
+      if(!user)throw new Error('Sign in before uploading a seller image.');
+      const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'-');
+      const path=user.id+'/'+Date.now()+'-'+safeName;
+      const {error:uploadError}=await supabase.storage.from('product-images').upload(path,file,{contentType:file.type,upsert:false});
+      if(uploadError)throw uploadError;
+      const {data}=supabase.storage.from('product-images').getPublicUrl(path);
+      update('imageUrl',data.publicUrl);
+    }catch(err){setError(err instanceof Error?err.message:'Image upload failed.');}
+    finally{setUploading(false);}
+  };
   const isVehicle = form.category === 'Cars & Vehicles';
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -505,7 +524,7 @@ function NewSellerProduct() {
         <Field label="Product name" value={form.name} onChange={v=>update('name',v)} placeholder="What are you selling?"/>
         <div className="field-grid"><Field label="Price in ZMW" value={form.price} onChange={v=>update('price',v)} placeholder="e.g. 2500"/><Field label="Quantity available" value={form.stock} onChange={v=>update('stock',v)} placeholder="1"/></div>
         <label className="field"><span>Category</span><select value={form.category} onChange={e=>update('category',e.target.value)}>{categories.map(category=><option value={category.name} key={category.name}>{category.name}</option>)}</select></label>
-        <Field label="Product image URL (optional)" value={form.imageUrl} onChange={v=>update('imageUrl',v)} placeholder="https://..."/>
+        <Field label="Product image URL (optional)" value={form.imageUrl} onChange={v=>update('imageUrl',v)} placeholder="https://..."/><label className="field"><span>Or upload a product image</span><input type="file" accept="image/jpeg,image/png,image/webp" disabled={!supabaseConfigured||uploading} onChange={event=>{const file=event.target.files?.[0];if(file)void uploadImage(file);}}/></label><p className="prototype-note">{uploading?'Uploading image…':supabaseConfigured?'Uploads require a signed-in seller and the configured product-images bucket.':'Secure uploads are disabled until the dedicated PURCHII backend is confirmed.'}</p>
         <label className="field"><span>Description</span><textarea value={form.description} onChange={e=>update('description',e.target.value)} placeholder="Describe condition, features and what is included."/></label>
       </div></div>
       {isVehicle && <section className="vehicle-editor"><p className="eyebrow">Vehicle details · required</p><div className="field-grid"><Field label="Make" value={form.make} onChange={v=>update('make',v)} placeholder="Toyota"/><Field label="Model" value={form.model} onChange={v=>update('model',v)} placeholder="Corolla"/></div><div className="field-grid"><Field label="Year" value={form.year} onChange={v=>update('year',v)} placeholder="2020"/><Field label="Mileage (km)" value={form.mileage} onChange={v=>update('mileage',v)} placeholder="85000"/></div><div className="field-grid"><label className="field"><span>Fuel</span><select value={form.fuel} onChange={e=>update('fuel',e.target.value)}>{['Petrol','Diesel','Hybrid','Electric','Other'].map(x=><option key={x}>{x}</option>)}</select></label><label className="field"><span>Transmission</span><select value={form.transmission} onChange={e=>update('transmission',e.target.value)}>{['Automatic','Manual','CVT','Other'].map(x=><option key={x}>{x}</option>)}</select></label></div><Field label="Body type" value={form.bodyType} onChange={v=>update('bodyType',v)} placeholder="Sedan, SUV, pickup..."/><p className="prototype-note">Vehicle listings must be independently inspected and ownership documents checked before any deposit. This draft does not verify the vehicle or seller.</p></section>}
