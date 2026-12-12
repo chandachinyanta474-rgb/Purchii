@@ -62,7 +62,7 @@ with check (
             where prior.application_id = a.id
               and prior.user_id = (select auth.uid())
               and prior.review_status = 'rejected'
-              and (storage.foldername(name))[3] like prior.document_type || '-%'
+              and split_part(name, '/', 3) like prior.document_type || '-%'
           )
           and not exists (
             select 1
@@ -70,7 +70,7 @@ with check (
             where pending.application_id = a.id
               and pending.user_id = (select auth.uid())
               and pending.review_status = 'pending'
-              and (storage.foldername(name))[3] like pending.document_type || '-%'
+              and split_part(name, '/', 3) like pending.document_type || '-%'
           )
         )
       )
