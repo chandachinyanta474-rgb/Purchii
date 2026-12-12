@@ -460,7 +460,7 @@ function ProductCard({ product, index, onSelect, onAdd }: { product: Product; in
         <span className="product-heart"><Heart size={16} /></span>
       </button>
       <div className="product-info">
-        <div className="product-meta"><span>{product.category}</span><span><BadgeCheck size={14} /> Seller checked</span></div>
+        <div className="product-meta"><span>{product.category}</span><span><Store size={14} /> Seller profile</span></div>
         <button className="product-name" type="button" onClick={() => onSelect(product)}>{product.name}</button>
         <p className="product-seller">{product.seller} · {product.town}</p>
         <div className="product-bottom"><div><strong>{formatPrice(product.price)}</strong><small>{product.note}</small></div><button className="add-button" type="button" onClick={() => onAdd(product)} aria-label={`Add ${product.name} to cart`}><Plus size={18} /></button></div>
