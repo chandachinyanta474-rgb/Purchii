@@ -53,6 +53,8 @@ export type SellerProfile = {
   reviews: number;
   verified: boolean;
   sellerType?: 'individual'|'business'|'dealership';
+  websiteUrl?: string;
+  whatsappPhone?: string;
   delivery: string;
   returnPolicy: string;
 };
