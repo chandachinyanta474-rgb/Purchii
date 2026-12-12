@@ -82,6 +82,12 @@ h1 em, h2 em { color: var(--copper-light); font-style: normal; }
 .hero-visual > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 52% 50%; will-change: opacity, transform; }
 .hero-visual > img:first-child { z-index: 0; }
 .hero-visual > img:last-child { z-index: 1; }
+.hero-visual.is-empty { display: flex; align-items: center; justify-content: center; padding: 56px; background: radial-gradient(circle at 75% 24%, rgba(164,72,31,.22), transparent 34%), linear-gradient(135deg, #d9ddd3, #aeb9ad); }
+.hero-empty-state { position: relative; z-index: 2; width: min(430px, 100%); padding: 38px; background: rgba(255,254,250,.94); border: 1px solid rgba(20,35,31,.14); box-shadow: 0 24px 70px rgba(20,35,31,.12); }
+.hero-empty-state > span { display: block; margin-bottom: 18px; color: var(--copper); font-size: 10px; font-weight: 700; letter-spacing: .14em; }
+.hero-empty-state strong { display: block; max-width: 320px; color: var(--ink); font-family: 'Bricolage Grotesque', sans-serif; font-size: clamp(27px, 3vw, 40px); line-height: 1; letter-spacing: -.05em; }
+.hero-empty-state p { max-width: 310px; margin: 16px 0 22px; color: var(--slate); font-size: 13px; line-height: 1.6; }
+.hero-empty-state button { min-height: 42px; padding: 0 15px; display: inline-flex; align-items: center; gap: 9px; background: var(--ink); color: var(--chalk); font-size: 12px; font-weight: 600; }
 .hero-visual-overlay, .hero-product-tag, .hero-location-tag, .hero-carousel-controls, .hero-circle-text { z-index: 2; }
 @media (prefers-reduced-motion: reduce) { .hero-visual > img { transition-duration: .01ms !important; } }
 .hero-visual-overlay { position: absolute; inset: 0; background: rgba(15,92,74,.09); pointer-events: none; }
