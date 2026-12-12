@@ -119,7 +119,7 @@ The PURCHII database currently contains zero products, zero published listings, 
 4. [x] Buyers can submit order-linked cancellation requests after seller acceptance; all affected store owners receive in-app alerts and the request enters the admin support queue. Early-stage cancellation still restores stock atomically before seller acceptance. Remaining: formal dispute handling, staff-controlled cancellation outcomes and actual refund execution. No refund is processed automatically.
 5. Confirm payment provider approval for Zambia marketplace/split payouts; implement sandbox, webhook signature verification, reconciliation and settlement ledger only after approval.
 6. Define delivery zones, rates, seller fulfilment SLAs and courier integrations.
-7. Complete privacy notice, terms, seller agreement, returns policy and Zambia regulatory/business readiness checks.
+7. [x] Add clear pre-launch drafts for buyer protection, delivery/payment, returns/refunds, vehicles, privacy, seller agreement and platform terms. Remaining: insert the registered operator's details and obtain qualified Zambian legal review and regulatory/business readiness confirmation before launch.
 8. Bootstrap the first trusted admin account manually after account creation.
 9. Run typecheck/build, browser flows, mobile/accessibility, security and performance tests with test accounts.
 10. Recruit real vendors and dealerships and test seller CSV imports with their own catalogues.
