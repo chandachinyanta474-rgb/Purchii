@@ -90,11 +90,11 @@ export const images = {
 };
 
 export const categories = [
-  { name: 'Cars & Vehicles', shortName: 'Cars', image: images.car, subcategories: ['Cars', 'SUVs', 'Pickup trucks', 'Commercial vehicles', 'Motorcycles'] },
   { name: 'Phones & Technology', shortName: 'Tech', image: images.phone, subcategories: ['Phones', 'Laptops', 'Accessories'] },
+  { name: 'Electronics & Appliances', shortName: 'Appliances', image: images.appliance, subcategories: ['Kitchen appliances', 'Audio', 'Home office'] },
   { name: 'Fashion & Clothing', shortName: 'Fashion', image: images.fashion, subcategories: ['Women', 'Men', 'Traditional wear'] },
   { name: 'Home & Living', shortName: 'Home', image: images.kitchen, subcategories: ['Furniture', 'Decor', 'Kitchen'] },
-  { name: 'Electronics & Appliances', shortName: 'Appliances', image: images.appliance, subcategories: ['Kitchen appliances', 'Audio', 'Home office'] },
+  { name: 'Cars & Vehicles', shortName: 'Cars', image: images.car, subcategories: ['Cars', 'SUVs', 'Pickup trucks', 'Commercial vehicles', 'Motorcycles'] },
   { name: 'Beauty & Personal Care', shortName: 'Beauty', image: images.fashionAlt, subcategories: ['Skincare', 'Haircare', 'Fragrance'] },
   { name: 'Sports & Outdoors', shortName: 'Sports', image: images.laptopAlt, subcategories: ['Fitness', 'Outdoor', 'Team sports'] },
   { name: 'Automotive', shortName: 'Auto', image: images.phoneAlt, subcategories: ['Parts', 'Accessories', 'Care'] },
