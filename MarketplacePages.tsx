@@ -704,28 +704,17 @@ function NewSellerProduct() {
 }
 
 function SellerOrders() {
-  const application = readStorage<{store:string}>('purchii-seller-application',{store:''});
-  const sellerId = application.store?.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'my-store';
-  const [orders,setOrders] = useState(() => readOrders().filter(order => (order.sellerIds ?? [order.sellerId]).includes(sellerId)));
-  const [sellerStatuses,setSellerStatuses] = useState<Record<string,string>>(()=>readStorage<Record<string,string>>('purchii-seller-order-statuses',{}));
-  const steps = ['Order placed','Seller preparing order','Ready for collection','With delivery partner','Delivered'];
-  const itemsForOrder=(order:DemoOrder)=>order.items.filter(item=>item.sellerId===sellerId);
-  const totalForOrder=(order:DemoOrder)=>itemsForOrder(order).reduce((sum,item)=>sum+item.price*item.quantity,0);
-  const advance = (order:DemoOrder) => {
-    const key=order.id+':'+sellerId;
-    const current=sellerStatuses[key]??order.status;
-    const nextStatus=steps[Math.min(Math.max(0,steps.indexOf(current))+1,steps.length-1)];
-    const nextStatuses={...sellerStatuses,[key]:nextStatus};
-    setSellerStatuses(nextStatuses);
-    writeStorage('purchii-seller-order-statuses',nextStatuses);
-    const participants=order.sellerIds??[order.sellerId];
-    const aggregateIndex=Math.min(...participants.map(id=>Math.max(0,steps.indexOf(nextStatuses[order.id+':'+id]??order.status))));
-    writeOrders(readOrders().map(item=>item.id===order.id?{...item,status:steps[aggregateIndex]}:item));
-  };
-  return <><div className="workspace-actions"><div><p className="eyebrow">Fulfilment</p><h2>Orders</h2><p className="workspace-lede">You only see the items assigned to your store. Each seller updates their own fulfilment progress.</p></div><span className="status-pill">Local prototype</span></div>
-    {orders.length ? <div className="seller-orders-list">{orders.map(order=>{const key=order.id+':'+sellerId;const status=sellerStatuses[key]??order.status;const items=itemsForOrder(order);return <div className="seller-order-card" key={order.id}><div className="seller-order-main"><div className="order-number">{order.id}</div><div><strong>{items.map(formatOrderItem).join(', ')}</strong><span>{order.city}{order.province ? ', ' + order.province : ''} · {order.payment} · {formatPrice(totalForOrder(order))}</span></div></div><span className="status-pill">{status}</span><button className="button button-copper" type="button" disabled={status==='Delivered'} onClick={()=>advance(order)}>{status==='Delivered'?'Completed':'Update status'} <ArrowUpRight size={15}/></button></div>;})}</div> : <EmptyState title="No customer orders yet." text="When a customer places an order for your store in this browser, it will appear here. Live cross-device orders require the dedicated PURCHII database." action={<Link className="button button-light" to="/seller-portal/products">Manage listings</Link>}/>}
-  </>;
+  const [orders,setOrders]=useState<any[]>([]);
+  const [storeId,setStoreId]=useState('');
+  const [loading,setLoading]=useState(true);
+  const [busy,setBusy]=useState('');
+  const [error,setError]=useState('');
+  const load=async()=>{if(!supabaseConfigured||!supabase){setError('PURCHII database is not connected.');setLoading(false);return;}const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error('Sign in to view seller orders.');const {data:store,error:storeError}=await supabase.from('stores').select('id,name').eq('owner_id',user.id).eq('status','active').maybeSingle();if(storeError)throw storeError;if(!store)throw new Error('An active seller store is required.');setStoreId(store.id);const {data:links,error:linksError}=await supabase.from('order_sellers').select('order_id,seller_status,orders(id,order_number,status,total_zmw,delivery_address,payment_method,created_at,order_items(product_title,quantity,unit_price_zmw,store_id,selected_variations))').eq('store_id',store.id).order('updated_at',{ascending:false});if(linksError)throw linksError;const labels:Record<string,string>={new:'Order placed',accepted:'Accepted',processing:'Processing',ready_for_pickup:'Ready for pickup',shipped:'Shipped',delivered:'Delivered'};const mapped=(links??[]).filter((link:any)=>link.orders).map((link:any)=>{const order=link.orders;const items=(order.order_items??[]).filter((item:any)=>item.store_id===store.id).map((item:any)=>({name:item.product_title,quantity:Number(item.quantity),price:Number(item.unit_price_zmw),image:images.boutique,sellerId:store.id,selectedVariations:item.selected_variations??{}}));const address=order.delivery_address??{};return {id:order.order_number,remoteOrderId:order.id,sellerStatus:link.seller_status,status:labels[link.seller_status]??link.seller_status,seller:store.name,sellerId:store.id,sellerIds:[store.id],items,total:items.reduce((sum:number,item:any)=>sum+item.price*item.quantity,0),address:address.address_line??'',city:address.town??'',province:address.province??'',payment:order.payment_method,createdAt:order.created_at};});setOrders(mapped);};
+  useEffect(()=>{let active=true;const run=async()=>{try{await load();}catch(err){if(active)setError(err instanceof Error?err.message:'Unable to load seller orders.');}finally{if(active)setLoading(false);}};void run();return()=>{active=false;};},[]);
+  const advance=async(order:any)=>{if(!supabase)return;const next:Record<string,string>={new:'accepted',accepted:'processing',processing:'ready_for_pickup',ready_for_pickup:'shipped',shipped:'delivered'};const nextStatus=next[order.sellerStatus];if(!nextStatus)return;setBusy(order.id);setError('');try{const {error:rpcError}=await supabase.rpc('update_seller_order_status',{p_order_id:order.remoteOrderId,p_store_id:storeId,p_next_status:nextStatus});if(rpcError)throw rpcError;await load();}catch(err){setError(err instanceof Error?err.message:'Unable to update order status.');}finally{setBusy('');}};
+  return <><div className="workspace-actions"><div><p className="eyebrow">Live fulfilment</p><h2>Orders</h2><p className="workspace-lede">Only orders assigned to your active store appear here. Your updates do not change another seller's fulfilment status.</p></div><span className="status-pill">Live seller orders</span></div>{error&&<p className="form-error">{error}</p>}{loading?<p className="panel-lede">Loading your orders…</p>:orders.length?<div className="seller-orders-list">{orders.map(order=><div className="seller-order-card" key={order.id}><div className="seller-order-main"><div className="order-number">{order.id}</div><div><strong>{order.items.map(formatOrderItem).join(', ')}</strong><span>{order.city}{order.province?', '+order.province:''} · {order.payment} · {formatPrice(order.total)}</span></div></div><span className="status-pill">{order.status}</span><button className="button button-copper" type="button" disabled={busy===order.id||order.sellerStatus==='delivered'} onClick={()=>void advance(order)}>{busy===order.id?'Updating…':order.sellerStatus==='delivered'?'Completed':'Update status'} <ArrowUpRight size={15}/></button></div>)}</div>:<EmptyState title="No customer orders yet." text="Orders for your store will appear here after a customer completes a live checkout." action={<Link className="button button-light" to="/seller-portal/products">Manage listings</Link>}/>}</>;
 }
+
 function SellerAnalytics() {
   const application=readStorage<{store:string}>('purchii-seller-application',{store:''});
   const sellerId=application.store?.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'my-store';
