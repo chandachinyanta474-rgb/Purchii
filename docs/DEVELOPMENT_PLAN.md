@@ -11,7 +11,7 @@
 ## Product direction
 PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product areas include phones and technology, electronics and appliances, fashion, home and living, beauty, sports, groceries, wholesale and cars/vehicles. Cars are a major vertical, not the dominant homepage category. Ordinary products use cart checkout; vehicles use structured specifications, dealership/seller checks and buyer enquiries/viewings.
 
-## Current implementation status — 12 December 2026
+## Current implementation status — 13 December 2026
 
 ### Latest development increment
 - Buyers can cancel their own unpaid orders while still in `placed` status and before any seller accepts. Stock restoration, order/seller status changes, seller notifications and the audit record are handled atomically by an authenticated owner-checked RPC. The buyer order history only offers cancellation while the order is eligible.
@@ -28,6 +28,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - Seller edit workflow now supports removing existing and newly uploaded gallery images, with the retained gallery saved atomically through the existing owner-checked RPC; removed storage objects are cleaned up after the database update.
 - Seller edit workflow now exposes product option groups for variants such as storage, size and colour.
 - Live product detail pages load related recommendations from the published catalogue instead of showing unrelated sample inventory.
+- Approved sellers can now be asked by an administrator to replace an outdated verification document. The correction reason is mandatory; the old private file remains recorded until the seller uploads a replacement, and the replacement enters the normal admin review queue.
 
 ### Customer marketplace
 - [x] Responsive storefront, category navigation, search, category and vehicle filters, sorting and product detail routes.
@@ -49,7 +50,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] Seller applications are persisted for signed-in applicants; approved active stores are required before seller catalogue access. Applicant writes are limited to their own editable details; submission state and review metadata are server-controlled by a document-validating RPC.
 - [x] Private seller verification bucket is configured (`seller-documents`, private, 10 MB, PDF/JPG/PNG only).
 - [x] Seller onboarding uploads NRC and proof-of-address documents, with optional PACRA/dealership authority documents. Files are private and visible only to the applicant and authorised admins.
-- [x] Admin document review can approve/reject documents; seller activation is blocked until required documents and all submitted documents are approved. Vehicle-document rejection also requires a correction reason, notifies the seller and permits replacement only after rejection. Rejections now require a correction reason, display that reason to the applicant and notify the seller; replacements are permitted only after rejection, not while a document is pending or already approved. The database also enforces PACRA approval for registered businesses and dealership authority for dealership applicants before store activation.
+- [x] Admin document review can approve/reject documents; seller activation is blocked until required documents and all submitted documents are approved. Vehicle-document rejection also requires a correction reason, notifies the seller and permits replacement only after rejection. Rejections require a correction reason, display that reason to the applicant and notify the seller. Approved seller identity/business documents can now be marked for update by an administrator with a mandatory reason; only that specific rejected document type can then be replaced, and the replacement returns to pending review. The database also enforces PACRA approval for registered businesses and dealership authority for dealership applicants before store activation.
 - [x] Sellers can create product and vehicle listings, upload listing images, and upload their own CSV. CSV supports normal products and structured vehicle rows, including optional image URLs.
 - [x] Seller CSV imports enforce a 500-row limit and validate condition, vehicle fuel, transmission and negotiable values before creating draft listings.
 - [x] Seller CSV imports create draft records. They do not automatically publish to customers.
@@ -61,7 +62,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] Sellers can upload up to six product photos; catalogue, storefront and product detail pages render the full gallery.
 - [x] Seller listing editor supports product option/variant groups such as storage, size and colour, plus removal of existing and newly uploaded photos.
 - [x] Sellers can reorder existing and newly uploaded gallery photos with accessible move-up/move-down controls; the selected order is saved with the listing.
-- [ ] Sellers need a secure workflow to request correction of already-approved verification documents through support/admin review.
+- [x] Admin can request an updated copy of an already-approved seller verification document with a mandatory correction reason; the seller can upload a replacement without losing the active store, and the new document returns to admin review.
 
 ### Admin and trust
 - [x] Admin console is guarded by signed-in profile role `admin`; unauthorised users are denied.
@@ -103,7 +104,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] Verified authenticated column privileges: customers cannot change profile role; sellers cannot publish/feature listings or activate/verify stores; sellers can edit permitted product price/stock and store-detail fields.
 - [x] Critical Supabase security checks currently report no critical findings. Public vehicle verification is exposed through a minimal RLS-protected status table, not a SECURITY DEFINER view.
 - [ ] Security/performance warning review remains: authenticated-only SECURITY DEFINER RPCs are intentional guarded endpoints but need positive/negative tests; multiple permissive RLS policies (44 warnings) remain and need query-by-query review; these currently represent overlapping admin and owner/customer visibility paths. The 14 authenticated SECURITY DEFINER warnings are intentional callable RPCs with authenticated-identity and admin/owner checks, empty search paths and no anonymous execute privilege. Trigger-only SECURITY DEFINER functions are not callable by anon or authenticated clients. Unused anonymous SECURITY DEFINER entry points and one duplicate vehicle enquiry index have been removed. Missing foreign-key indexes identified in the current review have now been added. Critical findings: zero.
-- [ ] Test every policy with separate customer, seller, admin and anonymous accounts, including cross-store order access and private document URLs.
+- [ ] Test every policy with separate customer, seller, admin and anonymous accounts, including cross-store order access and private document URLs. The approved-seller document-update policy has been applied to the dedicated database but still requires positive/negative account tests.
 - [ ] Reconcile migration filenames in Git with the applied Supabase migration history before using Supabase CLI migration workflows. The schema has been applied directly to the dedicated project and should not be blindly replayed.
 
 ### Build and preview
