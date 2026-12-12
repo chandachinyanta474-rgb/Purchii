@@ -5,7 +5,9 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const publishableKey = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY) as string | undefined;
 
-export const supabaseConfigured = Boolean(supabaseUrl && publishableKey);
+// Explicit opt-in prevents accidentally connecting this app to another Supabase project.
+const purchiiBackendReady = import.meta.env.VITE_PURCHII_BACKEND_READY === 'true';
+export const supabaseConfigured = purchiiBackendReady && Boolean(supabaseUrl && publishableKey);
 export const supabase = supabaseConfigured
   ? createClient(supabaseUrl!, publishableKey!, {
       auth: {
