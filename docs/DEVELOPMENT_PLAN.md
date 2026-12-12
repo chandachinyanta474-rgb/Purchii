@@ -105,9 +105,9 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 ### Build and preview
 - [x] Browser-safe Supabase URL and publishable key are configured for Vercel Preview deployments from `development` only; production variables remain untouched.
 - [x] GitHub CI workflow was changed to run typecheck and production build on development pushes and pull requests.
-- [x] GitHub Actions typecheck and production build passed on development commit `9ee1fe606e154d6d8053736ef91a93ae91db4b29`.
-- [ ] A fresh Vercel preview is still blocked: the team reached Vercel's limit of more than 100 deployment API requests in 24 hours. Vercel returned `payment_required` and a 24-hour retry window. No production deployment was made. The latest available Vercel deployment is an older failed build and does not contain the checked source; do not share it as a usable preview.
-- [ ] Re-run typecheck/build and deploy a fresh development preview when the deployment limit clears. Do not share a failed deployment as a usable preview.
+- [x] GitHub Actions typecheck and production build passed on development commit `d16bf70108c33c0e3856bebe39f7d559b43f272c`.
+- [ ] Vercel has a READY development preview for commit `96c171619d9d03015a752b5468585c8aff74f61c`, but it is stale and does not include the current development head. Do not share it as a current preview. No production deployment has been made.
+- [ ] Create and verify a fresh protected development preview only after the remaining release checks are complete and the owner authorises preview deployment.
 
 ## Live data status
 The PURCHII database currently contains zero products, zero published listings, zero active stores and zero orders. The managed category table contains ten active categories. The homepage and browse pages now query the live catalogue; no fabricated stock is inserted. This is not a reason to insert fabricated stock. The marketplace will populate when real sellers and dealerships register, submit documents, receive approval, and upload their own catalogues.
