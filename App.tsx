@@ -252,10 +252,6 @@ function HomePage() {
 
 
   useEffect(() => {
-    setHeroIndex(0);
-  }, [activeCategory, searchQuery]);
-
-  useEffect(() => {
     const rotation = window.setInterval(() => {
       setHeroIndex((current) => (current + 1) % heroShowcaseSlides.length);
     }, 6200);
