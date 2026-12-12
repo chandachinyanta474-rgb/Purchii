@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
 import { BrowserRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import { MarketplaceRoutes } from './MarketplacePages';
+import { supabase, supabaseConfigured } from './supabaseClient';
 import {
   ArrowUpRight,
   BadgeCheck,
@@ -155,7 +156,9 @@ const formatPrice = (price: number) => `K ${price.toLocaleString('en-ZM')}`;
 function HomePage() {
   const navigate = useNavigate();
   const [heroIndex, setHeroIndex] = useState(0);
+  const [liveHomeProducts,setLiveHomeProducts]=useState<Product[]>([]);
   const [activeCategory, setActiveCategory] = useState('All');
+  useEffect(()=>{let active=true;const load=async()=>{if(!supabaseConfigured||!supabase){setLiveHomeProducts([]);return;}try{const {data,error}=await supabase.from('products').select('id,title,category,price_zmw,description,stores(name,town,status),product_images(storage_path,sort_order)').eq('status','published').order('is_featured',{ascending:false}).order('published_at',{ascending:false}).limit(60);if(error)throw error;const rows=(data??[]).filter((row:any)=>row.stores?.status==='active').map((row:any)=>{const photo=(row.product_images??[]).sort((x:any,y:any)=>x.sort_order-y.sort_order)[0];const image=photo?.storage_path?supabase!.storage.from('product-images').getPublicUrl(photo.storage_path).data.publicUrl:marketplaceProducts[0].image;return {id:parseInt(String(row.id).replace(/-/g,'').slice(0,8),16),remoteId:row.id,name:row.title,seller:row.stores?.name??'PURCHII seller',town:row.stores?.town??'Zambia',price:Number(row.price_zmw),category:row.category,image,secondaryImage:image,note:row.description?.slice(0,90)??''} as Product;});if(active)setLiveHomeProducts(rows);}catch(error){console.error('PURCHII homepage catalogue could not load',error);if(active)setLiveHomeProducts([]);}};void load();return()=>{active=false;};},[]);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const [cartItems, setCartItems] = useState<CartLine[]>(() => readCart());
@@ -177,16 +180,17 @@ function HomePage() {
       Wholesale: 'Business & Wholesale',
     };
     const selectedCategory = categoryAliases[activeCategory] ?? activeCategory;
+    const sourceProducts = supabaseConfigured ? liveHomeProducts : products;
     const filteredByCategory = selectedCategory === 'All'
-      ? products
-      : products.filter((product) => product.category === selectedCategory);
+      ? sourceProducts
+      : sourceProducts.filter((product) => product.category === selectedCategory);
 
     if (!searchQuery.trim()) return filteredByCategory;
 
     return filteredByCategory.filter((product) =>
       `${product.name} ${product.seller} ${product.category}`.toLowerCase().includes(searchQuery.toLowerCase()),
     );
-  }, [activeCategory, searchQuery]);
+  }, [activeCategory, searchQuery, liveHomeProducts]);
 
   const featuredProducts = useMemo(() => [...visibleProducts].sort((a, b) => {
     const aVehicle = a.category === 'Cars' || a.category === 'Cars & Vehicles' ? 1 : 0;
@@ -194,6 +198,7 @@ function HomePage() {
     return aVehicle - bVehicle;
   }), [visibleProducts]);
   const featuredProduct = featuredProducts.length ? featuredProducts[heroIndex % featuredProducts.length] : products[0];
+  const featuredIsLive=Boolean(featuredProducts.length&&featuredProduct.remoteId);
 
   useEffect(() => {
     setHeroIndex(0);
@@ -322,28 +327,28 @@ function HomePage() {
           <div className="hero-copy">
             <p className="eyebrow light"><span className="eyebrow-dot" /> Zambia's considered marketplace</p>
             <h1>Know who<br />you&apos;re buying<br /><em>from.</em></h1>
-            <p className="hero-description">Cars, everyday products and local seller profiles — in a marketplace built for Zambia.</p>
+            <p className="hero-description">Shop phones, electronics, fashion, home essentials and vehicles from Zambian sellers.</p>
             <div className="hero-actions">
               <button className="button button-copper" type="button" onClick={() => navigate('/browse')}>Shop now <ArrowUpRight size={18} /></button>
               <button className="button button-light" type="button" onClick={() => navigate('/sell')}>Sell on PURCHII</button>
             </div>
-            <div className="hero-proof"><BadgeCheck size={18} /><span>Preview catalogue · sellers not yet verified</span></div>
+            <div className="hero-proof"><BadgeCheck size={18} /><span>{featuredIsLive?`Published seller listings · availability confirmed by each seller`:supabaseConfigured?`Illustrative preview · no live seller listings yet`:`Preview catalogue · sellers not yet verified`}</span></div>
           </div>
           <div className="hero-visual">
-            <AnimatePresence mode="wait" initial={false}>
+            <AnimatePresence mode="sync" initial={false}>
               <motion.img
                 key={featuredProduct.id}
-                style={{ y: heroImageY }}
+                style={{ y: heroImageY, position: 'absolute', inset: 0 }}
                 src={featuredProduct.image}
                 alt={featuredProduct.name}
                 initial={{ opacity: 0, scale: 1.035 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 1.015 }}
-                transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ opacity: { duration: 1.05, ease: [0.22, 1, 0.36, 1] }, scale: { duration: 1.35, ease: [0.22, 1, 0.36, 1] } }}
               />
             </AnimatePresence>
             <div className="hero-visual-overlay" />
-            <button className="hero-product-tag" type="button" onClick={() => navigate(`/product/${featuredProduct.id}`)}><span>Featured {featuredProduct.category}</span><strong>{featuredProduct.name}</strong><small>{formatPrice(featuredProduct.price)} · {featuredProduct.town}</small></button>
+            <button className="hero-product-tag" type="button" onClick={() => navigate(featuredProduct.remoteId?`/product/${featuredProduct.remoteId}`:`/browse`)}><span>{featuredIsLive?`Featured ${featuredProduct.category}`:`Preview example · ${featuredProduct.category}`}</span><strong>{featuredProduct.name}</strong><small>{formatPrice(featuredProduct.price)} · {featuredProduct.town}</small></button>
             <div className="hero-location-tag"><MapPin size={14} /> Zambia marketplace</div>
             {featuredProducts.length > 1 && (
               <div className="hero-carousel-controls" aria-label="Featured products">
