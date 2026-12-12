@@ -46,21 +46,32 @@ with check (
     where p.id::text = (storage.foldername(name))[3]
       and s.owner_id = (select auth.uid())
       and s.status = 'active'
-      and exists (
-        select 1
-        from public.vehicle_listing_documents rejected
-        where rejected.product_id = p.id
-          and rejected.uploaded_by = (select auth.uid())
-          and rejected.review_status = 'rejected'
-          and split_part(name, '/', 4) like rejected.document_type || '-%'
-      )
-      and not exists (
-        select 1
-        from public.vehicle_listing_documents existing
-        where existing.product_id = p.id
-          and existing.uploaded_by = (select auth.uid())
-          and existing.review_status in ('pending','approved')
-          and split_part(name, '/', 4) like existing.document_type || '-%'
+      and (
+        not exists (
+          select 1
+          from public.vehicle_listing_documents any_doc
+          where any_doc.product_id = p.id
+            and any_doc.uploaded_by = (select auth.uid())
+            and split_part(name, '/', 4) like any_doc.document_type || '-%'
+        )
+        or (
+          exists (
+            select 1
+            from public.vehicle_listing_documents rejected
+            where rejected.product_id = p.id
+              and rejected.uploaded_by = (select auth.uid())
+              and rejected.review_status = 'rejected'
+              and split_part(name, '/', 4) like rejected.document_type || '-%'
+          )
+          and not exists (
+            select 1
+            from public.vehicle_listing_documents existing
+            where existing.product_id = p.id
+              and existing.uploaded_by = (select auth.uid())
+              and existing.review_status in ('pending','approved')
+              and split_part(name, '/', 4) like existing.document_type || '-%'
+          )
+        )
       )
   )
 );
