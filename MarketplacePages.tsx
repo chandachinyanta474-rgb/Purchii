@@ -291,7 +291,7 @@ function AuthPage({mode}:{mode:'signin'|'signup'}) {
   const [email,setEmail]=useState('');
   const [password,setPassword]=useState('');
   const [loading,setLoading]=useState(false);
-  const [message,setMessage]=useState(params.get('seller') ? 'I would like to enquire about ' + params.get('seller') + '.' : '');
+  const [message,setMessage]=useState('');
   const [error,setError]=useState('');
   const submit=async(event:FormEvent<HTMLFormElement>)=>{
     event.preventDefault();setError('');setMessage('');
