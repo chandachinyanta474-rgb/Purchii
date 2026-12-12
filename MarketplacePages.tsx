@@ -221,10 +221,22 @@ function WishlistButton({ productId }: { productId: number }) {
   return <button className={`wishlist-button ${saved ? 'is-saved' : ''}`} type="button" onClick={toggle} aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'}><Heart size={16} fill={saved ? 'currentColor' : 'none'} /></button>;
 }
 
+async function fetchLiveProduct(productId:string):Promise<Product|null> {
+  const client=supabase;if(!client||!supabaseConfigured)return null;
+  const {data,error}=await client.from('products').select('id,title,description,category,subcategory,attributes,price_zmw,quantity_available,condition,stores(id,name,town,province,status),product_images(storage_path,alt_text,sort_order),vehicle_details(make,model,trim,year,mileage_km,transmission,fuel_type,body_type,engine_capacity,colour,viewing_town,negotiable)').eq('id',productId).eq('status','published').maybeSingle();
+  if(error)throw error;if(!data||data.stores?.status!=='active')return null;
+  const photo=(data.product_images??[]).sort((a:any,b:any)=>a.sort_order-b.sort_order)[0];const image=photo?.storage_path?client.storage.from('product-images').getPublicUrl(photo.storage_path).data.publicUrl:data.attributes?.image_url||images.boutique;const vehicle=data.vehicle_details?.[0]??data.vehicle_details??null;
+  return {id:parseInt(String(data.id).replace(/-/g,'').slice(0,8),16),remoteId:data.id,name:data.title,sellerId:data.stores.id,seller:data.stores.name,town:data.stores.town,category:data.category,subcategory:data.subcategory??'',price:Number(data.price_zmw),image,secondaryImage:image,note:data.description?.slice(0,100)??'',stock:Number(data.quantity_available),verified:false,condition:data.condition==='new'?'New':'Pre-owned',description:data.description,variations:data.attributes?.variations??[],rating:0,reviews:0,delivery:'Confirm delivery directly with the seller',returnPolicy:'Review the seller policy before proceeding.',vehicle:vehicle?{make:vehicle.make,model:vehicle.model,year:vehicle.year,mileageKm:vehicle.mileage_km??undefined,fuel:vehicle.fuel_type??undefined,transmission:vehicle.transmission??undefined,bodyType:vehicle.body_type??undefined,engineCapacity:vehicle.engine_capacity??undefined,colour:vehicle.colour??undefined}:undefined} as Product;
+}
 function ProductPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const product = products.find((item) => item.id === Number(id)) ?? readStorage<Product[]>('purchii-live-products',[]).find((item) => item.remoteId === id || String(item.id) === id);
+  const localProduct = products.find((item) => item.id === Number(id)) ?? readStorage<Product[]>('purchii-live-products',[]).find((item) => item.remoteId === id || String(item.id) === id);
+  const [remoteProduct,setRemoteProduct]=useState<Product|null>(null);
+  const [remoteLoading,setRemoteLoading]=useState(!localProduct);
+  const [remoteError,setRemoteError]=useState('');
+  useEffect(()=>{let active=true;if(localProduct||!id||! /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)){setRemoteLoading(false);return;}const load=async()=>{try{const item=await fetchLiveProduct(id);if(active)setRemoteProduct(item);}catch(err){if(active)setRemoteError(err instanceof Error?err.message:'Unable to load this listing.');}finally{if(active)setRemoteLoading(false);}};void load();return()=>{active=false;};},[id]);
+  const product = localProduct ?? remoteProduct;
   const [activeImage, setActiveImage] = useState(product?.image ?? '');
   const [quantity, setQuantity] = useState(1);
   const [selectedVariation, setSelectedVariation] = useState<Record<string, string>>({});
