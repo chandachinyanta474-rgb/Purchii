@@ -355,11 +355,12 @@ function ConfirmationPage() {
 function TrackingPage() {
   const {orderId}=useParams();
   const localOrder=readOrders().find(item=>item.id===orderId);
+  const isDemoOrder=Boolean(orderId?.startsWith('DEMO-'));
   const [liveOrder,setLiveOrder]=useState<DemoOrder|null>(null);
-  const [loading,setLoading]=useState(!localOrder);
+  const [loading,setLoading]=useState(!isDemoOrder);
   const [error,setError]=useState('');
-  useEffect(()=>{let active=true;if(localOrder||!orderId){setLoading(false);return;}const load=async()=>{try{const order=await fetchLiveOrder(orderId);if(active)setLiveOrder(order);}catch(err){if(active)setError(err instanceof Error?err.message:'Unable to load order tracking.');}finally{if(active)setLoading(false);}};void load();return()=>{active=false;};},[orderId]);
-  const order=localOrder??liveOrder;
+  useEffect(()=>{let active=true;if(!orderId||isDemoOrder){setLoading(false);return;}const load=async()=>{try{const order=await fetchLiveOrder(orderId);if(active)setLiveOrder(order);}catch(err){if(active)setError(err instanceof Error?err.message:'Unable to load order tracking.');}finally{if(active)setLoading(false);}};void load();return()=>{active=false;};},[orderId,isDemoOrder]);
+  const order=isDemoOrder?localOrder:liveOrder??localOrder;
   if(!order)return <PageContainer><EmptyState title={loading?'Loading order…':'We couldn’t find that order.'} text={error||'Check your order reference or open your account order history.'} action={<Link className="button button-dark" to="/account/orders">View order history</Link>}/></PageContainer>;
   const activeStep=Math.max(0,statusSteps.indexOf(order.status));
   const sellerLabel=(order.sellerIds?.length??1)>1?String(order.sellerIds?.length)+' sellers':order.seller;
