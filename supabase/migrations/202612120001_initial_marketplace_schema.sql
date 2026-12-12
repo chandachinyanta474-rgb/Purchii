@@ -129,6 +129,8 @@ create table public.order_items (
 create table public.order_sellers (
   order_id uuid not null references public.orders(id) on delete cascade,
   store_id uuid not null references public.stores(id),
+  seller_status text not null default 'new' check (seller_status in ('new','accepted','processing','ready_for_pickup','shipped','delivered')),
+  updated_at timestamptz not null default now(),
   primary key (order_id, store_id)
 );
 
@@ -391,14 +393,17 @@ begin
     raise exception 'Sign in before placing an order';
   end if;
 
-  if jsonb_typeof(p_items) <> 'array'
-     or jsonb_array_length(p_items) < 1
-     or jsonb_array_length(p_items) > 30 then
+  if p_items is null or jsonb_typeof(p_items) <> 'array' then
+    raise exception 'Order items must be provided as a JSON array';
+  end if;
+  if jsonb_array_length(p_items) < 1 or jsonb_array_length(p_items) > 30 then
     raise exception 'An order must contain between 1 and 30 product lines';
   end if;
 
-  if jsonb_typeof(p_delivery_address) <> 'object'
-     or coalesce(trim(p_delivery_address->>'recipient_name'), '') = ''
+  if p_delivery_address is null or jsonb_typeof(p_delivery_address) <> 'object' then
+    raise exception 'A delivery address object is required';
+  end if;
+  if coalesce(trim(p_delivery_address->>'recipient_name'), '') = ''
      or coalesce(trim(p_delivery_address->>'phone'), '') = ''
      or coalesce(trim(p_delivery_address->>'address_line'), '') = ''
      or coalesce(trim(p_delivery_address->>'town'), '') = ''
@@ -484,3 +489,79 @@ $$;
 -- auth.uid() internally and never accepts client-supplied prices or seller IDs.
 revoke all on function public.place_order(jsonb, jsonb, text) from public, anon;
 grant execute on function public.place_order(jsonb, jsonb, text) to authenticated;
+
+
+-- Sellers update only their own order association. The shared order header advances
+-- only as the participating stores progress through fulfilment.
+create or replace function public.update_seller_order_status(
+  p_order_id uuid,
+  p_next_status text
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_store_id uuid;
+  v_current_status text;
+  v_overall_status public.order_status;
+begin
+  if auth.uid() is null then
+    raise exception 'Sign in before updating an order';
+  end if;
+  if p_next_status not in ('accepted','processing','ready_for_pickup','shipped','delivered') then
+    raise exception 'Unsupported seller order status';
+  end if;
+
+  select id into v_store_id
+  from public.stores
+  where owner_id = auth.uid() and status = 'active';
+
+  if v_store_id is null then
+    raise exception 'An active seller store is required';
+  end if;
+
+  select seller_status into v_current_status
+  from public.order_sellers
+  where order_id = p_order_id and store_id = v_store_id
+  for update;
+
+  if not found then
+    raise exception 'This order is not assigned to your store';
+  end if;
+
+  if not (
+    (v_current_status = 'new' and p_next_status = 'accepted')
+    or (v_current_status = 'accepted' and p_next_status = 'processing')
+    or (v_current_status = 'processing' and p_next_status in ('ready_for_pickup','shipped'))
+    or (v_current_status = 'ready_for_pickup' and p_next_status in ('shipped','delivered'))
+    or (v_current_status = 'shipped' and p_next_status = 'delivered')
+  ) then
+    raise exception 'Invalid seller order status transition';
+  end if;
+
+  update public.order_sellers
+  set seller_status = p_next_status, updated_at = now()
+  where order_id = p_order_id and store_id = v_store_id;
+
+  if exists (select 1 from public.order_sellers where order_id = p_order_id and seller_status = 'new') then
+    v_overall_status := 'placed';
+  elsif exists (select 1 from public.order_sellers where order_id = p_order_id and seller_status = 'accepted') then
+    v_overall_status := 'accepted';
+  elsif exists (select 1 from public.order_sellers where order_id = p_order_id and seller_status = 'processing') then
+    v_overall_status := 'processing';
+  elsif exists (select 1 from public.order_sellers where order_id = p_order_id and seller_status = 'ready_for_pickup') then
+    v_overall_status := 'ready_for_pickup';
+  elsif exists (select 1 from public.order_sellers where order_id = p_order_id and seller_status = 'shipped') then
+    v_overall_status := 'shipped';
+  else
+    v_overall_status := 'delivered';
+  end if;
+
+  update public.orders set status = v_overall_status where id = p_order_id;
+end;
+$$;
+
+revoke all on function public.update_seller_order_status(uuid, text) from public, anon;
+grant execute on function public.update_seller_order_status(uuid, text) to authenticated;
