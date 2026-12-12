@@ -51,7 +51,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] Buyer return/refund requests are written to the live support queue and linked to the originating order.
 - [x] Database permissions prevent ordinary users from changing their profile role, activating stores, publishing/featuring products or changing store ownership.
 - [ ] A first trusted admin account still needs to be bootstrapped manually after the owner creates a PURCHII account. Do not add a public self-service admin-registration path.
-- [ ] Add persistent audit events for all admin document, seller, listing, review and support decisions.
+- [x] Persistent audit log records seller/store, product publication, seller and vehicle document reviews, customer reviews, order fulfilment, vehicle enquiries and support status changes. Audit details avoid storing private file paths or buyer message content.
 - [ ] Admin category, homepage merchandising, commission and content settings are still placeholders.
 
 ### Vehicles
