@@ -215,14 +215,14 @@ create trigger profiles_role_guard before update on public.profiles for each row
 -- Only a marketplace administrator (assigned through trusted app_metadata) can
 -- approve stores, publish listings, feature products, or change account roles.
 create or replace function public.is_marketplace_admin()
-returns boolean language sql stable set search_path = '' as $
+returns boolean language sql stable set search_path = '' as $$
   select coalesce((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false);
-$;
+$$;
 revoke all on function public.is_marketplace_admin() from public;
 grant execute on function public.is_marketplace_admin() to authenticated;
 
 create or replace function public.guard_store_approval()
-returns trigger language plpgsql set search_path = '' as $
+returns trigger language plpgsql set search_path = '' as $$
 begin
   if not public.is_marketplace_admin()
      and (new.status is distinct from old.status or new.verified_at is distinct from old.verified_at) then
@@ -230,11 +230,11 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 create trigger stores_approval_guard before update on public.stores for each row execute function public.guard_store_approval();
 
 create or replace function public.guard_product_publication()
-returns trigger language plpgsql set search_path = '' as $
+returns trigger language plpgsql set search_path = '' as $$
 begin
   if not public.is_marketplace_admin() then
     if new.status is distinct from old.status and new.status in ('published','rejected') then
@@ -246,7 +246,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 create trigger products_publication_guard before update on public.products for each row execute function public.guard_product_publication();
 
 alter table public.profiles enable row level security;
