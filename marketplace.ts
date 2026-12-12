@@ -1,0 +1,127 @@
+export type Product = {
+  id: number;
+  name: string;
+  sellerId: string;
+  seller: string;
+  town: string;
+  category: string;
+  subcategory: string;
+  price: number;
+  image: string;
+  secondaryImage: string;
+  note: string;
+  stock: number;
+  verified: boolean;
+  condition: 'New' | 'Pre-owned';
+  description: string;
+  variations: { label: string; options: string[] }[];
+  rating: number;
+  reviews: number;
+  delivery: string;
+  returnPolicy: string;
+};
+
+export type SellerProfile = {
+  id: string;
+  name: string;
+  town: string;
+  province: string;
+  image: string;
+  coverImage: string;
+  description: string;
+  categories: string[];
+  rating: number;
+  reviews: number;
+  verified: boolean;
+  delivery: string;
+  returnPolicy: string;
+};
+
+export type CartLine = Product & { quantity: number };
+
+export type DemoOrder = {
+  id: string;
+  placedAt: string;
+  status: string;
+  seller: string;
+  sellerId: string;
+  items: { name: string; quantity: number; price: number; image: string }[];
+  deliveryFee: number;
+  total: number;
+  address: string;
+  city: string;
+  payment: string;
+};
+
+export const images = {
+  phone: 'https://images.pexels.com/photos/18311088/pexels-photo-18311088.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  phoneAlt: 'https://images.pexels.com/photos/12935120/pexels-photo-12935120.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  laptop: 'https://images.pexels.com/photos/62689/pexels-photo-62689.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  laptopAlt: 'https://images.pexels.com/photos/18311089/pexels-photo-18311089.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  fashion: 'https://images.pexels.com/photos/34187112/pexels-photo-34187112.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  fashionAlt: 'https://images.pexels.com/photos/39929278/pexels-photo-39929278.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  appliance: 'https://images.pexels.com/photos/36573009/pexels-photo-36573009.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  applianceAlt: 'https://images.pexels.com/photos/35443238/pexels-photo-35443238.png?auto=compress&cs=tinysrgb&h=650&w=940',
+  boutique: 'https://images.pexels.com/photos/6114329/pexels-photo-6114329.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  boutiqueAlt: 'https://images.pexels.com/photos/8387820/pexels-photo-8387820.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  textile: 'https://images.pexels.com/photos/15353838/pexels-photo-15353838.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  kitchen: 'https://images.pexels.com/photos/38609262/pexels-photo-38609262.png?auto=compress&cs=tinysrgb&h=650&w=940',
+};
+
+export const categories = [
+  { name: 'Phones & Technology', shortName: 'Tech', image: images.phone, subcategories: ['Phones', 'Laptops', 'Accessories'] },
+  { name: 'Fashion & Clothing', shortName: 'Fashion', image: images.fashion, subcategories: ['Women', 'Men', 'Traditional wear'] },
+  { name: 'Home & Living', shortName: 'Home', image: images.kitchen, subcategories: ['Furniture', 'Decor', 'Kitchen'] },
+  { name: 'Electronics & Appliances', shortName: 'Appliances', image: images.appliance, subcategories: ['Kitchen appliances', 'Audio', 'Home office'] },
+  { name: 'Beauty & Personal Care', shortName: 'Beauty', image: images.fashionAlt, subcategories: ['Skincare', 'Haircare', 'Fragrance'] },
+  { name: 'Sports & Outdoors', shortName: 'Sports', image: images.laptopAlt, subcategories: ['Fitness', 'Outdoor', 'Team sports'] },
+  { name: 'Automotive', shortName: 'Auto', image: images.phoneAlt, subcategories: ['Parts', 'Accessories', 'Care'] },
+  { name: 'Groceries & Essentials', shortName: 'Essentials', image: images.applianceAlt, subcategories: ['Pantry', 'Household', 'Baby'] },
+  { name: 'Business & Wholesale', shortName: 'Wholesale', image: images.laptop, subcategories: ['Office', 'Stock lots', 'Packaging'] },
+];
+
+export const products: Product[] = [
+  { id: 1, name: 'Galaxy A55 5G', sellerId: 'kab-mobile', seller: 'Kabwe Mobile Hub', town: 'Lusaka', category: 'Phones & Technology', subcategory: 'Phones', price: 4899, image: images.phone, secondaryImage: images.phoneAlt, note: '256GB · Navy', stock: 8, verified: true, condition: 'New', description: 'A dependable everyday phone with a bright display, long battery life and enough storage for work and play.', variations: [{ label: 'Colour', options: ['Navy', 'Iceblue'] }, { label: 'Storage', options: ['128GB', '256GB'] }], rating: 4.8, reviews: 24, delivery: 'Lusaka in 1–2 days', returnPolicy: '7-day return if unused and in original packaging.' },
+  { id: 2, name: 'Everyday Work Laptop', sellerId: 'techline', seller: 'Techline Zambia', town: 'Lusaka', category: 'Phones & Technology', subcategory: 'Laptops', price: 11250, image: images.laptop, secondaryImage: images.laptopAlt, note: '16GB RAM · 512GB SSD', stock: 4, verified: true, condition: 'New', description: 'A focused workstation for business, study and creative work, selected for reliable everyday performance.', variations: [{ label: 'Memory', options: ['8GB', '16GB'] }, { label: 'Finish', options: ['Silver'] }], rating: 4.7, reviews: 18, delivery: 'Lusaka in 1–2 days', returnPolicy: '7-day return on unopened items.' },
+  { id: 3, name: 'Chitenge Weekend Set', sellerId: 'mosi-studio', seller: 'Mosi Studio', town: 'Kitwe', category: 'Fashion & Clothing', subcategory: 'Traditional wear', price: 680, image: images.fashion, secondaryImage: images.fashionAlt, note: 'Hand-finished · One size', stock: 12, verified: true, condition: 'New', description: 'A vibrant, easy silhouette cut from expressive printed fabric and finished by hand in the Copperbelt.', variations: [{ label: 'Size', options: ['S/M', 'L/XL'] }], rating: 4.9, reviews: 31, delivery: 'Nationwide in 3–5 days', returnPolicy: 'Size exchanges accepted within 7 days.' },
+  { id: 4, name: 'Compact Espresso Maker', sellerId: 'homeground', seller: 'Homeground Living', town: 'Lusaka', category: 'Electronics & Appliances', subcategory: 'Kitchen appliances', price: 1290, image: images.appliance, secondaryImage: images.applianceAlt, note: 'Countertop · 1.2L', stock: 6, verified: false, condition: 'New', description: 'A compact countertop machine for a calmer morning ritual, with a simple footprint for smaller kitchens.', variations: [{ label: 'Colour', options: ['Cream', 'Black'] }], rating: 4.5, reviews: 9, delivery: 'Lusaka in 2–3 days', returnPolicy: 'Returns accepted within 7 days for unused appliances.' },
+  { id: 5, name: 'Wholesale Desk Kit', sellerId: 'stockroom', seller: 'The Stockroom', town: 'Ndola', category: 'Business & Wholesale', subcategory: 'Office', price: 3400, image: images.laptopAlt, secondaryImage: images.laptop, note: '10 units · Office ready', stock: 18, verified: true, condition: 'New', description: 'A useful starter bundle for growing teams, with ten practical desk essentials in one clear price.', variations: [{ label: 'Pack size', options: ['10 units', '25 units'] }], rating: 4.6, reviews: 12, delivery: 'Copperbelt in 2–4 days', returnPolicy: 'Wholesale returns are assessed per order.' },
+  { id: 6, name: 'Linen Wrap Top', sellerId: 'mosi-studio', seller: 'Mosi Studio', town: 'Kitwe', category: 'Fashion & Clothing', subcategory: 'Women', price: 420, image: images.boutiqueAlt, secondaryImage: images.fashion, note: 'Natural linen · Clay', stock: 5, verified: true, condition: 'New', description: 'An easy, breathable layer with a softly structured shape for workdays and weekends.', variations: [{ label: 'Size', options: ['S', 'M', 'L'] }], rating: 4.8, reviews: 15, delivery: 'Nationwide in 3–5 days', returnPolicy: 'Size exchanges accepted within 7 days.' },
+  { id: 7, name: 'Stoneware Serving Bowl', sellerId: 'homeground', seller: 'Homeground Living', town: 'Lusaka', category: 'Home & Living', subcategory: 'Kitchen', price: 260, image: images.kitchen, secondaryImage: images.appliance, note: 'Hand-finished · 28cm', stock: 14, verified: false, condition: 'New', description: 'A tactile serving piece for everyday tables, finished with a quiet matte glaze.', variations: [{ label: 'Colour', options: ['Chalk', 'Ink'] }], rating: 4.4, reviews: 7, delivery: 'Lusaka in 2–3 days', returnPolicy: 'Returns accepted for damaged items on arrival.' },
+  { id: 8, name: 'Wireless Headphones', sellerId: 'kab-mobile', seller: 'Kabwe Mobile Hub', town: 'Lusaka', category: 'Electronics & Appliances', subcategory: 'Audio', price: 890, image: images.phoneAlt, secondaryImage: images.phone, note: 'Noise control · Black', stock: 9, verified: true, condition: 'New', description: 'Comfortable wireless listening with simple controls and a travel-ready charging case.', variations: [{ label: 'Colour', options: ['Black', 'Sand'] }], rating: 4.6, reviews: 21, delivery: 'Lusaka in 1–2 days', returnPolicy: '7-day return if unused and sealed.' },
+];
+
+export const sellers: SellerProfile[] = [
+  { id: 'mosi-studio', name: 'Mosi Studio', town: 'Kitwe', province: 'Copperbelt', image: images.boutique, coverImage: images.textile, description: 'Thoughtful clothing and accessories made in Zambia, with colour, comfort and craft at the centre.', categories: ['Fashion & Clothing'], rating: 4.9, reviews: 46, verified: true, delivery: 'Nationwide delivery in 3–5 days', returnPolicy: 'Size exchanges accepted within 7 days.' },
+  { id: 'kab-mobile', name: 'Kabwe Mobile Hub', town: 'Lusaka', province: 'Lusaka', image: images.boutiqueAlt, coverImage: images.phone, description: 'Straightforward tech, clear warranties and practical advice for everyday devices.', categories: ['Phones & Technology', 'Electronics & Appliances'], rating: 4.8, reviews: 68, verified: true, delivery: 'Lusaka delivery in 1–2 days', returnPolicy: '7-day return on unused devices.' },
+  { id: 'homeground', name: 'Homeground Living', town: 'Lusaka', province: 'Lusaka', image: images.kitchen, coverImage: images.appliance, description: 'Warm, useful home pieces chosen for real Zambian homes and everyday rituals.', categories: ['Home & Living', 'Electronics & Appliances'], rating: 4.5, reviews: 19, verified: false, delivery: 'Lusaka delivery in 2–3 days', returnPolicy: 'Returns accepted for eligible items within 7 days.' },
+  { id: 'techline', name: 'Techline Zambia', town: 'Lusaka', province: 'Lusaka', image: images.laptop, coverImage: images.laptopAlt, description: 'Work-ready technology for students, teams and growing businesses.', categories: ['Phones & Technology'], rating: 4.7, reviews: 24, verified: true, delivery: 'Lusaka delivery in 1–2 days', returnPolicy: 'Unopened items may be returned within 7 days.' },
+];
+
+export const demoOrders: DemoOrder[] = [
+  { id: 'PUR-10482', placedAt: '12 June 2026', status: 'With delivery partner', seller: 'Kabwe Mobile Hub', sellerId: 'kab-mobile', items: [{ name: 'Galaxy A55 5G', quantity: 1, price: 4899, image: images.phone }], deliveryFee: 120, total: 5019, address: 'Plot 18, Kabulonga Road', city: 'Lusaka', payment: 'Cash on delivery' },
+  { id: 'PUR-10391', placedAt: '04 June 2026', status: 'Delivered', seller: 'Mosi Studio', sellerId: 'mosi-studio', items: [{ name: 'Chitenge Weekend Set', quantity: 1, price: 680, image: images.fashion }], deliveryFee: 80, total: 760, address: 'Kitwe Central', city: 'Kitwe', payment: 'Cash on delivery' },
+];
+
+export const formatPrice = (price: number) => `K ${price.toLocaleString('en-ZM')}`;
+
+export const readStorage = <T,>(key: string, fallback: T): T => {
+  try {
+    const value = localStorage.getItem(key);
+    return value ? JSON.parse(value) as T : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+export const writeStorage = <T,>(key: string, value: T) => localStorage.setItem(key, JSON.stringify(value));
+
+export const readCart = (): CartLine[] => {
+  const stored = readStorage<Partial<CartLine>[]>('purchii-cart', []);
+  return stored.map((item) => ({ ...item, quantity: item.quantity ?? 1 } as CartLine));
+};
+
+export const writeCart = (cart: CartLine[]) => writeStorage('purchii-cart', cart);
+
+export const readOrders = () => readStorage<DemoOrder[]>('purchii-orders', demoOrders);
+export const writeOrders = (orders: DemoOrder[]) => writeStorage('purchii-orders', orders);

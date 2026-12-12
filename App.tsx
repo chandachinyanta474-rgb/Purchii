@@ -1,0 +1,451 @@
+import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { MarketplaceRoutes } from './MarketplacePages';
+import {
+  ArrowUpRight,
+  BadgeCheck,
+  ChevronRight,
+  Heart,
+  MapPin,
+  Menu,
+  Plus,
+  RotateCcw,
+  Search,
+  ShoppingBag,
+  Store,
+  Truck,
+  UserRound,
+  X,
+} from 'lucide-react';
+import { FormEvent, ReactNode, useEffect, useMemo, useState } from 'react';
+
+type Product = {
+  id: number;
+  name: string;
+  seller: string;
+  town: string;
+  price: number;
+  category: string;
+  image: string;
+  secondaryImage: string;
+  note: string;
+};
+
+type Category = {
+  name: string;
+  detail: string;
+  image: string;
+};
+
+type Seller = {
+  name: string;
+  town: string;
+  image: string;
+  products: string;
+  story: string;
+};
+
+const images = {
+  hero: 'https://images.pexels.com/photos/6373146/pexels-photo-6373146.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  phone: 'https://images.pexels.com/photos/18311088/pexels-photo-18311088.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  phoneAlt: 'https://images.pexels.com/photos/12935120/pexels-photo-12935120.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  laptop: 'https://images.pexels.com/photos/62689/pexels-photo-62689.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  laptopAlt: 'https://images.pexels.com/photos/18311089/pexels-photo-18311089.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  fashion: 'https://images.pexels.com/photos/34187112/pexels-photo-34187112.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  fashionAlt: 'https://images.pexels.com/photos/39929278/pexels-photo-39929278.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  appliance: 'https://images.pexels.com/photos/36573009/pexels-photo-36573009.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  applianceAlt: 'https://images.pexels.com/photos/35443238/pexels-photo-35443238.png?auto=compress&cs=tinysrgb&h=650&w=940',
+  boutique: 'https://images.pexels.com/photos/6114329/pexels-photo-6114329.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  boutiqueAlt: 'https://images.pexels.com/photos/8387820/pexels-photo-8387820.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  textile: 'https://images.pexels.com/photos/15353838/pexels-photo-15353838.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  kitchen: 'https://images.pexels.com/photos/38609262/pexels-photo-38609262.png?auto=compress&cs=tinysrgb&h=650&w=940',
+};
+
+const categories: Category[] = [
+  { name: 'Tech', detail: 'Phones & more', image: images.phone },
+  { name: 'Fashion', detail: 'Made to be seen', image: images.fashion },
+  { name: 'Home', detail: 'Live comfortably', image: images.kitchen },
+  { name: 'Appliances', detail: 'Everyday upgrades', image: images.appliance },
+  { name: 'Wholesale', detail: 'For growing shops', image: images.laptop },
+];
+
+const products: Product[] = [
+  {
+    id: 1,
+    name: 'Galaxy A55 5G',
+    seller: 'Kabwe Mobile Hub',
+    town: 'Lusaka',
+    price: 4899,
+    category: 'Tech',
+    image: images.phone,
+    secondaryImage: images.phoneAlt,
+    note: '256GB · Navy',
+  },
+  {
+    id: 2,
+    name: 'Everyday Work Laptop',
+    seller: 'Techline Zambia',
+    town: 'Lusaka',
+    price: 11250,
+    category: 'Tech',
+    image: images.laptop,
+    secondaryImage: images.laptopAlt,
+    note: '16GB RAM · 512GB SSD',
+  },
+  {
+    id: 3,
+    name: 'Chitenge Weekend Set',
+    seller: 'Mosi Studio',
+    town: 'Kitwe',
+    price: 680,
+    category: 'Fashion',
+    image: images.fashion,
+    secondaryImage: images.fashionAlt,
+    note: 'Hand-finished · One size',
+  },
+  {
+    id: 4,
+    name: 'Compact Espresso Maker',
+    seller: 'Homeground Living',
+    town: 'Lusaka',
+    price: 1290,
+    category: 'Home',
+    image: images.appliance,
+    secondaryImage: images.applianceAlt,
+    note: 'Countertop · 1.2L',
+  },
+  {
+    id: 5,
+    name: 'Wholesale Desk Kit',
+    seller: 'The Stockroom',
+    town: 'Ndola',
+    price: 3400,
+    category: 'Wholesale',
+    image: images.laptopAlt,
+    secondaryImage: images.laptop,
+    note: '10 units · Office ready',
+  },
+];
+
+const sellers: Seller[] = [
+  {
+    name: 'Mosi Studio',
+    town: 'Kitwe, Copperbelt',
+    image: images.boutique,
+    products: 'Clothing · Accessories',
+    story: 'Thoughtful pieces made in Zambia.',
+  },
+  {
+    name: 'Kabwe Mobile Hub',
+    town: 'Lusaka, Lusaka Province',
+    image: images.boutiqueAlt,
+    products: 'Phones · Tech accessories',
+    story: 'Straightforward tech, clear warranties.',
+  },
+];
+
+const formatPrice = (price: number) => `K ${price.toLocaleString('en-ZM')}`;
+
+function HomePage() {
+  const [activeCategory, setActiveCategory] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [cartItems, setCartItems] = useState<Product[]>(() => {
+    try {
+      const saved = localStorage.getItem('purchii-cart');
+      return saved ? JSON.parse(saved) as Product[] : [];
+    } catch {
+      return [];
+    }
+  });
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [toast, setToast] = useState('');
+  useEffect(() => {
+    localStorage.setItem('purchii-cart', JSON.stringify(cartItems.map((item) => ({ ...item, quantity: 1 }))));
+  }, [cartItems]);
+  const { scrollY } = useScroll();
+  const heroImageY = useTransform(scrollY, [0, 600], [0, 24]);
+
+  const visibleProducts = useMemo(() => {
+    const filteredByCategory = activeCategory === 'All'
+      ? products
+      : products.filter((product) => product.category === activeCategory);
+
+    if (!searchQuery.trim()) return filteredByCategory;
+
+    return filteredByCategory.filter((product) =>
+      `${product.name} ${product.seller} ${product.category}`.toLowerCase().includes(searchQuery.toLowerCase()),
+    );
+  }, [activeCategory, searchQuery]);
+
+  const cartTotal = cartItems.reduce((total, item) => total + item.price, 0);
+
+  const showToast = (message: string) => {
+    setToast(message);
+    window.setTimeout(() => setToast(''), 2600);
+  };
+
+  const addToCart = (product: Product) => {
+    setCartItems((items) => [...items, product]);
+    showToast(`${product.name} added to your bag`);
+  };
+
+  const scrollTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    setIsMenuOpen(false);
+  };
+
+  const handleSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSearchFocused(false);
+    scrollTo('trending');
+  };
+
+  const setCategory = (category: string) => {
+    setActiveCategory(category);
+    scrollTo('trending');
+  };
+
+  return (
+    <div className="app-shell">
+      <div className="announcement-bar">
+        <span>Shop local. Deliver across Lusaka.</span>
+        <button type="button" onClick={() => scrollTo('trust')}>Why PURCHII <ArrowUpRight size={14} /></button>
+      </div>
+
+      <header className="site-header">
+        <div className="header-main container">
+          <button className="wordmark" type="button" onClick={() => scrollTo('top')} aria-label="PURCHII home">PURCHII<span>.</span></button>
+          <form className="search-form" onSubmit={handleSearch}>
+            <Search size={18} strokeWidth={1.8} />
+            <input
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => window.setTimeout(() => setSearchFocused(false), 120)}
+              placeholder="Search phones, fabric, fridges, sellers"
+              aria-label="Search products and sellers"
+            />
+            <span className="search-shortcut">⌘ K</span>
+            <AnimatePresence>
+              {searchFocused && (
+                <motion.div
+                  className="search-suggestions"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 8 }}
+                >
+                  <p className="suggestion-label">Popular searches</p>
+                  {['Samsung phones', 'Made in Zambia', 'Home appliances'].map((suggestion) => (
+                    <button key={suggestion} type="button" onMouseDown={() => setSearchQuery(suggestion)}>
+                      <Search size={15} /> {suggestion} <ArrowUpRight size={14} />
+                    </button>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </form>
+          <div className="header-location"><MapPin size={16} /><span>Deliver to<br /><strong>Lusaka</strong></span></div>
+          <nav className="desktop-nav" aria-label="Primary navigation">
+            <button type="button" onClick={() => scrollTo('categories')}>Categories</button>
+            <button type="button" onClick={() => scrollTo('sell')}>Sell</button>
+            <button type="button" onClick={() => showToast('Account sign-in is coming in the next stage')}>Account</button>
+            <button className="cart-link" type="button" onClick={() => setIsCartOpen(true)}>Cart <span>{cartItems.length}</span></button>
+          </nav>
+          <button className="mobile-menu-button" type="button" onClick={() => setIsMenuOpen((open) => !open)} aria-label="Toggle menu">
+            {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
+        <div className="mobile-search container">
+          <Search size={18} strokeWidth={1.8} />
+          <input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} onFocus={() => setSearchFocused(true)} placeholder="Search PURCHII" aria-label="Search PURCHII" />
+        </div>
+        <AnimatePresence>
+          {isMenuOpen && (
+            <motion.div className="mobile-menu" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
+              <button type="button" onClick={() => setCategory('Tech')}>Shop tech</button>
+              <button type="button" onClick={() => setCategory('Fashion')}>Shop fashion</button>
+              <button type="button" onClick={() => scrollTo('sell')}>Sell on PURCHII</button>
+              <button type="button" onClick={() => setIsCartOpen(true)}>Your bag ({cartItems.length})</button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
+
+      <main id="top">
+        <section className="hero container">
+          <div className="hero-copy">
+            <p className="eyebrow light"><span className="eyebrow-dot" /> Zambia's considered marketplace</p>
+            <h1>Know who<br />you&apos;re buying<br /><em>from.</em></h1>
+            <p className="hero-description">Zambian shops and suppliers, clear delivery and prices in Kwacha.</p>
+            <div className="hero-actions">
+              <button className="button button-copper" type="button" onClick={() => scrollTo('trending')}>Shop now <ArrowUpRight size={18} /></button>
+              <button className="button button-light" type="button" onClick={() => scrollTo('sell')}>Sell on PURCHII</button>
+            </div>
+            <div className="hero-proof"><BadgeCheck size={18} /><span>Local sellers, transparent prices</span></div>
+          </div>
+          <div className="hero-visual">
+            <motion.img style={{ y: heroImageY }} src={images.hero} alt="Smartphone displayed on a wooden stand" />
+            <div className="hero-visual-overlay" />
+            <div className="hero-product-tag"><span>Featured today</span><strong>Galaxy A55 5G</strong><small>From {formatPrice(4899)}</small></div>
+            <div className="hero-location-tag"><MapPin size={14} /> Lusaka delivery</div>
+            <div className="hero-circle-text">LOCAL<br />FINDS<br /><span>✳</span></div>
+          </div>
+        </section>
+
+        <section className="category-section container section-spacing" id="categories">
+          <div className="section-heading">
+            <div><p className="eyebrow">Start with a category</p><h2>Shop by category</h2></div>
+            <button className="text-button" type="button" onClick={() => setCategory('All')}>View all <ArrowUpRight size={16} /></button>
+          </div>
+          <div className="category-grid">
+            {categories.map((category, index) => (
+              <motion.button
+                className={`category-card ${activeCategory === category.name ? 'is-active' : ''}`}
+                key={category.name}
+                type="button"
+                onClick={() => setCategory(category.name)}
+                whileHover={{ y: -4 }}
+                transition={{ duration: 0.22 }}
+              >
+                <img src={category.image} alt={`${category.name} products`} />
+                <div className="category-shade" />
+                <div className="category-content"><span>0{index + 1}</span><strong>{category.name}</strong><small>{category.detail}</small></div>
+                <ChevronRight className="category-arrow" size={18} />
+              </motion.button>
+            ))}
+          </div>
+        </section>
+
+        <section className="trending-section container section-spacing" id="trending">
+          <div className="section-heading">
+            <div><p className="eyebrow">Curated for you</p><h2>{activeCategory === 'All' ? 'Trending this week' : `Best of ${activeCategory}`}</h2></div>
+            <div className="section-controls">
+              <div className="filter-pills" aria-label="Product category filters">
+                {['All', 'Tech', 'Fashion', 'Home'].map((filter) => <button key={filter} className={activeCategory === filter ? 'is-active' : ''} type="button" onClick={() => setCategory(filter)}>{filter}</button>)}
+              </div>
+              <button className="circle-button" type="button" onClick={() => scrollTo('trending')} aria-label="View more products"><ArrowUpRight size={18} /></button>
+            </div>
+          </div>
+          {visibleProducts.length > 0 ? (
+            <div className="product-grid">
+              {visibleProducts.map((product, index) => <ProductCard key={product.id} product={product} index={index} onSelect={setSelectedProduct} onAdd={addToCart} />)}
+            </div>
+          ) : (
+            <div className="empty-state"><Search size={24} /><h3>No products found yet</h3><p>Try searching another product or browse all categories.</p><button className="button button-dark" type="button" onClick={() => { setSearchQuery(''); setActiveCategory('All'); }}>Clear filters</button></div>
+          )}
+        </section>
+
+        <section className="feature-section container section-spacing">
+          <div className="section-heading"><div><p className="eyebrow">Explore with intention</p><h2>Collections and sellers</h2></div><button className="text-button" type="button" onClick={() => showToast('More collections are being curated')}>See all <ArrowUpRight size={16} /></button></div>
+          <div className="feature-grid">
+            <button className="collection-card collection-campus" type="button" onClick={() => setCategory('Fashion')}>
+              <img src={images.textile} alt="Bright African textile and fashion" /><div className="collection-shade" /><div className="collection-copy"><span>01 · Collection</span><strong>Back to campus</strong><small>Fresh starts, made local <ArrowUpRight size={14} /></small></div>
+            </button>
+            <button className="collection-card collection-seller" type="button" onClick={() => scrollTo('sell')}>
+              <img src={images.boutiqueAlt} alt="Seller browsing a clothing boutique" /><div className="collection-shade" /><div className="collection-copy"><span>02 · Seller story</span><strong>Made in Zambia</strong><small>Meet the people behind the pieces <ArrowUpRight size={14} /></small></div>
+            </button>
+          </div>
+        </section>
+
+        <section className="seller-section container section-spacing" id="sell">
+          <div className="seller-intro"><p className="eyebrow">The people behind the products</p><h2>Good things come<br />with a name.</h2><p>Every seller brings a story, a place and a point of view. Browse with confidence, then come back for the people you trust.</p><button className="button button-copper" type="button" onClick={() => showToast('Seller registration opens soon')}>Start selling <ArrowUpRight size={18} /></button></div>
+          <div className="seller-list">{sellers.map((seller, index) => <SellerCard key={seller.name} seller={seller} index={index} />)}</div>
+        </section>
+
+        <section className="trust-section" id="trust">
+          <div className="trust-grid container">
+            <TrustItem icon={<Store size={21} />} title="Seller checks" text="See who sells, where they are and how they deliver." />
+            <TrustItem icon={<Truck size={21} />} title="Delivery, made clear" text="Know the fee and the estimate before you pay." />
+            <TrustItem icon={<RotateCcw size={21} />} title="Returns in writing" text="The policy is shown before you choose to buy." />
+          </div>
+        </section>
+
+        <section className="sell-banner container section-spacing">
+          <div><p className="eyebrow">For independent sellers</p><h2>Put your best work<br /><em>in the right hands.</em></h2></div>
+          <div><p>Join a marketplace built to make local commerce feel considered, clear and easy to grow.</p><button className="button button-dark" type="button" onClick={() => showToast('Seller registration opens soon')}>Sell on PURCHII <ArrowUpRight size={18} /></button></div>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <div className="footer-main container">
+          <div className="footer-brand"><button className="wordmark wordmark-light" type="button" onClick={() => scrollTo('top')}>PURCHII<span>.</span></button><p>Discover. Shop. Enjoy.</p><small>Made for Zambia, with room to go further.</small></div>
+          <div className="footer-column"><strong>Shop</strong><button type="button" onClick={() => scrollTo('categories')}>Categories</button><button type="button" onClick={() => scrollTo('trending')}>Trending</button><button type="button" onClick={() => showToast('Collections are being curated')}>Collections</button></div>
+          <div className="footer-column"><strong>Sell</strong><button type="button" onClick={() => scrollTo('sell')}>Register</button><button type="button" onClick={() => showToast('Seller guide is coming soon')}>Seller guide</button><button type="button" onClick={() => showToast('Fees are shared during onboarding')}>Fees</button></div>
+          <div className="footer-column"><strong>Help</strong><button type="button" onClick={() => showToast('Order tracking is coming in Stage 2')}>Track order</button><button type="button" onClick={() => showToast('Returns support is coming in Stage 2')}>Returns</button><button type="button" onClick={() => showToast('Support is opening soon')}>Contact</button></div>
+        </div>
+        <div className="footer-bottom container"><span>© 2026 PURCHII</span><span>Prices in Zambian Kwacha</span><span>Built for local commerce</span></div>
+      </footer>
+
+      <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
+        <button type="button" onClick={() => scrollTo('top')}><Store size={19} /><span>Home</span></button>
+        <button type="button" onClick={() => scrollTo('categories')}><Search size={19} /><span>Browse</span></button>
+        <button type="button" onClick={() => setIsCartOpen(true)}><ShoppingBag size={19} /><span>Cart {cartItems.length > 0 && `(${cartItems.length})`}</span></button>
+        <button type="button" onClick={() => showToast('Orders are coming in Stage 2')}><Truck size={19} /><span>Orders</span></button>
+        <button type="button" onClick={() => showToast('Account sign-in is coming in the next stage')}><UserRound size={19} /><span>Me</span></button>
+      </nav>
+
+      <AnimatePresence>
+        {toast && <motion.div className="toast" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }}><BadgeCheck size={17} /> {toast}</motion.div>}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {selectedProduct && <ProductModal product={selectedProduct} onClose={() => setSelectedProduct(null)} onAdd={addToCart} />}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {isCartOpen && <CartDrawer items={cartItems} total={cartTotal} onClose={() => setIsCartOpen(false)} onRemove={(id) => setCartItems((items) => items.filter((item) => item.id !== id))} onCheckout={() => showToast('Checkout opens in Stage 2')} />}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function ProductCard({ product, index, onSelect, onAdd }: { product: Product; index: number; onSelect: (product: Product) => void; onAdd: (product: Product) => void }) {
+  return (
+    <motion.article className="product-card" initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.4, delay: index * 0.06 }}>
+      <button className="product-image-wrap" type="button" onClick={() => onSelect(product)} aria-label={`View ${product.name}`}>
+        <img className="product-image-primary" src={product.image} alt={product.name} />
+        <img className="product-image-secondary" src={product.secondaryImage} alt="" aria-hidden="true" />
+        <span className="product-badge">{product.category === 'Wholesale' ? 'Bulk ready' : 'Local pick'}</span>
+        <span className="product-heart"><Heart size={16} /></span>
+      </button>
+      <div className="product-info">
+        <div className="product-meta"><span>{product.category}</span><span><BadgeCheck size={14} /> Seller checked</span></div>
+        <button className="product-name" type="button" onClick={() => onSelect(product)}>{product.name}</button>
+        <p className="product-seller">{product.seller} · {product.town}</p>
+        <div className="product-bottom"><div><strong>{formatPrice(product.price)}</strong><small>{product.note}</small></div><button className="add-button" type="button" onClick={() => onAdd(product)} aria-label={`Add ${product.name} to cart`}><Plus size={18} /></button></div>
+      </div>
+    </motion.article>
+  );
+}
+
+function SellerCard({ seller, index }: { seller: Seller; index: number }) {
+  return <motion.article className="seller-card" initial={{ opacity: 0, x: index === 0 ? -18 : 18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.45 }}><img src={seller.image} alt={`${seller.name} seller story`} /><div className="seller-card-overlay" /><div className="seller-card-content"><div className="seller-avatar">{seller.name.slice(0, 1)}</div><div><h3>{seller.name}</h3><p>{seller.town}</p><small>{seller.products}</small></div><BadgeCheck className="seller-verified" size={20} /></div><div className="seller-story">{seller.story} <ArrowUpRight size={15} /></div></motion.article>;
+}
+
+function TrustItem({ icon, title, text }: { icon: ReactNode; title: string; text: string }) {
+  return <div className="trust-item"><div className="trust-icon">{icon}</div><div><h3>{title}</h3><p>{text}</p></div></div>;
+}
+
+function ProductModal({ product, onClose, onAdd }: { product: Product; onClose: () => void; onAdd: (product: Product) => void }) {
+  return <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}><motion.div className="product-modal" initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 24, opacity: 0 }} onClick={(event) => event.stopPropagation()}><button className="modal-close" type="button" onClick={onClose} aria-label="Close product details"><X size={20} /></button><div className="modal-image"><img src={product.image} alt={product.name} /></div><div className="modal-content"><p className="eyebrow">{product.category} · Lusaka delivery</p><h2>{product.name}</h2><div className="modal-price">{formatPrice(product.price)}</div><p className="modal-description">A considered find from {product.seller}. Seller identity, delivery estimate and return terms are shown before checkout.</p><div className="modal-details"><span><BadgeCheck size={16} /> Seller checked</span><span><Truck size={16} /> 1–2 day delivery</span><span><RotateCcw size={16} /> Returns in writing</span></div><button className="button button-copper full-button" type="button" onClick={() => { onAdd(product); onClose(); }}>Add to bag <ShoppingBag size={18} /></button></div></motion.div></motion.div>;
+}
+
+function CartDrawer({ items, total, onClose, onRemove, onCheckout }: { items: Product[]; total: number; onClose: () => void; onRemove: (id: number) => void; onCheckout: () => void }) {
+  return <motion.div className="drawer-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}><motion.aside className="cart-drawer" initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ duration: 0.28 }} onClick={(event) => event.stopPropagation()}><div className="drawer-header"><div><p className="eyebrow">Your bag</p><h2>{items.length} {items.length === 1 ? 'item' : 'items'}</h2></div><button className="modal-close" type="button" onClick={onClose} aria-label="Close cart"><X size={20} /></button></div>{items.length > 0 ? <><div className="cart-items">{items.map((item, index) => <div className="cart-item" key={`${item.id}-${index}`}><img src={item.image} alt="" /><div><strong>{item.name}</strong><span>{item.seller}</span><b>{formatPrice(item.price)}</b></div><button type="button" onClick={() => onRemove(item.id)} aria-label={`Remove ${item.name}`}><X size={15} /></button></div>)}</div><div className="cart-summary"><div><span>Subtotal</span><strong>{formatPrice(total)}</strong></div><div><span>Delivery</span><span>Calculated at checkout</span></div><div className="cart-total"><span>Total</span><strong>{formatPrice(total)}</strong></div><button className="button button-copper full-button" type="button" onClick={onCheckout}>Continue to checkout <ArrowUpRight size={18} /></button><small>Airtel Money and MTN MoMo are planned for checkout.</small></div></> : <div className="cart-empty"><ShoppingBag size={30} /><h3>Your bag is waiting.</h3><p>Add something you love and it will appear here.</p><button className="button button-dark" type="button" onClick={onClose}>Continue shopping</button></div>}</motion.aside></motion.div>;
+}
+
+function AppRouter() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/*" element={<MarketplaceRoutes />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default AppRouter;
