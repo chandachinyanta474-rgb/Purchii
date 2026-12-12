@@ -56,7 +56,7 @@
 .market-product-image>img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
 .market-product-image .market-product-alt{position:absolute;inset:0;opacity:0}
 .market-product-image:hover>img:first-child{transform:scale(1.035)}
-.market-product-image:hover .market-product-alt{opacity:1}
+.market-product-image:hover .market-product-alt{opacity:0}
 .product-card-label{position:absolute;top:10px;left:10px;padding:6px 8px;background:#fffefaeb;color:var(--ink);font-size:10px}
 .wishlist-button{position:absolute;top:10px;right:10px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#fffefaeb;color:var(--ink)}
 .wishlist-button.is-saved{color:var(--copper)}
