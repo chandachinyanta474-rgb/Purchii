@@ -31,6 +31,7 @@ type Product = {
   image: string;
   secondaryImage: string;
   note: string;
+  remoteId?: string;
 };
 
 type Category = {
