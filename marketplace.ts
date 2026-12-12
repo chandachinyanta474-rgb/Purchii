@@ -21,6 +21,7 @@ export type Product = {
   price: number;
   image: string;
   secondaryImage: string;
+  gallery?: string[];
   note: string;
   stock: number;
   verified: boolean;
