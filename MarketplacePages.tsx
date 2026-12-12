@@ -606,9 +606,9 @@ function NewSellerProduct() {
     if ((supabaseConfigured&&form.imageUrl.trim()&&!imagePath) || !form.name.trim() || !form.category || !Number.isFinite(Number(form.price)) || Number(form.price) <= 0 || !form.description.trim() || !Number.isFinite(Number(form.stock)) || Number(form.stock) < 0 || (form.imageUrl.trim() && !/^https?:\/\//i.test(form.imageUrl.trim())) || (isVehicle && (!form.make.trim() || !form.model.trim() || !Number.isInteger(Number(form.year)) || Number(form.year) < 1950 || Number(form.year) > 2100 || (form.mileage.trim() && (!Number.isFinite(Number(form.mileage)) || Number(form.mileage) < 0)))) ) {
       setError(supabaseConfigured&&form.imageUrl.trim()&&!imagePath?'Upload images through the secure image uploader when the PURCHII backend is enabled.':'Check the product title, price, stock, image URL and required vehicle details.'); return;
     }
-    if(!application.store.trim()){setError('Complete your seller application and add a store name before creating a listing draft.');return;}
-    const sellerName = application.store;
-    const sellerId = sellerName.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'my-store';
+    let sellerName=application.store||'Your store';
+    let sellerTown=application.location||'Zambia';
+    let sellerId=sellerName.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'my-store';
     const image = form.imageUrl.trim() || (isVehicle ? images.car : images.boutique);
     let remoteId:string|undefined;
     const client=supabase;
@@ -616,10 +616,12 @@ function NewSellerProduct() {
       try{
         const {data:{user},error:userError}=await client.auth.getUser();
         if(userError)throw userError;
-        if(user){
-          const {data:store,error:storeError}=await client.from('stores').select('id').eq('owner_id',user.id).eq('status','active').maybeSingle();
-          if(storeError)throw storeError;
-          if(store){
+        if(!user)throw new Error('Sign in to your approved seller account before creating a listing.');
+        const {data:store,error:storeError}=await client.from('stores').select('id,name,town').eq('owner_id',user.id).eq('status','active').maybeSingle();
+        if(storeError)throw storeError;
+        if(!store)throw new Error('Your seller store must be approved before creating listings.');
+        sellerName=store.name;sellerTown=store.town||'Zambia';sellerId=store.id;
+        {
             const slug=form.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)+'-'+Date.now().toString().slice(-6);
             const {data:created,error:createError}=await client.from('products').insert({
               store_id:store.id,title:form.name.trim(),slug,description:form.description.trim(),
@@ -658,7 +660,7 @@ function NewSellerProduct() {
     }
     const newProduct: Product = {
       id: Date.now(), remoteId, storagePath:imagePath||undefined, name: form.name.trim(), sellerId, seller: sellerName,
-      town: application.location || 'Zambia', category: form.category,
+      town: sellerTown, category: form.category,
       subcategory: isVehicle ? 'Cars' : 'New listing', price: Number(form.price),
       image, secondaryImage: image, note: isVehicle ? form.year + ' · ' + form.transmission + ' · ' + form.fuel : 'Seller listing',
       stock: Math.max(0, Number(form.stock) || 0), verified: false, condition: form.condition as 'New'|'Pre-owned',
@@ -675,19 +677,19 @@ function NewSellerProduct() {
   };
   return <>
     <Link className="back-link" to="/seller-portal/products"><ArrowLeft size={15}/> Back to products</Link>
-    <div className="workspace-actions"><div><p className="eyebrow">Catalogue</p><h2>Add a product</h2><p className="workspace-lede">Listings created here are saved locally as drafts. They are not published to customers.</p></div><span className="status-pill">Draft listing</span></div>
+    <div className="workspace-actions"><div><p className="eyebrow">Catalogue</p><h2>Add a product</h2><p className="workspace-lede">Create a product or vehicle listing. Your draft is saved to PURCHII and reviewed before it appears to customers.</p></div><span className="status-pill">Draft listing</span></div>
     <form className="workspace-card product-editor" onSubmit={submit}>
-      <div className="editor-grid"><div className="image-upload"><Plus size={22}/><strong>Product image</strong><span>Paste a direct image URL below. Secure uploads will be enabled with the dedicated storage backend.</span></div>
+      <div className="editor-grid"><div className="image-upload"><Plus size={22}/><strong>Product image</strong><span>Upload clear photos of the actual item. Add more views where needed.</span></div>
       <div>
         <Field label="Product name" value={form.name} onChange={v=>update('name',v)} placeholder="What are you selling?"/>
         <div className="field-grid"><Field label="Price in ZMW" value={form.price} onChange={v=>update('price',v)} placeholder="e.g. 2500"/><Field label="Quantity available" value={form.stock} onChange={v=>update('stock',v)} placeholder="1"/></div>
         <label className="field"><span>Category</span><select required value={form.category} onChange={e=>update('category',e.target.value)}><option value="">Choose a category</option>{categories.map(category=><option value={category.name} key={category.name}>{category.name}</option>)}</select></label><label className="field"><span>Condition</span><select value={form.condition} onChange={e=>update('condition',e.target.value)}>{['New','Pre-owned','Refurbished'].map(value=><option key={value}>{value}</option>)}</select></label>{!isVehicle&&<section className="variation-editor"><p className="eyebrow">Product options · optional</p><div className="field-grid"><Field label="Sizes (comma-separated)" value={form.sizes} onChange={v=>update('sizes',v)} placeholder="S, M, L, XL"/><Field label="Colours (comma-separated)" value={form.colours} onChange={v=>update('colours',v)} placeholder="Black, White, Blue"/></div><p className="prototype-note">Customers choose these options before adding the item to their bag.</p></section>}
-        <Field label="Product image URL (optional)" value={form.imageUrl} onChange={v=>update('imageUrl',v)} placeholder="https://..."/><label className="field"><span>Or upload a product image</span><input type="file" accept="image/jpeg,image/png,image/webp" disabled={!supabaseConfigured||uploading} onChange={event=>{const file=event.target.files?.[0];if(file)void uploadImage(file);}}/></label><p className="prototype-note">{uploading?'Uploading image…':supabaseConfigured?'Uploads require a signed-in seller and the configured product-images bucket.':'Secure uploads are disabled until the dedicated PURCHII backend is confirmed.'}</p>
+        <Field label="Product image URL (optional)" value={form.imageUrl} onChange={v=>update('imageUrl',v)} placeholder="https://..."/><label className="field"><span>Or upload a product image</span><input type="file" accept="image/jpeg,image/png,image/webp" disabled={!supabaseConfigured||uploading} onChange={event=>{const file=event.target.files?.[0];if(file)void uploadImage(file);}}/></label><p className="prototype-note">{uploading?'Uploading image…':supabaseConfigured?'Images are stored in PURCHII and shown after listing approval.':'Secure uploads are disabled until the dedicated PURCHII backend is confirmed.'}</p>
         <label className="field"><span>Description</span><textarea value={form.description} onChange={e=>update('description',e.target.value)} placeholder="Describe condition, features and what is included."/></label>
       </div></div>
       {isVehicle && <section className="vehicle-editor"><p className="eyebrow">Vehicle details · required</p><div className="field-grid"><Field label="Make" value={form.make} onChange={v=>update('make',v)} placeholder="Toyota"/><Field label="Model" value={form.model} onChange={v=>update('model',v)} placeholder="Corolla"/></div><div className="field-grid"><Field label="Year" value={form.year} onChange={v=>update('year',v)} placeholder="2020"/><Field label="Mileage (km)" value={form.mileage} onChange={v=>update('mileage',v)} placeholder="85000"/></div><div className="field-grid"><label className="field"><span>Fuel</span><select value={form.fuel} onChange={e=>update('fuel',e.target.value)}>{['Petrol','Diesel','Hybrid','Electric','Other'].map(x=><option key={x}>{x}</option>)}</select></label><label className="field"><span>Transmission</span><select value={form.transmission} onChange={e=>update('transmission',e.target.value)}>{['Automatic','Manual','CVT','Other'].map(x=><option key={x}>{x}</option>)}</select></label></div><Field label="Body type" value={form.bodyType} onChange={v=>update('bodyType',v)} placeholder="Sedan, SUV, pickup..."/><div className="field-grid"><Field label="Engine capacity (optional)" value={form.engineCapacity} onChange={v=>update('engineCapacity',v)} placeholder="e.g. 2.0L"/><Field label="Colour (optional)" value={form.colour} onChange={v=>update('colour',v)} placeholder="White"/></div><p className="prototype-note">Vehicle listings must be independently inspected and ownership documents checked before any deposit. This draft does not verify the vehicle or seller.</p></section>}
       {error && <p className="form-error">{error}</p>}
-      <div className="editor-footer"><span>Saved in this browser · not published</span><button className="button button-copper" type="submit">Save as draft <Check size={16}/></button></div>
+      <div className="editor-footer"><span>{supabaseConfigured?'Draft saved to PURCHII · review required before publication':'Preview draft · not published'}</span><button className="button button-copper" type="submit">Save as draft <Check size={16}/></button></div>
     </form>
   </>;
 }
