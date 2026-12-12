@@ -38,7 +38,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] Customer profile name/phone, saved addresses, wishlist and cart items use Supabase account records when signed in.
 - [x] Verified-purchase reviews are submitted against delivered order items; review eligibility is enforced by RLS.
 - [x] Buyer returns/refunds are submitted as order-linked support requests; refunds are not automatically executed.
-- [x] Signed-in buyers can review their support-request status and read staff replies; staff replies generate an in-app notification.
+- [x] Signed-in buyers can review their support-request status and read staff replies; staff replies generate an in-app notification. New support requests also generate a receipt notification, and buyers are notified when their reviews are approved or rejected.
 - [x] In-app notifications cover order events, seller applications, vehicle enquiries, reviews and support status changes; external email/SMS delivery is still unconfigured.
 - [x] Homepage featured rotation reads the live published catalogue and labels the fallback imagery as illustrative when no seller listings exist.
 
