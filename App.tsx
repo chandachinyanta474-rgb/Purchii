@@ -235,7 +235,7 @@ function HomePage() {
       showToast('Vehicle listings are handled by seller enquiry, not the shopping bag.');
       return;
     }
-    const source=marketplaceProducts.find(item=>item.id===product.id);
+    const source=!product.remoteId?marketplaceProducts.find(item=>item.id===product.id):undefined;
     const current=readCart();
     if(source){
       const lineKey=String(source.id)+':';
@@ -415,7 +415,7 @@ function HomePage() {
           </div>
           {visibleProducts.length > 0 ? (
             <div className="product-grid">
-              {visibleProducts.map((product, index) => <ProductCard key={product.id} product={product} index={index} onSelect={(product) => navigate(`/product/${product.id}`)} onAdd={addToCart} />)}
+              {visibleProducts.map((product, index) => <ProductCard key={product.remoteId??product.id} product={product} index={index} onSelect={(product) => navigate(`/product/${product.remoteId??product.id}`)} onAdd={addToCart} />)}
             </div>
           ) : (
             <div className="empty-state"><Search size={24} /><h3>No products found yet</h3><p>Try searching another product or browse all categories.</p><button className="button button-dark" type="button" onClick={() => { setSearchQuery(''); setActiveCategory('All'); }}>Clear filters</button></div>
