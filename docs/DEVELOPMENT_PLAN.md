@@ -20,6 +20,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] Live product detail pages can load directly from a shared product UUID.
 - [x] Seller listings can be added to the cart; live checkout calls the atomic `place_order` RPC, requires a signed-in buyer and uses cash on delivery only.
 - [x] Live orders can be viewed in the buyer's cross-device order history, confirmation and tracking pages.
+- [x] Signed-in customer carts sync through the existing `cart_items` table; successful order placement clears purchased cart rows atomically.
 - [x] Customer profile name/phone, saved addresses, wishlist and cart items use Supabase account records when signed in.
 - [x] Verified-purchase reviews are submitted against delivered order items; review eligibility is enforced by RLS.
 - [x] Buyer returns/refunds are submitted as order-linked support requests; refunds are not automatically executed.
@@ -33,32 +34,34 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] Sellers can create product and vehicle listings, upload listing images, and upload their own CSV. CSV supports normal products and structured vehicle rows, including optional image URLs.
 - [x] Seller CSV imports create draft records. They do not automatically publish to customers.
 - [x] Seller portal is guarded by signed-in seller role and an active store.
+- [x] Seller portal includes live vehicle lead inbox and viewing appointment updates.
 - [x] Seller product inventory, price/stock edits, archive action, full listing editor, store settings, order assignments and analytics use live database records. Editing a published listing returns it to admin review.
 - [ ] Add multi-image galleries and more detailed variant/attribute editing; the current seller editor supports the primary image, description, category, price, stock, condition and structured vehicle fields.
-- [ ] Sellers need a secure way to replace already-approved verification documents through support/admin review.
+- [ ] Sellers need a secure workflow to request correction of already-approved verification documents through support/admin review.
 
 ### Admin and trust
 - [x] Admin console is guarded by signed-in profile role `admin`; unauthorised users are denied.
 - [x] Admin overview counts live applications, draft listings, orders and support requests.
 - [x] Admin seller queue displays private documents, creates time-limited signed URLs and calls admin-only document-review and seller-approval RPCs. Store activation requires approval of the NRC, proof of address and every other document the applicant uploaded.
 - [x] Admin product queue approves or rejects seller listings through the server-side moderation RPC.
+- [x] Customer review moderation queue publishes or hides verified-purchase reviews.
 - [x] Admin order queue reads live orders; support queue can update request status.
 - [x] Buyer return/refund requests are written to the live support queue and linked to the originating order.
 - [x] Database permissions prevent ordinary users from changing their profile role, activating stores, publishing/featuring products or changing store ownership.
 - [ ] A first trusted admin account still needs to be bootstrapped manually after the owner creates a PURCHII account. Do not add a public self-service admin-registration path.
-- [ ] Add persistent audit events for all admin document, seller, listing and support decisions.
+- [ ] Add persistent audit events for all admin document, seller, listing, review and support decisions.
 - [ ] Admin category, homepage merchandising, commission and content settings are still placeholders.
 
 ### Vehicles
 - [x] Cars & Vehicles is a primary category with structured make/model/year/mileage/fuel/transmission/body-type details and search filters.
 - [x] CSV imports can include vehicle specification columns; incomplete vehicle rows are rejected.
-- [x] Vehicles are excluded from ordinary cart checkout and use buyer enquiry/viewing flows.
+- [x] Vehicles are excluded from ordinary cart checkout and use a dedicated guest/signed-in enquiry and viewing-request flow; sellers manage leads in their portal.
 - [x] Private seller verification is required before store activation.
 - [ ] Add private vehicle ownership/registration/inspection document uploads, admin review workflow and a safe buyer-facing verification status. Sellers cannot edit private vehicle verification records.
 - [ ] Add dealership profiles, lead tracking and appointment scheduling.
 
 ### Payments, delivery and revenue
-- [x] Atomic cash-on-delivery order placement and multi-seller order splitting are implemented in the database.
+- [x] Atomic cash-on-delivery order placement, multi-seller order splitting, cart cleanup and per-store fulfilment updates are implemented in the database.
 - [x] Sellers update only their own order assignment through a store-scoped RPC.
 - [ ] Online payments and split payouts are not integrated. Do not claim escrow or automatic vendor settlement. Select and contract with a payment provider only after confirming Zambia marketplace eligibility, fees, split settlement and dispute terms.
 - [ ] Define platform commissions, seller subscription tiers, featured placements and vehicle lead packages in admin settings.
