@@ -63,7 +63,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [ ] Online payments and split payouts are not integrated. Do not claim escrow or automatic vendor settlement. Select and contract with a payment provider only after confirming Zambia marketplace eligibility, fees, split settlement and dispute terms.
 - [ ] Define platform commissions, seller subscription tiers, featured placements and vehicle lead packages in admin settings.
 - [ ] Delivery fees are not yet calculated from live zones. Sellers must confirm delivery arrangements and any fee for now.
-- [ ] Courier integration, tracking events, returns/refunds workflow and settlement ledger remain outstanding.
+- [ ] Courier integration, tracking events, refund execution and settlement ledger remain outstanding. Buyer return/refund requests are recorded in the live admin support queue, but no money is refunded automatically.
 
 ### Database and security
 - [x] Dedicated PURCHII Supabase project: `fqvnzybospdtjkjuyyqk`, Frankfurt (`eu-central-1`), PostgreSQL 17, healthy.
@@ -79,7 +79,8 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 ### Build and preview
 - [x] Browser-safe Supabase URL and publishable key are configured for Vercel Preview deployments from `development` only; production variables remain untouched.
 - [x] GitHub CI workflow was changed to run typecheck and production build on development pushes and pull requests.
-- [ ] Latest source changes have not yet received a successful build verification. An earlier CI run failed because a seller analytics metric component was missing; that component and the subsequent Supabase nullability errors have been corrected. GitHub Actions has not returned a run for the latest commits, and Vercel's deployment API reported a 24-hour deployment creation limit. Do not treat the last successful preview as containing the newest source.
+- [x] GitHub Actions typecheck and production build passed on development commit `012fafa23e0758566f5b45f5ef5b61248eea8a61`.
+- [ ] A fresh Vercel preview is still blocked: the team reached Vercel's limit of more than 100 deployment API requests in 24 hours. Vercel returned `payment_required` and a 24-hour retry window. No production deployment was made. The latest available Vercel deployment is an older failed build and does not contain the checked source; do not share it as a usable preview.
 - [ ] Re-run typecheck/build and deploy a fresh development preview when the deployment limit clears. Do not share a failed deployment as a usable preview.
 
 ## Live data status
