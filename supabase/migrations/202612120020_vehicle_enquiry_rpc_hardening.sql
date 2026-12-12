@@ -1,55 +1,25 @@
--- Use validated RPCs for vehicle leads. Guest enquiries are allowed, but clients cannot insert directly.
--- Existing migration 012 owns the vehicle_enquiries table and buyer/seller SELECT policy.
+-- Preserve guest vehicle enquiries through a strict RLS insert policy.
+-- Do not expose a SECURITY DEFINER guest insert endpoint; the browser writes through RLS.
 alter table public.vehicle_enquiries add column if not exists seller_response text;
 drop policy if exists "Buyers and assigned sellers view vehicle enquiries" on public.vehicle_enquiries;
 drop policy if exists "Guests and buyers submit enquiries for live vehicles" on public.vehicle_enquiries;
-revoke insert on table public.vehicle_enquiries from anon,authenticated;
+create policy "Guests and buyers submit enquiries for live vehicles"
+on public.vehicle_enquiries for insert to anon,authenticated
+with check (
+  vehicle_enquiries.buyer_id is not distinct from (select auth.uid())
+  and exists (
+    select 1 from public.products p
+    join public.stores s on s.id=p.store_id
+    join public.vehicle_details v on v.product_id=p.id
+    where p.id=vehicle_enquiries.product_id
+      and p.store_id=vehicle_enquiries.store_id
+      and p.category='Cars & Vehicles' and p.status='published'
+      and p.quantity_available > 0 and s.status='active'
+  )
+);
+grant insert on table public.vehicle_enquiries to anon,authenticated;
 grant select on table public.vehicle_enquiries to authenticated;
-
-create or replace function public.create_vehicle_enquiry(
-  p_product_id uuid,
-  p_buyer_name text,
-  p_buyer_phone text,
-  p_buyer_email text,
-  p_message text,
-  p_preferred_viewing_at timestamptz default null
-)
-returns uuid
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_store_id uuid;
-  v_enquiry_id uuid;
-begin
-  if length(trim(coalesce(p_buyer_name,''))) not between 2 and 120
-     or length(trim(coalesce(p_buyer_phone,''))) not between 7 and 40
-     or length(trim(coalesce(p_message,''))) not between 10 and 3000 then
-    raise exception 'Provide your name, a valid phone number and an enquiry message';
-  end if;
-  if nullif(trim(coalesce(p_buyer_email,'')),'') is not null
-     and (length(trim(p_buyer_email)) > 254 or p_buyer_email !~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$') then
-    raise exception 'Provide a valid email address or leave it blank';
-  end if;
-  select p.store_id into v_store_id
-  from public.products p
-  join public.stores s on s.id=p.store_id
-  join public.vehicle_details v on v.product_id=p.id
-  where p.id=p_product_id and p.category='Cars & Vehicles'
-    and p.status='published' and p.quantity_available > 0 and s.status='active';
-  if not found then raise exception 'This vehicle listing is not available'; end if;
-  insert into public.vehicle_enquiries(
-    product_id,store_id,buyer_id,buyer_name,buyer_phone,buyer_email,message,preferred_viewing_at
-  ) values (
-    p_product_id,v_store_id,auth.uid(),trim(p_buyer_name),trim(p_buyer_phone),
-    nullif(trim(coalesce(p_buyer_email,'')),''),trim(p_message),p_preferred_viewing_at
-  ) returning id into v_enquiry_id;
-  return v_enquiry_id;
-end;
-$$;
-revoke all on function public.create_vehicle_enquiry(uuid,text,text,text,text,timestamptz) from public,anon;
-grant execute on function public.create_vehicle_enquiry(uuid,text,text,text,text,timestamptz) to anon,authenticated;
+drop function if exists public.create_vehicle_enquiry(uuid,text,text,text,text,timestamptz);
 
 create or replace function public.update_vehicle_enquiry(
   p_enquiry_id uuid,
