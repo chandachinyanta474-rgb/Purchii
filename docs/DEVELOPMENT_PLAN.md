@@ -55,8 +55,9 @@ The current frontend workflows that are not connected to a confirmed backend use
 - [x] Initial schema draft includes profiles, stores, products, vehicle details, orders, order items, multi-seller order associations, wishlists, reviews, seller applications and support requests.
 - [x] RLS policies restrict seller ownership and trusted admin actions; sellers cannot publish or feature their own listings.
 - [x] Product image bucket and per-user upload policies are staged.
-- [x] Direct browser writes to order headers/items are blocked; a server-side checkout RPC recalculates prices, locks stock and creates multi-seller orders atomically.
-- [x] Seller order status changes are scoped to the authenticated seller's own store.
+- [x] Direct browser writes to order headers/items are blocked; seller-order mapping and RLS policies are staged.
+- [ ] Implement and test a server-side checkout function that recalculates prices, locks stock and creates multi-seller orders atomically.
+- [ ] Persist seller fulfilment status through a server-side function scoped to the authenticated seller's own store.
 - [ ] Apply and test the migration on a confirmed, dedicated PURCHII project.
 - [ ] Run Supabase security/performance advisors and verify every RLS policy and storage rule against live test accounts.
 - [ ] Configure the Vercel browser-safe variables only after project identity is confirmed.
