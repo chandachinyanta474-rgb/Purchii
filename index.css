@@ -78,9 +78,12 @@ h1 em, h2 em { color: var(--copper-light); font-style: normal; }
 .button-dark:hover { background: var(--malachite); }
 .hero-proof { margin-top: 55px; display: flex; align-items: center; gap: 9px; color: var(--stone); font-size: 11px; }
 .hero-proof svg { color: var(--copper-light); }
-.hero-visual { position: relative; min-height: 610px; overflow: hidden; background: var(--stone); }
-.hero-visual > img { width: 100%; height: 100%; object-fit: cover; object-position: 52% 50%; scale: 1.04; animation: hero-settle .9s cubic-bezier(.22,.61,.36,1) forwards; }
-@keyframes hero-settle { to { scale: 1; } }
+.hero-visual { position: relative; min-height: 610px; overflow: hidden; isolation: isolate; background: var(--stone); }
+.hero-visual > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 52% 50%; will-change: opacity, transform; }
+.hero-visual > img:first-child { z-index: 0; }
+.hero-visual > img:last-child { z-index: 1; }
+.hero-visual-overlay, .hero-product-tag, .hero-location-tag, .hero-carousel-controls, .hero-circle-text { z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .hero-visual > img { transition-duration: .01ms !important; } }
 .hero-visual-overlay { position: absolute; inset: 0; background: rgba(15,92,74,.09); pointer-events: none; }
 .hero-product-tag { position: absolute; right: 36px; bottom: 36px; min-width: 172px; padding: 13px 15px; display: flex; flex-direction: column; gap: 3px; border: 0; cursor: pointer; text-align: left; background: rgba(244,245,241,.94); color: var(--ink); }
 .hero-product-tag span, .hero-product-tag small { color: var(--slate); font-size: 10px; }
