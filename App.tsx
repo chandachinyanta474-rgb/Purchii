@@ -72,7 +72,40 @@ const images = {
   boutiqueAlt: 'https://images.pexels.com/photos/8387820/pexels-photo-8387820.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
   textile: 'https://images.pexels.com/photos/15353838/pexels-photo-15353838.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
   kitchen: 'https://images.pexels.com/photos/38609262/pexels-photo-38609262.png?auto=compress&cs=tinysrgb&h=650&w=940',
+  furniture: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1100&q=85',
+  beauty: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1100&q=85',
+  sports: 'https://images.unsplash.com/photo-1461896836934-28e4f4c8f4b5?auto=format&fit=crop&w=1100&q=85',
+  groceries: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1100&q=85',
+  tools: 'https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=1100&q=85',
+  kids: 'https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=1100&q=85',
+  property: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1100&q=85',
+  office: 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1100&q=85',
 };
+
+const categoryPhotoByKeyword: Array<[RegExp, string]> = [
+  [/car|vehicle|auto|motor|transport/i, images.car],
+  [/phone|tech|electronic|computer|laptop|gadget/i, images.phone],
+  [/fashion|cloth|apparel|shoe|wear|accessor/i, images.fashion],
+  [/home|kitchen|living|decor|appliance/i, images.kitchen],
+  [/furniture|sofa|bedroom|chair/i, images.furniture],
+  [/beauty|personal care|cosmetic|skin|hair/i, images.beauty],
+  [/sport|fitness|outdoor|exercise/i, images.sports],
+  [/grocery|food|market|supermarket/i, images.groceries],
+  [/tool|hardware|building|construction|industrial/i, images.tools],
+  [/baby|kid|child|toy|mother/i, images.kids],
+  [/property|real estate|house|land/i, images.property],
+  [/office|stationery|business|wholesale/i, images.office],
+];
+
+const categoryFallbackPhotos = [
+  images.boutique, images.appliance, images.textile, images.furniture,
+  images.beauty, images.sports, images.groceries, images.tools,
+  images.kids, images.property, images.office, images.laptopAlt,
+];
+
+const getCategoryPhoto = (name: string, index = 0) =>
+  categoryPhotoByKeyword.find(([pattern]) => pattern.test(name))?.[1]
+  ?? categoryFallbackPhotos[index % categoryFallbackPhotos.length];
 
 const categories: Category[] = [
   { name: 'Tech', detail: 'Phones & technology', image: images.phone },
@@ -173,7 +206,7 @@ function HomePage() {
   const [activeCategory, setActiveCategory] = useState('All');
   useEffect(()=>{let active=true;const load=async()=>{if(!supabaseConfigured||!supabase){setLiveHomeProducts([]);return;}try{const {data,error}=await supabase!.from('products').select('id,title,category,price_zmw,description,quantity_available,condition,attributes,stores(id,name,town,status,verified_at),product_images(storage_path,sort_order)').eq('status','published').order('is_featured',{ascending:false}).order('published_at',{ascending:false}).limit(60);if(error)throw error;const rows=(data??[]).map((row:any)=>{const store=Array.isArray(row.stores)?row.stores[0]:row.stores;if(!store||store.status!=='active')return null;const photo=(row.product_images??[]).sort((x:any,y:any)=>x.sort_order-y.sort_order)[0];const image=photo?.storage_path?supabase!.storage.from('product-images').getPublicUrl(photo.storage_path).data.publicUrl:row.attributes?.image_url||marketplaceProducts[0].image;return {id:parseInt(String(row.id).replace(/-/g,'').slice(0,8),16),remoteId:row.id,sellerId:store.id,stock:Number(row.quantity_available),verified:Boolean(store.verified_at),condition:row.condition==='new'?'New':'Pre-owned',name:row.title,seller:store.name??'PURCHII seller',town:store.town??'Zambia',price:Number(row.price_zmw),category:row.category,image,secondaryImage:image,note:row.description?.slice(0,90)??'',variations:row.attributes?.variations??[]} as Product;}).filter(Boolean) as Product[];if(active)setLiveHomeProducts(rows);}catch(error){console.error('PURCHII homepage catalogue could not load',error);if(active)setLiveHomeProducts([]);}};void load();return()=>{active=false;};},[]);
   useEffect(()=>{let active=true;const load=async()=>{if(!supabaseConfigured||!supabase){setLiveSellers([]);return;}try{const {data,error}=await supabase.from('stores').select('id,name,town,description,logo_url,verified_at,products(count)').eq('status','active').order('created_at',{ascending:false}).limit(12);if(error)throw error;const rows=(data??[]).map((store:any)=>({id:store.id,isLive:true,verified:Boolean(store.verified_at),name:store.name,town:store.town,image:store.logo_url||marketplaceProducts[0].image,products:(store.products?.[0]?.count??0)+' published listings',story:store.description||'An independent seller on PURCHII.'} as Seller));if(active)setLiveSellers(rows);}catch(error){console.error('PURCHII seller directory could not load',error);if(active)setLiveSellers([]);}};void load();return()=>{active=false;};},[]);
-  useEffect(()=>{let active=true;const load=async()=>{if(!supabaseConfigured||!supabase){setHomeCategories(categories);return;}try{const {data,error}=await supabase.from('marketplace_categories').select('name,short_name,subcategories').eq('is_active',true).order('sort_order',{ascending:true});if(error)throw error;const aliasNames:Record<string,string>={Tech:'Phones & Technology',Cars:'Cars & Vehicles',Fashion:'Fashion & Clothing',Home:'Home & Living',Appliances:'Electronics & Appliances',Wholesale:'Business & Wholesale'};const rows=(data??[]).map((row:any)=>{const fallback=categories.find(item=>item.name===row.name||item.name===aliasNames[row.short_name]);return {name:row.name,detail:(row.subcategories??[]).slice(0,2).join(' · ')||'Explore this category',image:fallback?.image??images.boutique};});if(active)setHomeCategories(rows);}catch(error){console.error('PURCHII managed homepage categories could not load',error);if(active)setHomeCategories([]);}};void load();return()=>{active=false;};},[]);
+  useEffect(()=>{let active=true;const load=async()=>{if(!supabaseConfigured||!supabase){setHomeCategories(categories);return;}try{const {data,error}=await supabase.from('marketplace_categories').select('name,short_name,subcategories').eq('is_active',true).order('sort_order',{ascending:true});if(error)throw error;const aliasNames:Record<string,string>={Tech:'Phones & Technology',Cars:'Cars & Vehicles',Fashion:'Fashion & Clothing',Home:'Home & Living',Appliances:'Electronics & Appliances',Wholesale:'Business & Wholesale'};const rows=(data??[]).map((row:any,index:number)=>{const fallback=categories.find(item=>item.name.toLowerCase()===String(row.name).toLowerCase()||item.name===aliasNames[row.short_name]);return {name:row.name,detail:(row.subcategories??[]).slice(0,2).join(' · ')||'Explore this category',image:fallback?.image??getCategoryPhoto(String(row.name??''),index)};});if(active)setHomeCategories(rows);}catch(error){console.error('PURCHII managed homepage categories could not load',error);if(active)setHomeCategories([]);}};void load();return()=>{active=false;};},[]);
   useEffect(()=>{let active=true;let boundaryTimer:number|undefined;const load=async()=>{if(!supabaseConfigured||!supabase)return;try{const {data,error}=await supabase.from('marketplace_homepage_content').select('announcement_text,hero_eyebrow,hero_description,primary_cta_text,secondary_cta_text,starts_at,ends_at').eq('id','main').eq('is_active',true).maybeSingle();if(error)throw error;const now=Date.now();const starts=data?.starts_at?Date.parse(data.starts_at):null;const ends=data?.ends_at?Date.parse(data.ends_at):null;const isWithinSchedule=(!starts||starts<=now)&&(!ends||ends>now);if(active)setHomepageContent(data&&isWithinSchedule?data:null);const nextBoundary=starts&&starts>now?starts:ends&&ends>now?ends:null;if(active&&nextBoundary)boundaryTimer=window.setTimeout(()=>void load(),Math.max(250,nextBoundary-Date.now()+250));}catch(error){console.error('PURCHII homepage content could not load',error);}};void load();return()=>{active=false;if(boundaryTimer)window.clearTimeout(boundaryTimer);};},[]);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
