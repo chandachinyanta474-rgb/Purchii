@@ -681,7 +681,7 @@ begin
   if auth.uid() is null or not public.is_marketplace_admin() then
     raise exception 'Administrator access is required';
   end if;
-  if p_decision not in ('publish','reject') then
+  if p_decision is null or p_decision not in ('publish','reject') then
     raise exception 'Decision must be publish or reject';
   end if;
   if p_decision = 'publish' then
