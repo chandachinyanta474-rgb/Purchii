@@ -27,6 +27,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - Added a managed marketplace category table with active/inactive visibility and admin-only write policies. The initial ten categories are seeded from the existing catalogue; the customer browse category filter and tabs now read the managed active list.
 - Seller edit workflow now supports removing existing and newly uploaded gallery images, with the retained gallery saved atomically through the existing owner-checked RPC; removed storage objects are cleaned up after the database update.
 - Seller edit workflow now exposes product option groups for variants such as storage, size and colour.
+- Seller and dealership storefronts support optional official website and WhatsApp contact links; these are seller-editable and do not affect verification.
 - Live product detail pages load related recommendations from the published catalogue instead of showing unrelated sample inventory.
 - Approved sellers can now be asked by an administrator to replace an outdated verification document. The correction reason is mandatory; the old private file remains recorded until the seller uploads a replacement, and the replacement enters the normal admin review queue.
 - Approved vehicle registration, ownership or inspection evidence can also be sent back for an administrator-requested update. The public verified status is withdrawn immediately, and server-side policies require a rejected document before replacement uploads are accepted.
