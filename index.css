@@ -85,6 +85,10 @@ h1 em, h2 em { color: var(--copper-light); font-style: normal; }
 .hero-product-tag { position: absolute; right: 36px; bottom: 36px; min-width: 172px; padding: 13px 15px; display: flex; flex-direction: column; gap: 3px; border: 0; cursor: pointer; text-align: left; background: rgba(244,245,241,.94); color: var(--ink); }
 .hero-product-tag span, .hero-product-tag small { color: var(--slate); font-size: 10px; }
 .hero-product-tag strong { font-family: 'Bricolage Grotesque', sans-serif; font-size: 16px; letter-spacing: -.03em; }
+.hero-carousel-controls { position: absolute; top: 25px; left: 28px; display: flex; align-items: center; gap: 10px; padding: 5px 7px; background: rgba(244,245,241,.92); color: var(--ink); font-size: 10px; }
+.hero-carousel-controls button { width: 25px; height: 25px; display: grid; place-items: center; background: var(--ink); color: var(--chalk); font-size: 19px; line-height: 1; }
+.hero-carousel-controls button:hover { background: var(--copper); }
+
 .hero-location-tag { position: absolute; top: 28px; right: 30px; display: flex; align-items: center; gap: 6px; color: var(--ink); font-size: 11px; }
 .hero-circle-text { position: absolute; top: 30%; left: 9%; width: 106px; height: 106px; padding-top: 29px; border: 1px solid rgba(20,35,31,.4); border-radius: 50%; color: var(--ink); font-family: 'Bricolage Grotesque', sans-serif; font-size: 12px; font-weight: 600; line-height: .98; text-align: center; transform: rotate(-13deg); }
 .hero-circle-text span { color: var(--copper); font-size: 18px; }
@@ -119,9 +123,7 @@ h2 { margin-bottom: 0; font-size: clamp(32px, 3.2vw, 46px); line-height: .98; fo
 .product-image-wrap { position: relative; width: 100%; aspect-ratio: .82; overflow: hidden; background: var(--stone); text-align: left; }
 .product-image-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .32s ease, transform .45s ease; }
 .product-image-primary { opacity: 1; }
-.product-image-secondary { opacity: 0; }
-.product-card:hover .product-image-primary { opacity: 1; transform: scale(1.035); }
-.product-card:hover .product-image-secondary { opacity: 0; }
+.product-card:hover .product-image-primary { transform: scale(1.035); }
 .product-badge { position: absolute; top: 12px; left: 12px; padding: 5px 8px; background: rgba(244,245,241,.9); color: var(--ink); font-size: 10px; }
 .product-heart { position: absolute; top: 11px; right: 11px; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(244,245,241,.9); color: var(--ink); opacity: 0; transform: translateY(4px); transition: opacity .2s ease, transform .2s ease; }
 .product-card:hover .product-heart { opacity: 1; transform: translateY(0); }
@@ -259,6 +261,7 @@ h2 { margin-bottom: 0; font-size: clamp(32px, 3.2vw, 46px); line-height: .98; fo
   .hero-visual { min-height: 375px; }
   .hero-circle-text { top: 17%; left: 7%; transform: scale(.8) rotate(-13deg); transform-origin: left top; }
   .hero-product-tag { right: 20px; bottom: 20px; }
+  .hero-carousel-controls { top: 18px; left: 18px; }
   .section-spacing { padding-top: 73px; }
   .section-heading { align-items: flex-start; flex-direction: column; gap: 18px; margin-bottom: 22px; }
   .section-heading .text-button { align-self: flex-start; }
