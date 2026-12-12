@@ -9,6 +9,12 @@
 
 ## Current implementation status — 12 December 2026
 
+### Seller-owned catalogue direction
+- Sellers, not PURCHII staff, own and maintain their catalogues. Seller workspace supports an upload-your-own-CSV workflow for approved stores; imports create private draft listings for moderation.
+- CSV import requires name, category, price_zmw, quantity and description. Vehicle imports are deliberately routed through the structured vehicle form so required vehicle specifications are not lost.
+- Homepage merchandising gives technology/phones and other everyday categories equal or greater initial prominence than vehicles; vehicle listings remain a major dedicated category.
+- Hero featured-image changes use a timed crossfade/scale transition and non-vehicle-first featured ordering.
+
 ### Customer marketplace — frontend preview implemented
 - [x] Responsive homepage, category navigation, search, sorting and category filters.
 - [x] Featured-product carousel with matching image, title and price; manual previous/next controls.
@@ -67,6 +73,7 @@ The current frontend workflows that are not connected to a confirmed backend use
 - [x] Apply the least-privilege API grants migration; anonymous access is limited to catalogue reads, while orders, seller applications and private vehicle checks are not available to `anon`.
 - [x] Configure Vercel browser-safe Supabase variables for `development` branch previews only; production remains untouched.
 - [ ] Run Supabase security/performance advisors and verify every RLS policy and storage rule against live test accounts.
+- [ ] Test seller CSV import with real approved seller accounts, including duplicate rows, malformed CSVs, category validation and partial-failure recovery.
 - [ ] Configure the Vercel browser-safe variables only after project identity is confirmed.
 
 PURCHII now has its own dedicated Supabase project (`fqvnzybospdtjkjuyyqk`) in Frankfurt. The old Vercel Supabase integration variables remain separate; the app uses only the new Vite-prefixed URL and publishable key on the `development` preview branch, with `VITE_PURCHII_BACKEND_READY=true`. No production environment variables were changed. The security advisor flags the four authenticated SECURITY DEFINER RPCs as externally callable; each function performs an internal authenticated-user, store-owner or trusted-admin check, but these checks still require dedicated negative/positive tests. Performance advisors also report unindexed foreign keys and multiple permissive policies for follow-up review. The security advisor flags the authenticated-only SECURITY DEFINER RPCs for review; they retain internal identity, ownership or trusted-admin checks, and anonymous EXECUTE has been revoked. Never expose service-role, secret or database credentials in browser variables.
