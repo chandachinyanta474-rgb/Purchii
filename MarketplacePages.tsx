@@ -624,7 +624,7 @@ function NewSellerProduct() {
       }
     }
     const newProduct: Product = {
-      id: Date.now(), name: form.name.trim(), sellerId, seller: sellerName,
+      id: Date.now(), remoteId, storagePath:imagePath||undefined, name: form.name.trim(), sellerId, seller: sellerName,
       town: application.location || 'Zambia', category: form.category,
       subcategory: isVehicle ? 'Cars' : 'New listing', price: Number(form.price),
       image, secondaryImage: image, note: isVehicle ? form.year + ' · ' + form.transmission + ' · ' + form.fuel : 'Seller listing',
