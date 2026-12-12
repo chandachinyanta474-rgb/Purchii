@@ -34,6 +34,7 @@ export type Product = {
   remoteId?: string;
   storagePath?: string;
   listingStatus?: string;
+  cartItemId?: string;
   vehicle?: VehicleDetails;
 };
 
