@@ -48,7 +48,7 @@ type Seller = {
 const images = {
   car: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1100&q=85',
   carAlt: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1100&q=85',
-  hero: 'https://images.pexels.com/photos/6373146/pexels-photo-6373146.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  hero: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1400&q=90',
   phone: 'https://images.pexels.com/photos/18311088/pexels-photo-18311088.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
   phoneAlt: 'https://images.pexels.com/photos/12935120/pexels-photo-12935120.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
   laptop: 'https://images.pexels.com/photos/62689/pexels-photo-62689.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
@@ -216,7 +216,7 @@ function HomePage() {
   return (
     <div className="app-shell">
       <div className="announcement-bar">
-        <span>Shop local. Deliver across Lusaka.</span>
+        <span>Shop local. Discover vehicles and products across Zambia.</span>
         <button type="button" onClick={() => scrollTo('trust')}>Why PURCHII <ArrowUpRight size={14} /></button>
       </div>
 
@@ -230,7 +230,7 @@ function HomePage() {
               onChange={(event) => setSearchQuery(event.target.value)}
               onFocus={() => setSearchFocused(true)}
               onBlur={() => window.setTimeout(() => setSearchFocused(false), 120)}
-              placeholder="Search phones, fabric, fridges, sellers"
+              placeholder="Search cars, phones, fashion, sellers"
               aria-label="Search products and sellers"
             />
             <span className="search-shortcut">⌘ K</span>
@@ -284,7 +284,7 @@ function HomePage() {
           <div className="hero-copy">
             <p className="eyebrow light"><span className="eyebrow-dot" /> Zambia's considered marketplace</p>
             <h1>Know who<br />you&apos;re buying<br /><em>from.</em></h1>
-            <p className="hero-description">Zambian shops and suppliers, clear delivery and prices in Kwacha.</p>
+            <p className="hero-description">Cars, everyday products and trusted local sellers — with clear prices in Kwacha.</p>
             <div className="hero-actions">
               <button className="button button-copper" type="button" onClick={() => scrollTo('trending')}>Shop now <ArrowUpRight size={18} /></button>
               <button className="button button-light" type="button" onClick={() => scrollTo('sell')}>Sell on PURCHII</button>
@@ -294,7 +294,7 @@ function HomePage() {
           <div className="hero-visual">
             <motion.img style={{ y: heroImageY }} src={images.hero} alt="Smartphone displayed on a wooden stand" />
             <div className="hero-visual-overlay" />
-            <div className="hero-product-tag"><span>Featured today</span><strong>Galaxy A55 5G</strong><small>From {formatPrice(4899)}</small></div>
+            <div className="hero-product-tag"><span>Featured category</span><strong>Find your next car</strong><small>Explore vehicle listings across Zambia</small></div>
             <div className="hero-location-tag"><MapPin size={14} /> Lusaka delivery</div>
             <div className="hero-circle-text">LOCAL<br />FINDS<br /><span>✳</span></div>
           </div>
