@@ -48,7 +48,7 @@ begin
   end if;
   update public.profiles set role = 'seller', updated_at = now() where id = v_application.user_id;
   insert into public.stores(owner_id,name,slug,description,phone,email,town,province,status,verified_at)
-  values(v_application.user_id,v_application.proposed_store_name,v_application.proposed_store_name,v_application.business_description,v_application.contact_phone,v_application.contact_email,v_application.town,v_application.province,'active',now())
+  values(v_application.user_id,v_application.proposed_store_name,p_store_slug,v_application.business_description,v_application.contact_phone,v_application.contact_email,v_application.town,v_application.province,'active',now())
   returning id into v_store_id;
   update public.seller_applications set document_status = 'approved', updated_at = now() where id = p_application_id;
   return v_store_id;
