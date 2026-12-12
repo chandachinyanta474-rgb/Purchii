@@ -60,7 +60,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] Seller product inventory, price/stock edits, archive action, full listing editor, store settings, order assignments and analytics use live database records. Editing a published listing returns it to admin review.
 - [x] Sellers can upload up to six product photos; catalogue, storefront and product detail pages render the full gallery.
 - [x] Seller listing editor supports product option/variant groups such as storage, size and colour, plus removal of existing and newly uploaded photos.
-- [ ] Add drag-and-drop or explicit controls to reorder gallery photos.
+- [x] Sellers can reorder existing and newly uploaded gallery photos with accessible move-up/move-down controls; the selected order is saved with the listing.
 - [ ] Sellers need a secure workflow to request correction of already-approved verification documents through support/admin review.
 
 ### Admin and trust
