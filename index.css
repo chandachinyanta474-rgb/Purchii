@@ -250,6 +250,7 @@ h2 { margin-bottom: 0; font-size: clamp(32px, 3.2vw, 46px); line-height: .98; fo
   .mobile-menu-button { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; background: transparent; color: var(--ink); }
   .mobile-search { height: 50px; padding: 0 14px; display: flex; align-items: center; gap: 9px; border: 1px solid var(--ink); border-radius: 4px; background: rgba(255,254,250,.65); }
   .mobile-search input { font-size: 13px; }
+  .mobile-search button { display: inline-flex; align-items: center; justify-content: center; border: 0; padding: 5px; background: transparent; color: var(--ink); cursor: pointer; }
   .mobile-menu { padding: 10px 20px 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; overflow: hidden; border-top: 1px solid var(--rule); }
   .mobile-menu button { min-height: 44px; padding: 0 13px; color: var(--ink); background: var(--stone); font-size: 12px; text-align: left; }
   .mobile-menu button:nth-child(3), .mobile-menu button:nth-child(4) { background: var(--ink); color: var(--chalk); }
