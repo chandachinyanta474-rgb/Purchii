@@ -306,7 +306,7 @@ function ReturnsPage() {
   const [item,setItem]=useState(orders[0]?.items[0]?.name??'');
   const [reason,setReason]=useState('Item arrived damaged');
   const [resolution,setResolution]=useState('Refund');
-  const [message,setMessage]=useState(()=>[params.get('product')?('Product: '+params.get('product')):'',params.get('seller')?('Seller: '+params.get('seller')):''].filter(Boolean).join('\n'));
+  const [message,setMessage]=useState('');
   const [saved,setSaved]=useState(false);
   const selectedOrder=orders.find(order=>order.id===orderId);
   const submit=(event:FormEvent<HTMLFormElement>)=>{event.preventDefault();if(!selectedOrder)return;const requests=readStorage<Array<Record<string,string>>>('purchii-return-requests',[]);writeStorage('purchii-return-requests',[{id:'RET-'+Date.now(),orderId,item,reason,resolution,message,createdAt:new Date().toISOString(),status:'Saved locally'},...requests]);setSaved(true);};
@@ -319,7 +319,7 @@ function SupportPage() {
   const [open,setOpen]=useState('delivery');
   const [params]=useSearchParams();
   const [subject,setSubject]=useState(params.get('subject')??'Order or delivery question');
-  const [message,setMessage]=useState('');
+  const [message,setMessage]=useState(()=>[params.get('product')?('Product: '+params.get('product')):'',params.get('seller')?('Seller: '+params.get('seller')):''].filter(Boolean).join('\n'));
   const [sent,setSent]=useState(false);
   const faqs=[{id:'delivery',title:'How does delivery work?',text:'Each seller shares an estimate and fee before checkout. Multi-seller bags show each delivery charge separately.'},{id:'payments',title:'Which payments are available?',text:'Cash on delivery is the only active demonstration option. Airtel Money and MTN MoMo are unavailable until a payment provider is integrated.'},{id:'returns',title:'How do returns work?',text:'Return terms are shown on every product and seller storefront. Use this form to record a local support request.'},{id:'seller',title:'How are sellers checked?',text:'Seller checks are shown only after an actual marketplace review. No legal or commercial verification is claimed by this prototype.'}];
   const submit=(event:FormEvent<HTMLFormElement>)=>{event.preventDefault();if(!message.trim())return;const requests=readStorage<Array<{id:string;subject:string;message:string;createdAt:string}>>('purchii-support-requests',[]);writeStorage('purchii-support-requests',[{id:'SUP-'+Date.now(),subject,message:message.trim(),createdAt:new Date().toISOString()},...requests]);setMessage('');setSent(true);};
