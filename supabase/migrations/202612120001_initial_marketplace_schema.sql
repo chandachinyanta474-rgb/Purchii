@@ -264,6 +264,10 @@ begin
     if new.is_featured is distinct from old.is_featured then
       raise exception 'Only marketplace administrators can feature listings';
     end if;
+    if new.published_at is distinct from old.published_at
+       and not (old.status = 'published' and new.status = 'draft' and new.published_at is null) then
+      raise exception 'Only marketplace administrators can change publication timestamps';
+    end if;
   end if;
   return new;
 end;
@@ -293,7 +297,7 @@ create policy "Owners create stores" on public.stores for insert to authenticate
 create policy "Owners update stores" on public.stores for update to authenticated using (owner_id = (select auth.uid())) with check (owner_id = (select auth.uid()));
 
 create policy "Published products are public" on public.products for select to anon, authenticated using (status = 'published' or exists (select 1 from public.stores s where s.id = store_id and s.owner_id = (select auth.uid())));
-create policy "Store owners create products" on public.products for insert to authenticated with check (status in ('draft','pending_review') and is_featured = false and exists (select 1 from public.stores s where s.id = store_id and s.owner_id = (select auth.uid()) and s.status = 'active'));
+create policy "Store owners create products" on public.products for insert to authenticated with check (status in ('draft','pending_review') and is_featured = false and published_at is null and exists (select 1 from public.stores s where s.id = store_id and s.owner_id = (select auth.uid()) and s.status = 'active'));
 create policy "Store owners update products" on public.products for update to authenticated using (exists (select 1 from public.stores s where s.id = store_id and s.owner_id = (select auth.uid()))) with check (exists (select 1 from public.stores s where s.id = store_id and s.owner_id = (select auth.uid())));
 create policy "Store owners delete products" on public.products for delete to authenticated using (exists (select 1 from public.stores s where s.id = store_id and s.owner_id = (select auth.uid())));
 
