@@ -165,6 +165,7 @@ const formatPrice = (price: number) => `K ${price.toLocaleString('en-ZM')}`;
 function HomePage() {
   const navigate = useNavigate();
   const [heroIndex, setHeroIndex] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
   const [liveHomeProducts,setLiveHomeProducts]=useState<Product[]>([]);
   const [liveSellers,setLiveSellers]=useState<Seller[]>([]);
   const [homepageContent,setHomepageContent]=useState<{announcement_text:string;hero_eyebrow:string;hero_description:string;primary_cta_text:string;secondary_cta_text:string}|null>(null);
@@ -215,19 +216,20 @@ function HomePage() {
   const featuredProduct = featuredProducts.length ? featuredProducts[heroIndex % featuredProducts.length] : supabaseConfigured ? {id:-1,name:'',seller:'',town:'Zambia',price:0,category:'',image:'',secondaryImage:'',note:''} as Product : products.find(product=>product.category==='Phones & Technology')??products[0];
   const hasFeaturedProduct = featuredProducts.length > 0 || !supabaseConfigured;
   const featuredIsLive=Boolean(featuredProducts.length&&featuredProduct.remoteId);
-  const handleProductHover = (product: Product) => { const index=featuredProducts.findIndex(item => item.remoteId && product.remoteId ? item.remoteId===product.remoteId : item.id===product.id); if(index>=0)setHeroIndex(index); };
+  const handleProductHover = (product: Product) => { const index=featuredProducts.findIndex(item => item.remoteId && product.remoteId ? item.remoteId===product.remoteId : item.id===product.id); if(index>=0){setHeroIndex(index);setHeroPaused(true);} };
+  const handleProductLeave = () => setHeroPaused(false);
 
   useEffect(() => {
     setHeroIndex(0);
   }, [activeCategory, searchQuery]);
 
   useEffect(() => {
-    if (featuredProducts.length < 2) return;
+    if (featuredProducts.length < 2 || heroPaused) return;
     const rotation = window.setInterval(() => {
       setHeroIndex((current) => (current + 1) % featuredProducts.length);
     }, 5000);
     return () => window.clearInterval(rotation);
-  }, [featuredProducts.length]);
+  }, [featuredProducts.length, heroPaused]);
 
   const cartTotal = cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
   const cartCount = cartItems.reduce((total,item)=>total+item.quantity,0);
@@ -423,7 +425,7 @@ function HomePage() {
           </div>
           {visibleProducts.length > 0 ? (
             <div className="product-grid">
-              {visibleProducts.map((product, index) => <ProductCard key={product.remoteId??product.id} product={product} index={index} onSelect={(product) => navigate(`/product/${product.remoteId??product.id}`)} onAdd={addToCart} onHover={handleProductHover} />)}
+              {visibleProducts.map((product, index) => <ProductCard key={product.remoteId??product.id} product={product} index={index} onSelect={(product) => navigate(`/product/${product.remoteId??product.id}`)} onAdd={addToCart} onHover={handleProductHover} onLeave={handleProductLeave} />)}
             </div>
           ) : (
             <div className="empty-state"><Search size={24} /><h3>No products found yet</h3><p>Try searching another product or browse all categories.</p><button className="button button-dark" type="button" onClick={() => { setSearchQuery(''); setActiveCategory('All'); }}>Clear filters</button></div>
@@ -494,9 +496,9 @@ function HomePage() {
   );
 }
 
-function ProductCard({ product, index, onSelect, onAdd, onHover }: { product: Product; index: number; onSelect: (product: Product) => void; onAdd: (product: Product) => void; onHover?: (product: Product) => void }) {
+function ProductCard({ product, index, onSelect, onAdd, onHover, onLeave }: { product: Product; index: number; onSelect: (product: Product) => void; onAdd: (product: Product) => void; onHover?: (product: Product) => void; onLeave?: () => void }) {
   return (
-    <motion.article className="product-card" onMouseEnter={() => onHover?.(product)} onFocus={() => onHover?.(product)} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.4, delay: index * 0.06 }}>
+    <motion.article className="product-card" onMouseEnter={() => onHover?.(product)} onMouseLeave={() => onLeave?.()} onFocus={() => onHover?.(product)} onBlur={() => onLeave?.()} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.4, delay: index * 0.06 }}>
       <button className="product-image-wrap" type="button" onClick={() => onSelect(product)} aria-label={`View ${product.name}`}>
         <img className="product-image-primary" src={product.image} alt={product.name} />
         <span className="product-badge">{product.remoteId?'Live seller listing':'Sample listing'}</span>
