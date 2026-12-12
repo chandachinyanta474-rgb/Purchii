@@ -599,3 +599,101 @@ $$;
 
 revoke all on function public.update_seller_order_status(uuid, uuid, text) from public, anon;
 grant execute on function public.update_seller_order_status(uuid, uuid, text) to authenticated;
+
+-- Admin-only seller approval. The application must have completed the document
+-- review stage before a store can be activated and the profile role can change.
+create or replace function public.approve_seller_application(
+  p_application_id uuid,
+  p_store_slug text
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_application public.seller_applications%rowtype;
+  v_store_id uuid;
+begin
+  if auth.uid() is null or not public.is_marketplace_admin() then
+    raise exception 'Administrator access is required';
+  end if;
+  if p_store_slug is null
+     or length(p_store_slug) > 80
+     or p_store_slug !~ '^[a-z0-9]+(-[a-z0-9]+)*$' then
+    raise exception 'Provide a valid store URL slug';
+  end if;
+
+  select * into v_application
+  from public.seller_applications
+  where id = p_application_id
+  for update;
+
+  if not found then
+    raise exception 'Seller application not found';
+  end if;
+  if v_application.document_status <> 'submitted' then
+    raise exception 'Required seller documents must be submitted before approval';
+  end if;
+
+  update public.profiles
+  set role = 'seller', updated_at = now()
+  where id = v_application.user_id;
+
+  insert into public.stores (
+    owner_id, name, slug, description, phone, email, town, province,
+    status, verified_at
+  ) values (
+    v_application.user_id, v_application.proposed_store_name, p_store_slug,
+    v_application.business_description, v_application.contact_phone,
+    v_application.contact_email, v_application.town, v_application.province,
+    'active', now()
+  )
+  returning id into v_store_id;
+
+  update public.seller_applications
+  set document_status = 'approved', updated_at = now()
+  where id = p_application_id;
+
+  return v_store_id;
+end;
+$$;
+
+revoke all on function public.approve_seller_application(uuid, text) from public, anon;
+grant execute on function public.approve_seller_application(uuid, text) to authenticated;
+
+-- Admin-only listing moderation. Sellers cannot publish, reject or feature their
+-- own products; this function is the controlled publication path.
+create or replace function public.review_product_listing(
+  p_product_id uuid,
+  p_decision text
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null or not public.is_marketplace_admin() then
+    raise exception 'Administrator access is required';
+  end if;
+  if p_decision not in ('publish','reject') then
+    raise exception 'Decision must be publish or reject';
+  end if;
+  if p_decision = 'publish' then
+    update public.products
+    set status = 'published', published_at = now(), updated_at = now()
+    where id = p_product_id and status in ('draft','pending_review');
+  else
+    update public.products
+    set status = 'rejected', published_at = null, updated_at = now()
+    where id = p_product_id and status in ('draft','pending_review');
+  end if;
+  if not found then
+    raise exception 'Listing not found or is not awaiting review';
+  end if;
+end;
+$$;
+
+revoke all on function public.review_product_listing(uuid, text) from public, anon;
+grant execute on function public.review_product_listing(uuid, text) to authenticated;
