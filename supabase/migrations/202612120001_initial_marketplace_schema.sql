@@ -544,7 +544,7 @@ begin
   if auth.uid() is null then
     raise exception 'Sign in before updating an order';
   end if;
-  if p_next_status not in ('accepted','processing','ready_for_pickup','shipped','delivered') then
+  if p_next_status is null or p_next_status not in ('accepted','processing','ready_for_pickup','shipped','delivered') then
     raise exception 'Unsupported seller order status';
   end if;
 
