@@ -38,6 +38,7 @@ import {
   Users,
   Wallet,
   X,
+  Bell,
 } from 'lucide-react';
 import {
   CartLine,
