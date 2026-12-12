@@ -1,0 +1,11 @@
+create index if not exists addresses_user_id_idx on public.addresses(user_id);
+create index if not exists admin_audit_log_actor_id_idx on public.admin_audit_log(actor_id);
+create index if not exists order_items_product_id_idx on public.order_items(product_id);
+create index if not exists seller_application_documents_application_id_idx on public.seller_application_documents(application_id);
+create index if not exists seller_application_documents_reviewed_by_idx on public.seller_application_documents(reviewed_by);
+create index if not exists seller_application_documents_user_id_idx on public.seller_application_documents(user_id);
+create index if not exists seller_applications_user_id_idx on public.seller_applications(user_id);
+create index if not exists vehicle_enquiries_product_id_idx on public.vehicle_enquiries(product_id);
+create index if not exists vehicle_listing_documents_reviewed_by_idx on public.vehicle_listing_documents(reviewed_by);
+create index if not exists vehicle_listing_documents_store_id_idx on public.vehicle_listing_documents(store_id);
+create index if not exists vehicle_listing_documents_uploaded_by_idx on public.vehicle_listing_documents(uploaded_by);
