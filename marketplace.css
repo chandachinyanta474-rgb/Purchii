@@ -141,6 +141,14 @@
 .account-sidebar a,.policy-layout aside a{padding:11px;color:var(--slate);font-size:12px;text-decoration:none}
 .account-sidebar a.active,.account-sidebar a:hover{background:var(--white);color:var(--ink)}
 .support-layout{display:grid;grid-template-columns:1.3fr .7fr;gap:25px}
+.support-history{margin-top:38px;display:grid;gap:14px}
+.support-history>.section-heading{margin-bottom:2px}
+.support-history .workspace-card{display:grid;gap:12px}
+.support-staff-reply{padding:14px 16px;background:var(--paper);border-left:3px solid var(--copper)}
+.support-staff-reply strong{font-size:12px}
+.support-staff-reply p{margin:7px 0;color:var(--slate);font-size:12px;line-height:1.65;white-space:pre-wrap}
+.support-staff-reply small{color:var(--slate);font-size:10px}
+
 .faq-item{border-bottom:1px solid var(--rule)}
 .faq-item>button{width:100%;display:flex;justify-content:space-between;padding:18px 0;background:none;color:var(--ink);text-align:left;font-weight:600}
 .faq-item p{max-width:680px;color:var(--slate);font-size:12px;line-height:1.6}
