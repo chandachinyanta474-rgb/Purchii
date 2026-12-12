@@ -52,7 +52,7 @@ export type SellerProfile = {
   returnPolicy: string;
 };
 
-export type CartLine = Product & { quantity: number };
+export type CartLine = Product & { quantity: number; cartLineKey?: string; selectedVariations?: Record<string, string> };
 
 export type DemoOrder = {
   id: string;
@@ -61,7 +61,7 @@ export type DemoOrder = {
   seller: string;
   sellerId: string;
   sellerIds?: string[];
-  items: { name: string; quantity: number; price: number; image: string; sellerId?: string }[];
+  items: { name: string; quantity: number; price: number; image: string; sellerId?: string; selectedVariations?: Record<string, string> }[];
   deliveryFee: number;
   total: number;
   address: string;
@@ -140,12 +140,20 @@ export const readStorage = <T,>(key: string, fallback: T): T => {
 
 export const writeStorage = <T,>(key: string, value: T) => localStorage.setItem(key, JSON.stringify(value));
 
-export const readCart = (): CartLine[] => {
-  const stored = readStorage<Partial<CartLine>[]>('purchii-cart', []);
-  return stored.filter((item) => !item.vehicle).map((item) => ({ ...item, quantity: item.quantity ?? 1 } as CartLine));
+const makeCartLineKey = (item: Pick<CartLine, 'id' | 'selectedVariations'>) => {
+  const variantKey = Object.entries(item.selectedVariations ?? {}).sort(([a],[b])=>a.localeCompare(b)).map(([key,value])=>key+'='+value).join('&');
+  return String(item.id)+':'+variantKey;
 };
 
-export const writeCart = (cart: CartLine[]) => writeStorage('purchii-cart', cart);
+export const readCart = (): CartLine[] => {
+  const stored = readStorage<Partial<CartLine>[]>('purchii-cart', []);
+  return stored.filter((item) => !item.vehicle).map((item) => {
+    const line = { ...item, quantity: item.quantity ?? 1 } as CartLine;
+    return { ...line, cartLineKey: line.cartLineKey ?? makeCartLineKey(line) };
+  });
+};
+
+export const writeCart = (cart: CartLine[]) => writeStorage('purchii-cart', cart.map(item=>({...item,cartLineKey:item.cartLineKey??makeCartLineKey(item)})));
 
 export const readOrders = () => readStorage<DemoOrder[]>('purchii-orders', []);
 export const writeOrders = (orders: DemoOrder[]) => writeStorage('purchii-orders', orders);
