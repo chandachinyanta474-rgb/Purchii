@@ -32,6 +32,10 @@ type Product = {
   secondaryImage: string;
   note: string;
   remoteId?: string;
+  sellerId?: string;
+  stock?: number;
+  condition?: 'New' | 'Pre-owned';
+  verified?: boolean;
 };
 
 type Category = {
@@ -159,7 +163,7 @@ function HomePage() {
   const [heroIndex, setHeroIndex] = useState(0);
   const [liveHomeProducts,setLiveHomeProducts]=useState<Product[]>([]);
   const [activeCategory, setActiveCategory] = useState('All');
-  useEffect(()=>{let active=true;const load=async()=>{if(!supabaseConfigured||!supabase){setLiveHomeProducts([]);return;}try{const {data,error}=await supabase!.from('products').select('id,title,category,price_zmw,description,stores(name,town,status),product_images(storage_path,sort_order)').eq('status','published').order('is_featured',{ascending:false}).order('published_at',{ascending:false}).limit(60);if(error)throw error;const rows=(data??[]).filter((row:any)=>row.stores?.status==='active').map((row:any)=>{const photo=(row.product_images??[]).sort((x:any,y:any)=>x.sort_order-y.sort_order)[0];const image=photo?.storage_path?supabase!.storage.from('product-images').getPublicUrl(photo.storage_path).data.publicUrl:marketplaceProducts[0].image;return {id:parseInt(String(row.id).replace(/-/g,'').slice(0,8),16),remoteId:row.id,name:row.title,seller:row.stores?.name??'PURCHII seller',town:row.stores?.town??'Zambia',price:Number(row.price_zmw),category:row.category,image,secondaryImage:image,note:row.description?.slice(0,90)??''} as Product;});if(active)setLiveHomeProducts(rows);}catch(error){console.error('PURCHII homepage catalogue could not load',error);if(active)setLiveHomeProducts([]);}};void load();return()=>{active=false;};},[]);
+  useEffect(()=>{let active=true;const load=async()=>{if(!supabaseConfigured||!supabase){setLiveHomeProducts([]);return;}try{const {data,error}=await supabase!.from('products').select('id,title,category,price_zmw,description,quantity_available,condition,attributes,stores(id,name,town,status,verified_at),product_images(storage_path,sort_order)').eq('status','published').order('is_featured',{ascending:false}).order('published_at',{ascending:false}).limit(60);if(error)throw error;const rows=(data??[]).map((row:any)=>{const store=Array.isArray(row.stores)?row.stores[0]:row.stores;if(!store||store.status!=='active')return null;const photo=(row.product_images??[]).sort((x:any,y:any)=>x.sort_order-y.sort_order)[0];const image=photo?.storage_path?supabase!.storage.from('product-images').getPublicUrl(photo.storage_path).data.publicUrl:row.attributes?.image_url||marketplaceProducts[0].image;return {id:parseInt(String(row.id).replace(/-/g,'').slice(0,8),16),remoteId:row.id,sellerId:store.id,stock:Number(row.quantity_available),verified:Boolean(store.verified_at),condition:row.condition==='new'?'New':'Pre-owned',name:row.title,seller:store.name??'PURCHII seller',town:store.town??'Zambia',price:Number(row.price_zmw),category:row.category,image,secondaryImage:image,note:row.description?.slice(0,90)??''} as Product;}).filter(Boolean) as Product[];if(active)setLiveHomeProducts(rows);}catch(error){console.error('PURCHII homepage catalogue could not load',error);if(active)setLiveHomeProducts([]);}};void load();return()=>{active=false;};},[]);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const [cartItems, setCartItems] = useState<CartLine[]>(() => readCart());
@@ -227,15 +231,23 @@ function HomePage() {
       return;
     }
     const source=marketplaceProducts.find(item=>item.id===product.id);
-    if(!source)return;
-    const lineKey=String(source.id)+':';
-    if(source.stock<1){showToast('This listing is currently out of stock.');return;}
     const current=readCart();
+    if(source){
+      const lineKey=String(source.id)+':';
+      if(source.stock<1){showToast('This listing is currently out of stock.');return;}
+      const existing=current.find(item=>item.cartLineKey===lineKey);
+      if(existing&&existing.quantity>=source.stock){showToast('Only '+source.stock+' unit(s) are available for this listing.');return;}
+      const next=existing?current.map(item=>item.cartLineKey===lineKey?{...item,quantity:item.quantity+1}:item):[...current,{...source,quantity:1,cartLineKey:lineKey,selectedVariations:{}}];
+      writeCart(next);setCartItems(next);showToast(`${product.name} added to your bag`);return;
+    }
+    if(!product.remoteId||!product.sellerId){showToast('This sample listing cannot be purchased.');return;}
+    const stock=product.stock??0;const lineKey=product.remoteId+':';
+    if(stock<1){showToast('This listing is currently out of stock.');return;}
     const existing=current.find(item=>item.cartLineKey===lineKey);
-    if(existing&&existing.quantity>=source.stock){showToast('Only '+source.stock+' unit(s) are available for this listing.');return;}
-    const next=existing?current.map(item=>item.cartLineKey===lineKey?{...item,quantity:item.quantity+1}:item):[...current,{...source,quantity:1,cartLineKey:lineKey,selectedVariations:{}}];
-    writeCart(next);setCartItems(next);
-    showToast(`${product.name} added to your bag`);
+    if(existing&&existing.quantity>=stock){showToast('Only '+stock+' unit(s) are available for this listing.');return;}
+    const liveLine:CartLine={id:product.id,remoteId:product.remoteId,sellerId:product.sellerId,seller:product.seller,town:product.town,name:product.name,category:product.category,subcategory:product.category,price:product.price,image:product.image,secondaryImage:product.secondaryImage,note:product.note,stock,verified:Boolean(product.verified),condition:product.condition??'New',description:product.note,variations:[],rating:0,reviews:0,delivery:'Confirm delivery with the seller',returnPolicy:'Review the seller policy before ordering'};
+    const next=existing?current.map(item=>item.cartLineKey===lineKey?{...item,quantity:item.quantity+1}:item):[...current,{...liveLine,quantity:1,cartLineKey:lineKey,selectedVariations:{}}];
+    writeCart(next);setCartItems(next);showToast(`${product.name} added to your bag`);
   };
 
   const scrollTo = (id: string) => {
