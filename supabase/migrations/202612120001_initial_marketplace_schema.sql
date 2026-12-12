@@ -309,8 +309,8 @@ create policy "Buyers and participating sellers view orders" on public.orders fo
   buyer_id = (select auth.uid())
   or exists (select 1 from public.order_sellers os join public.stores s on s.id = os.store_id where os.order_id = orders.id and s.owner_id = (select auth.uid()))
 );
--- Direct client-side order writes are deliberately disabled. Checkout must be implemented
--- through a server-validated transaction that recalculates prices and reserves stock.
+-- Direct client-side order writes are deliberately disabled. Buyers must use the
+-- server-validated place_order RPC defined below.
 create policy "Buyers view their order items" on public.order_items for select to authenticated using (exists (select 1 from public.orders o where o.id = order_id and o.buyer_id = (select auth.uid())) or exists (select 1 from public.stores s where s.id = store_id and s.owner_id = (select auth.uid())));
 create policy "Store owners view their order associations" on public.order_sellers for select to authenticated using (exists (select 1 from public.stores s where s.id = store_id and s.owner_id = (select auth.uid())));
 create policy "Users manage their wishlist" on public.wishlists for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
