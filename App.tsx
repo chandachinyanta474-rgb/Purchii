@@ -360,7 +360,7 @@ function HomePage() {
               <button className="button button-copper" type="button" onClick={() => navigate('/browse')}>{homepageContent?.primary_cta_text??'Shop now'} <ArrowUpRight size={18} /></button>
               <button className="button button-light" type="button" onClick={() => navigate('/sell')}>{homepageContent?.secondary_cta_text??'Sell on PURCHII'}</button>
             </div>
-            <div className="hero-proof"><BadgeCheck size={18} /><span>{featuredIsLive?`Published seller listings · availability confirmed by each seller`:supabaseConfigured?`Illustrative preview · no live seller listings yet`:`Preview catalogue · sellers not yet verified`}</span></div>
+            <div className="hero-proof"><BadgeCheck size={18} /><span>{featuredIsLive?`Published seller listings · availability confirmed by each seller`:supabaseConfigured?`No published seller listings yet · seller registration is open`:`Preview catalogue · sellers not yet verified`}</span></div>
           </div>
           <div className="hero-visual">
             {hasFeaturedProduct ? <AnimatePresence mode="sync" initial={false}>
