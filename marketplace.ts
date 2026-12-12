@@ -136,7 +136,7 @@ export const writeStorage = <T,>(key: string, value: T) => localStorage.setItem(
 
 export const readCart = (): CartLine[] => {
   const stored = readStorage<Partial<CartLine>[]>('purchii-cart', []);
-  return stored.map((item) => ({ ...item, quantity: item.quantity ?? 1 } as CartLine));
+  return stored.filter((item) => !item.vehicle).map((item) => ({ ...item, quantity: item.quantity ?? 1 } as CartLine));
 };
 
 export const writeCart = (cart: CartLine[]) => writeStorage('purchii-cart', cart);
