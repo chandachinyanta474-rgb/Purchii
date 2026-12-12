@@ -57,21 +57,21 @@ type Seller = {
 };
 
 const images = {
-  car: 'https://images.unsplash.com/photo-1642130204821-74126d1cb88e?auto=format&fit=crop&w=1100&q=85',
-  carAlt: 'https://images.unsplash.com/photo-1742697167580-af91e3ead35e?auto=format&fit=crop&w=1100&q=85',
+  car: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1800&q=90',
+  carAlt: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1800&q=90',
   hero: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1400&q=90',
-  phone: 'https://images.pexels.com/photos/18311088/pexels-photo-18311088.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  phoneAlt: 'https://images.pexels.com/photos/12935120/pexels-photo-12935120.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  laptop: 'https://images.pexels.com/photos/62689/pexels-photo-62689.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  phone: 'https://images.unsplash.com/photo-1511709268805-4e7f1c1b1b8b?auto=format&fit=crop&w=1400&q=90',
+  phoneAlt: 'https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?auto=format&fit=crop&w=1400&q=90',
+  laptop: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1400&q=90',
   laptopAlt: 'https://images.pexels.com/photos/18311089/pexels-photo-18311089.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  fashion: 'https://images.pexels.com/photos/34187112/pexels-photo-34187112.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  fashion: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1400&q=90',
   fashionAlt: 'https://images.pexels.com/photos/39929278/pexels-photo-39929278.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  appliance: 'https://images.pexels.com/photos/36573009/pexels-photo-36573009.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  appliance: 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1400&q=90',
   applianceAlt: 'https://images.pexels.com/photos/35443238/pexels-photo-35443238.png?auto=compress&cs=tinysrgb&h=650&w=940',
-  boutique: 'https://images.pexels.com/photos/6114329/pexels-photo-6114329.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  boutiqueAlt: 'https://images.pexels.com/photos/8387820/pexels-photo-8387820.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  boutique: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1400&q=90',
+  boutiqueAlt: 'https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?auto=format&fit=crop&w=1400&q=90',
   textile: 'https://images.pexels.com/photos/15353838/pexels-photo-15353838.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  kitchen: 'https://images.pexels.com/photos/38609262/pexels-photo-38609262.png?auto=compress&cs=tinysrgb&h=650&w=940',
+  kitchen: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=90',
   furniture: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1100&q=85',
   beauty: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1100&q=85',
   sports: 'https://images.unsplash.com/photo-1461896836934-28e4f4c8f4b5?auto=format&fit=crop&w=1100&q=85',
@@ -81,6 +81,15 @@ const images = {
   property: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1100&q=85',
   office: 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1100&q=85',
 };
+
+const heroShowcaseSlides = [
+  { category: 'Cars & vehicles', title: 'Find your next drive.', image: images.car },
+  { category: 'Phones & technology', title: 'Technology, beautifully considered.', image: images.phone },
+  { category: 'Fashion & clothing', title: 'Everyday style. Elevated.', image: images.fashion },
+  { category: 'Home & living', title: 'Make room for better living.', image: images.kitchen },
+  { category: 'Electronics & appliances', title: 'Smart upgrades for modern life.', image: images.appliance },
+  { category: 'Work & business', title: 'Everything you need to move forward.', image: images.laptop },
+];
 
 const categoryPhotoByKeyword: Array<[RegExp, string]> = [
   [/car|vehicle|auto|motor|transport/i, images.car],
@@ -198,7 +207,6 @@ const formatPrice = (price: number) => `K ${price.toLocaleString('en-ZM')}`;
 function HomePage() {
   const navigate = useNavigate();
   const [heroIndex, setHeroIndex] = useState(0);
-  const [heroPaused, setHeroPaused] = useState(false);
   const [liveHomeProducts,setLiveHomeProducts]=useState<Product[]>([]);
   const [liveSellers,setLiveSellers]=useState<Seller[]>([]);
   const [homepageContent,setHomepageContent]=useState<{announcement_text:string;hero_eyebrow:string;hero_description:string;primary_cta_text:string;secondary_cta_text:string;starts_at?:string|null;ends_at?:string|null}|null>(null);
@@ -241,28 +249,18 @@ function HomePage() {
     );
   }, [activeCategory, searchQuery, liveHomeProducts]);
 
-  const featuredProducts = useMemo(() => [...visibleProducts].sort((a, b) => {
-    const aVehicle = a.category === 'Cars' || a.category === 'Cars & Vehicles' ? 1 : 0;
-    const bVehicle = b.category === 'Cars' || b.category === 'Cars & Vehicles' ? 1 : 0;
-    return aVehicle - bVehicle;
-  }), [visibleProducts]);
-  const featuredProduct = featuredProducts.length ? featuredProducts[heroIndex % featuredProducts.length] : supabaseConfigured ? {id:-1,name:'',seller:'',town:'Zambia',price:0,category:'',image:'',secondaryImage:'',note:''} as Product : products.find(product=>product.category==='Phones & Technology')??products[0];
-  const hasFeaturedProduct = featuredProducts.length > 0 || !supabaseConfigured;
-  const featuredIsLive=Boolean(featuredProducts.length&&featuredProduct.remoteId);
-  const handleProductHover = (product: Product) => { const index=featuredProducts.findIndex(item => item.remoteId && product.remoteId ? item.remoteId===product.remoteId : item.id===product.id); if(index>=0){setHeroIndex(index);setHeroPaused(true);} };
-  const handleProductLeave = () => setHeroPaused(false);
+
 
   useEffect(() => {
     setHeroIndex(0);
   }, [activeCategory, searchQuery]);
 
   useEffect(() => {
-    if (featuredProducts.length < 2 || heroPaused) return;
     const rotation = window.setInterval(() => {
-      setHeroIndex((current) => (current + 1) % featuredProducts.length);
-    }, 5000);
+      setHeroIndex((current) => (current + 1) % heroShowcaseSlides.length);
+    }, 6200);
     return () => window.clearInterval(rotation);
-  }, [featuredProducts.length, heroPaused]);
+  }, []);
 
   const cartTotal = cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
   const cartCount = cartItems.reduce((total,item)=>total+item.quantity,0);
@@ -396,28 +394,27 @@ function HomePage() {
             <div className="hero-proof"><BadgeCheck size={18} /><span>{featuredIsLive?`Published seller listings · availability confirmed by each seller`:supabaseConfigured?`No published seller listings yet · seller registration is open`:`Preview catalogue · sellers not yet verified`}</span></div>
           </div>
           <div className="hero-visual">
-            {hasFeaturedProduct ? <AnimatePresence mode="sync" initial={false}>
+            <AnimatePresence mode="sync" initial={false}>
               <motion.img
-                key={featuredProduct.remoteId??featuredProduct.id}
+                key={heroShowcaseSlides[heroIndex].category}
+                className="hero-showcase-image"
                 style={{ y: heroImageY, position: 'absolute', inset: 0 }}
-                src={featuredProduct.image}
-                alt={featuredProduct.name}
-                initial={{ opacity: 0, scale: 1.035 }}
+                src={heroShowcaseSlides[heroIndex].image}
+                alt={`${heroShowcaseSlides[heroIndex].category} showcase`}
+                initial={{ opacity: 0, scale: 1.045 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 1.015 }}
-                transition={{ opacity: { duration: 1.05, ease: [0.22, 1, 0.36, 1] }, scale: { duration: 1.35, ease: [0.22, 1, 0.36, 1] } }}
+                transition={{ opacity: { duration: 1.35, ease: [0.22, 1, 0.36, 1] }, scale: { duration: 6.2, ease: [0.22, 1, 0.36, 1] } }}
               />
-            </AnimatePresence> : <div className="hero-empty-state"><span>SELLER SPOTLIGHT</span><strong>Great finds start with trusted sellers.</strong><p>New product and vehicle listings will appear here as approved sellers join PURCHII.</p><button type="button" onClick={() => navigate('/sell')}>Become a seller <ArrowUpRight size={16}/></button></div>}
+            </AnimatePresence>
             <div className="hero-visual-overlay" />
-            {hasFeaturedProduct && <button className="hero-product-tag" type="button" onClick={() => navigate(featuredProduct.remoteId?`/product/${featuredProduct.remoteId}`:`/browse`)}><span>{featuredIsLive?`Featured ${featuredProduct.category}`:`Preview example · ${featuredProduct.category}`}</span><strong>{featuredProduct.name}</strong><small>{formatPrice(featuredProduct.price)} · {featuredProduct.town}</small></button>}
+            <button className="hero-product-tag" type="button" onClick={() => navigate('/browse')}><span>PURCHII SHOWCASE · {heroShowcaseSlides[heroIndex].category}</span><strong>{heroShowcaseSlides[heroIndex].title}</strong><small>Explore the marketplace</small></button>
             <div className="hero-location-tag"><MapPin size={14} /> Zambia marketplace</div>
-            {featuredProducts.length > 1 && (
-              <div className="hero-carousel-controls" aria-label="Featured products">
-                <button type="button" onClick={() => setHeroIndex((current) => (current - 1 + featuredProducts.length) % featuredProducts.length)} aria-label="Previous featured product">‹</button>
-                <span>{(heroIndex % featuredProducts.length) + 1} / {featuredProducts.length}</span>
-                <button type="button" onClick={() => setHeroIndex((current) => (current + 1) % featuredProducts.length)} aria-label="Next featured product">›</button>
-              </div>
-            )}
+            <div className="hero-carousel-controls" aria-label="Marketplace showcase">
+              <button type="button" onClick={() => setHeroIndex((current) => (current - 1 + heroShowcaseSlides.length) % heroShowcaseSlides.length)} aria-label="Previous showcase image">‹</button>
+              <span>{heroIndex + 1} / {heroShowcaseSlides.length}</span>
+              <button type="button" onClick={() => setHeroIndex((current) => (current + 1) % heroShowcaseSlides.length)} aria-label="Next showcase image">›</button>
+            </div>
             <div className="hero-circle-text">LOCAL<br />FINDS<br /><span>✳</span></div>
           </div>
         </section>
@@ -458,7 +455,7 @@ function HomePage() {
           </div>
           {visibleProducts.length > 0 ? (
             <div className="product-grid">
-              {visibleProducts.map((product, index) => <ProductCard key={product.remoteId??product.id} product={product} index={index} onSelect={(product) => navigate(`/product/${product.remoteId??product.id}`)} onAdd={addToCart} onHover={handleProductHover} onLeave={handleProductLeave} />)}
+              {visibleProducts.map((product, index) => <ProductCard key={product.remoteId??product.id} product={product} index={index} onSelect={(product) => navigate(`/product/${product.remoteId??product.id}`)} onAdd={addToCart} />)}
             </div>
           ) : (
             <div className="empty-state"><Search size={24} /><h3>No products found yet</h3><p>Try searching another product or browse all categories.</p><button className="button button-dark" type="button" onClick={() => { setSearchQuery(''); setActiveCategory('All'); }}>Clear filters</button></div>
@@ -529,9 +526,9 @@ function HomePage() {
   );
 }
 
-function ProductCard({ product, index, onSelect, onAdd, onHover, onLeave }: { product: Product; index: number; onSelect: (product: Product) => void; onAdd: (product: Product) => void; onHover?: (product: Product) => void; onLeave?: () => void }) {
+function ProductCard({ product, index, onSelect, onAdd }: { product: Product; index: number; onSelect: (product: Product) => void; onAdd: (product: Product) => void }) {
   return (
-    <motion.article className="product-card" onMouseEnter={() => onHover?.(product)} onMouseLeave={() => onLeave?.()} onFocus={() => onHover?.(product)} onBlur={() => onLeave?.()} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.4, delay: index * 0.06 }}>
+    <motion.article className="product-card" initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.4, delay: index * 0.06 }}>
       <button className="product-image-wrap" type="button" onClick={() => onSelect(product)} aria-label={`View ${product.name}`}>
         <img className="product-image-primary" src={product.image} alt={product.name} />
         <span className="product-badge">{product.remoteId?'Live seller listing':'Sample listing'}</span>
