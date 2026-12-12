@@ -19,6 +19,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - Admin can curate up to eight already-published listings for unpaid editorial featured placement. Customer browse prioritises featured listings; no sponsored-ad claim or charge is made. Admins can also edit the homepage announcement, hero eyebrow/description and CTA labels through a validated, audited content RPC; the content can be paused without removing the storefront.
 - Support requests now include staff replies visible in the buyer's support history; sending a reply creates an in-app notification for the buyer. Replies do not execute refunds or promise a financial remedy.
 - Added indexes for the previously unindexed marketplace foreign-key columns identified in the database review.
+- Added a database trigger that prevents store owners from changing ownership, active/verification status, seller type, or creation identity fields; normal store profile edits remain available.
 - Tightened public row-level visibility so published products, product images, vehicle details and vehicle-verification badges are visible only when their seller store is active; owners and admins retain their authorised views.
 - Homepage listing links and cart lines now use canonical live product IDs rather than derived display IDs, preventing accidental sample/live collisions. Listing cards label live seller stock separately from illustrative samples, and the homepage announcement/trust copy reflects live marketplace state.
 - Added a buyer-owned cancellation RPC for orders still in `placed` status with pending cash-on-delivery payment. It restores stock, marks seller allocations cancelled, emits the existing seller-status notification trigger and writes an audit record. The buyer order history exposes cancellation only while eligible.
@@ -40,7 +41,7 @@ PURCHII is a balanced, nationwide Zambian multi-vendor marketplace. Main product
 - [x] Buyer returns/refunds are submitted as order-linked support requests; refunds are not automatically executed.
 - [x] Signed-in buyers can review their support-request status and read staff replies; staff replies generate an in-app notification. New support requests also generate a receipt notification, and buyers are notified when their reviews are approved or rejected.
 - [x] In-app notifications cover order events, seller applications, vehicle enquiries, reviews and support status changes; external email/SMS delivery is still unconfigured.
-- [x] Homepage featured rotation reads the live published catalogue and labels the fallback imagery as illustrative when no seller listings exist.
+- [x] Homepage featured rotation reads only the live published catalogue in connected mode. When no real listings exist, the hero displays an empty-state seller invitation rather than fabricated inventory; the standalone sample preview remains clearly labelled.
 
 ### Seller onboarding and catalogue
 - [x] Seller applications are persisted for signed-in applicants; approved active stores are required before seller catalogue access. Applicant writes are limited to their own editable details; submission state and review metadata are server-controlled by a document-validating RPC.
