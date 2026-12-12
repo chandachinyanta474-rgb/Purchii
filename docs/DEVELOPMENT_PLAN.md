@@ -62,17 +62,19 @@ The current frontend workflows that are not connected to a confirmed backend use
 - [x] Direct browser writes to order headers/items are blocked; seller-order mapping and RLS policies are staged.
 - [x] Drafted a server-side checkout RPC that recalculates prices, locks stock and creates multi-seller orders atomically; it has not yet been applied or tested.
 - [x] Drafted a seller fulfilment RPC scoped to an explicitly owned active store; it has not yet been applied or tested.
-- [ ] Apply and test the migration on a confirmed, dedicated PURCHII project.
+- [x] Create a dedicated PURCHII Supabase project in Frankfurt (`eu-central-1`); verified `ACTIVE_HEALTHY`.
+- [x] Apply the initial marketplace migration; verified 14 public tables with RLS enabled.
+- [x] Configure Vercel browser-safe Supabase variables for `development` branch previews only; production remains untouched.
 - [ ] Run Supabase security/performance advisors and verify every RLS policy and storage rule against live test accounts.
 - [ ] Configure the Vercel browser-safe variables only after project identity is confirmed.
 
-A Supabase integration project reference is present in Vercel, but it does not match any project available through the currently connected Supabase account. Its identity and ownership therefore remain unverified. The Vercel project currently has no Vite-prefixed browser-safe Supabase URL/key and no backend-ready flag, so the frontend remains disconnected. Do not copy service-role, secret or database credentials into Vite variables. Do not apply the migration or enable the frontend connection until the owner confirms that this is the dedicated PURCHII database and the correct access is available.
+PURCHII now has its own dedicated Supabase project (`fqvnzybospdtjkjuyyqk`) in Frankfurt. The old Vercel Supabase integration variables remain separate; the app uses only the new Vite-prefixed URL and publishable key on the `development` preview branch, with `VITE_PURCHII_BACKEND_READY=true`. No production environment variables were changed. The security advisor flags the four authenticated SECURITY DEFINER RPCs as externally callable; each function performs an internal authenticated-user, store-owner or trusted-admin check, but these checks still require dedicated negative/positive tests. Performance advisors also report unindexed foreign keys and multiple permissive policies for follow-up review. Never expose service-role, secret or database credentials in browser variables.
 
 ## Remaining work before a genuine end-to-end release
-1. Confirm access to the dedicated PURCHII Supabase project and apply the reviewed migration.
-2. Connect authentication, customer profiles, seller applications, approved stores, products, vehicle details and image uploads.
-3. Replace localStorage-only cart/checkout/order workflows with the secure checkout RPC and persistent order reads.
-4. Wire seller order status updates and admin moderation to authenticated backend functions and trusted roles.
+1. Complete and test end-to-end authentication, customer profiles, seller applications, approved stores, products, vehicle details and image uploads against the dedicated project.
+2. Replace localStorage-only catalogue, cart, checkout and order workflows with live database reads and the secure checkout RPC; keep vehicles on the enquiry/agent path rather than ordinary cart checkout.
+3. Wire seller order status updates and admin moderation to authenticated backend functions and trusted roles; test access boundaries with separate customer, seller and admin accounts.
+4. Resolve or document the Supabase security/performance advisor findings, including foreign-key indexes and policy overlap.
 5. Select and sandbox-test a Zambian payment provider; keep COD as the only active option until then.
 6. Agree delivery fees, delivery zones, returns and seller service-level rules.
 7. Add email verification, password reset, support notifications and legal documents.
@@ -80,4 +82,4 @@ A Supabase integration project reference is present in Vercel, but it does not m
 9. Obtain explicit owner approval before any production deployment.
 
 ## Database migration
-The prepared schema is in `supabase/migrations/202612120001_initial_marketplace_schema.sql`. It has not been applied to any database. It must be reviewed and tested against the confirmed PURCHII project before activation.
+The schema in `supabase/migrations/202612120001_initial_marketplace_schema.sql` has been applied to the dedicated PURCHII project on 12 December 2026. The database currently contains structure and policies, not real catalogue or customer data. Application-level integration and security tests remain outstanding.
