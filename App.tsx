@@ -65,8 +65,8 @@ const images = {
 };
 
 const categories: Category[] = [
+  { name: 'Tech', detail: 'Phones & technology', image: images.phone },
   { name: 'Cars', detail: 'Find your next drive', image: images.car },
-  { name: 'Tech', detail: 'Phones & more', image: images.phone },
   { name: 'Fashion', detail: 'Made to be seen', image: images.fashion },
   { name: 'Home', detail: 'Live comfortably', image: images.kitchen },
   { name: 'Appliances', detail: 'Everyday upgrades', image: images.appliance },
@@ -188,19 +188,24 @@ function HomePage() {
     );
   }, [activeCategory, searchQuery]);
 
-  const featuredProduct = visibleProducts.length ? visibleProducts[heroIndex % visibleProducts.length] : products[0];
+  const featuredProducts = useMemo(() => [...visibleProducts].sort((a, b) => {
+    const aVehicle = a.category === 'Cars' || a.category === 'Cars & Vehicles' ? 1 : 0;
+    const bVehicle = b.category === 'Cars' || b.category === 'Cars & Vehicles' ? 1 : 0;
+    return aVehicle - bVehicle;
+  }), [visibleProducts]);
+  const featuredProduct = featuredProducts.length ? featuredProducts[heroIndex % featuredProducts.length] : products[0];
 
   useEffect(() => {
     setHeroIndex(0);
   }, [activeCategory, searchQuery]);
 
   useEffect(() => {
-    if (visibleProducts.length < 2) return;
+    if (featuredProducts.length < 2) return;
     const rotation = window.setInterval(() => {
-      setHeroIndex((current) => (current + 1) % visibleProducts.length);
+      setHeroIndex((current) => (current + 1) % featuredProducts.length);
     }, 5000);
     return () => window.clearInterval(rotation);
-  }, [visibleProducts.length]);
+  }, [featuredProducts.length]);
 
   const cartTotal = cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
   const cartCount = cartItems.reduce((total,item)=>total+item.quantity,0);
@@ -325,15 +330,26 @@ function HomePage() {
             <div className="hero-proof"><BadgeCheck size={18} /><span>Preview catalogue · sellers not yet verified</span></div>
           </div>
           <div className="hero-visual">
-            <motion.img key={featuredProduct.id} style={{ y: heroImageY }} src={featuredProduct.image} alt={featuredProduct.name} />
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.img
+                key={featuredProduct.id}
+                style={{ y: heroImageY }}
+                src={featuredProduct.image}
+                alt={featuredProduct.name}
+                initial={{ opacity: 0, scale: 1.035 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 1.015 }}
+                transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+              />
+            </AnimatePresence>
             <div className="hero-visual-overlay" />
             <button className="hero-product-tag" type="button" onClick={() => navigate(`/product/${featuredProduct.id}`)}><span>Featured {featuredProduct.category}</span><strong>{featuredProduct.name}</strong><small>{formatPrice(featuredProduct.price)} · {featuredProduct.town}</small></button>
             <div className="hero-location-tag"><MapPin size={14} /> Zambia marketplace</div>
-            {visibleProducts.length > 1 && (
+            {featuredProducts.length > 1 && (
               <div className="hero-carousel-controls" aria-label="Featured products">
-                <button type="button" onClick={() => setHeroIndex((current) => (current - 1 + visibleProducts.length) % visibleProducts.length)} aria-label="Previous featured product">‹</button>
-                <span>{(heroIndex % visibleProducts.length) + 1} / {visibleProducts.length}</span>
-                <button type="button" onClick={() => setHeroIndex((current) => (current + 1) % visibleProducts.length)} aria-label="Next featured product">›</button>
+                <button type="button" onClick={() => setHeroIndex((current) => (current - 1 + featuredProducts.length) % featuredProducts.length)} aria-label="Previous featured product">‹</button>
+                <span>{(heroIndex % featuredProducts.length) + 1} / {featuredProducts.length}</span>
+                <button type="button" onClick={() => setHeroIndex((current) => (current + 1) % featuredProducts.length)} aria-label="Next featured product">›</button>
               </div>
             )}
             <div className="hero-circle-text">LOCAL<br />FINDS<br /><span>✳</span></div>
