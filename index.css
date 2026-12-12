@@ -316,3 +316,16 @@ h2 { margin-bottom: 0; font-size: clamp(32px, 3.2vw, 46px); line-height: .98; fo
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+.seller-sample-label {
+  align-self: flex-start;
+  margin-left: auto;
+  padding: 5px 8px;
+  border: 1px solid rgba(255,255,255,.55);
+  border-radius: 2px;
+  color: #fff;
+  font-size: 10px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  background: rgba(20,24,22,.28);
+}
