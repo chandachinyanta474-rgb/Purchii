@@ -264,7 +264,7 @@ function CheckoutPage() {
   const sellerCount = new Set(cart.map((item) => item.sellerId)).size;
   const deliveryFee = form.preference === 'Pickup' ? 0 : sellerCount * 120;
   const total = subtotal + deliveryFee;
-  const submit = (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); const required = Object.entries(form).filter(([key, value]) => ['name', 'phone', 'address', 'city', 'province'].includes(key) && !value.trim()).map(([key]) => key); if (form.payment !== 'Cash on delivery') { setErrors(['payment']); return; } if (required.length || form.phone.replace(/\D/g, '').length < 10) { setErrors([...required, ...(form.phone.replace(/\D/g, '').length < 10 ? ['phone'] : [])]); return; } const order: DemoOrder = { id: `PUR-${Math.floor(10000 + Math.random() * 89999)}`, placedAt: new Date().toLocaleDateString('en-ZM', { day: 'numeric', month: 'long', year: 'numeric' }), status: 'Order placed', seller: cart[0]?.seller ?? 'PURCHII seller', sellerId: cart[0]?.sellerId ?? 'kab-mobile', sellerIds: [...new Set(cart.map((item) => item.sellerId))], items: cart.map((item) => ({ name: item.name, quantity: item.quantity, price: item.price, image: item.image, sellerId: item.sellerId })), deliveryFee, total, address: form.address, city: form.city, province: form.province, payment: form.payment }; writeOrders([order, ...readOrders()]); writeCart([]); navigate(`/confirmation/${order.id}`); };
+  const submit = async (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); const required = Object.entries(form).filter(([key, value]) => ['name', 'phone', 'address', 'city', 'province'].includes(key) && !value.trim()).map(([key]) => key); if (form.payment !== 'Cash on delivery') { setErrors(['payment']); return; } if (required.length || form.phone.replace(/\D/g, '').length < 10) { setErrors([...required, ...(form.phone.replace(/\D/g, '').length < 10 ? ['phone'] : [])]); return; } const order: DemoOrder = { id: `PUR-${Math.floor(10000 + Math.random() * 89999)}`, placedAt: new Date().toLocaleDateString('en-ZM', { day: 'numeric', month: 'long', year: 'numeric' }), status: 'Order placed', seller: cart[0]?.seller ?? 'PURCHII seller', sellerId: cart[0]?.sellerId ?? 'kab-mobile', sellerIds: [...new Set(cart.map((item) => item.sellerId))], items: cart.map((item) => ({ name: item.name, quantity: item.quantity, price: item.price, image: item.image, sellerId: item.sellerId })), deliveryFee, total, address: form.address, city: form.city, province: form.province, payment: form.payment }; writeOrders([order, ...readOrders()]); writeCart([]); navigate(`/confirmation/${order.id}`); };
   const update = (key: string, value: string) => setForm((current) => ({ ...current, [key]: value }));
   if (!cart.length) return <PageContainer><EmptyState title="Your bag is empty." text="Add a product before starting checkout." action={<Link className="button button-dark" to="/browse">Browse products</Link>} /></PageContainer>;
   return <PageContainer className="checkout-page"><Link className="back-link" to="/cart"><ArrowLeft size={15} /> Back to bag</Link><div className="checkout-header"><div><p className="eyebrow">Buy · Checkout</p><h1>Make it yours.</h1><p>Guest checkout is available. We only ask for the details needed to deliver.</p></div><div className="checkout-steps"><span className="is-active">1 Details</span><span>2 Payment</span><span>3 Confirmation</span></div></div><div className="checkout-layout"><form className="checkout-form" onSubmit={submit}><FormSection title="Your details" step="01">{savedAddresses.length>0&&<label className="field"><span>Use a saved address</span><select value={selectedAddressId} onChange={event=>{const selected=savedAddresses.find(address=>address.id===event.target.value);setSelectedAddressId(event.target.value);if(selected)setForm(current=>({...current,name:selected.name,phone:selected.phone,address:selected.line,city:selected.town,landmark:selected.landmark}));}}><option value="">Enter details manually</option>{savedAddresses.map(address=><option key={address.id} value={address.id}>{address.name} · {address.town}{address.isDefault?' · Default':''}</option>)}</select></label>}<Field label="Full name" value={form.name} onChange={(value) => update('name', value)} error={errors.includes('name')} placeholder="Your name" /><div className="field-grid"><Field label="Phone number" value={form.phone} onChange={(value) => update('phone', value)} error={errors.includes('phone')} placeholder="+260 97 000 0000" /><Field label="City or town" value={form.city} onChange={(value) => update('city', value)} error={errors.includes('city')} placeholder="Kitwe" /><Field label="Province" value={form.province} onChange={(value) => update('province', value)} error={errors.includes('province')} placeholder="Copperbelt" /></div></FormSection><FormSection title="Delivery" step="02"><Field label="Address" value={form.address} onChange={(value) => update('address', value)} error={errors.includes('address')} placeholder="Plot number and street" /><Field label="Landmark or pickup point" value={form.landmark} onChange={(value) => update('landmark', value)} error={errors.includes('landmark')} placeholder="Near a clear landmark" /><div className="choice-grid">{['Delivery', 'Pickup'].map((choice) => <button className={form.preference === choice ? 'is-selected' : ''} type="button" key={choice} onClick={() => update('preference', choice)}><Truck size={17} /><span><strong>{choice}</strong><small>{choice === 'Delivery' ? 'To your address' : 'Collect from seller'}</small></span></button>)}</div></FormSection><FormSection title="Payment" step="03"><div className="payment-options">{['Cash on delivery', 'Airtel Money', 'MTN MoMo'].map((payment) => <button className={form.payment === payment ? 'is-selected' : ''} type="button" key={payment} disabled={payment !== 'Cash on delivery'} onClick={() => update('payment', payment)}><span className="payment-mark">{payment === 'Cash on delivery' ? 'COD' : payment === 'Airtel Money' ? 'A' : 'M'}</span><span><strong>{payment}</strong><small>{payment === 'Cash on delivery' ? 'Available for this prototype' : 'Coming soon · selection disabled at checkout'}</small></span></button>)}</div></FormSection>{errors.length > 0 && <p className="form-error">{errors.includes('payment') ? 'Mobile money payments are not connected yet. Please select Cash on delivery.' : 'Please complete the highlighted details before placing the order.'}</p>}<button className="button button-copper full-button" type="submit">Place order · {formatPrice(total)} <ArrowUpRight size={17} /></button><p className="prototype-note">This is a local demonstration checkout. Delivery charges are sample values; no live payment or stock reservation is processed.</p></form><aside className="checkout-summary"><p className="eyebrow">Your order</p><h2>{cart.length} item{cart.length === 1 ? '' : 's'}</h2>{cart.map((item) => <div className="checkout-item" key={item.id}><img src={item.image} alt="" /><div><strong>{item.name}</strong><span>Qty {item.quantity}</span></div><b>{formatPrice(item.price * item.quantity)}</b></div>)}<div className="summary-line"><span>Subtotal</span><strong>{formatPrice(subtotal)}</strong></div><div className="summary-line"><span>{form.preference === 'Pickup' ? 'Collection' : `Delivery · ${sellerCount} seller(s)`}</span><strong>{formatPrice(deliveryFee)}</strong></div><div className="summary-total"><span>Total</span><strong>{formatPrice(total)}</strong></div></aside></div></PageContainer>;
@@ -533,6 +533,7 @@ function NewSellerProduct() {
   const [form, setForm] = useState({ name:'', price:'', stock:'1', category:'', description:'', make:'Toyota', model:'', year:'2020', mileage:'', fuel:'Petrol', transmission:'Automatic', bodyType:'Sedan', engineCapacity:'', colour:'', condition:'New', imageUrl:'' });
   const [error, setError] = useState('');
   const [uploading,setUploading]=useState(false);
+  const [imagePath,setImagePath]=useState('');
   const update = (key: string, value: string) => setForm(current => ({...current,[key]:value}));
   const uploadImage = async (file:File) => {
     setError('');
@@ -543,11 +544,15 @@ function NewSellerProduct() {
       const {data:{user},error:userError}=await supabase.auth.getUser();
       if(userError)throw userError;
       if(!user)throw new Error('Sign in before uploading a seller image.');
+      const {data:store,error:storeError}=await supabase.from('stores').select('id').eq('owner_id',user.id).eq('status','active').maybeSingle();
+      if(storeError)throw storeError;
+      if(!store)throw new Error('Your seller store must be approved before uploading listing images.');
       const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'-');
       const path=user.id+'/'+Date.now()+'-'+safeName;
       const {error:uploadError}=await supabase.storage.from('product-images').upload(path,file,{contentType:file.type,upsert:false});
       if(uploadError)throw uploadError;
       const {data}=supabase.storage.from('product-images').getPublicUrl(path);
+      setImagePath(path);
       update('imageUrl',data.publicUrl);
     }catch(err){setError(err instanceof Error?err.message:'Image upload failed.');}
     finally{setUploading(false);}
@@ -562,6 +567,51 @@ function NewSellerProduct() {
     const sellerName = application.store;
     const sellerId = sellerName.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'my-store';
     const image = form.imageUrl.trim() || (isVehicle ? images.car : images.boutique);
+    let remoteId:string|undefined;
+    if(supabaseConfigured&&supabase){
+      try{
+        const {data:{user},error:userError}=await supabase.auth.getUser();
+        if(userError)throw userError;
+        if(user){
+          const {data:store,error:storeError}=await supabase.from('stores').select('id').eq('owner_id',user.id).eq('status','active').maybeSingle();
+          if(storeError)throw storeError;
+          if(store){
+            const slug=form.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)+'-'+Date.now().toString().slice(-6);
+            const {data:created,error:createError}=await supabase.from('products').insert({
+              store_id:store.id,title:form.name.trim(),slug,description:form.description.trim(),
+              category:form.category,subcategory:isVehicle?'Cars':null,price_zmw:Number(form.price),
+              quantity_available:Number(form.stock),condition:form.condition.toLowerCase().replace('-','_'),
+              status:'draft',is_featured:false,published_at:null
+            }).select('id').single();
+            if(createError)throw createError;
+            remoteId=created.id;
+            try{
+              if(isVehicle){
+                const {error:vehicleError}=await supabase.from('vehicle_details').insert({
+                  product_id:remoteId,make:form.make.trim(),model:form.model.trim(),year:Number(form.year),
+                  mileage_km:form.mileage?Number(form.mileage):null,
+                  fuel_type:form.fuel.toLowerCase(),transmission:form.transmission.toLowerCase(),
+                  body_type:form.bodyType,engine_capacity:form.engineCapacity.trim()||null,
+                  colour:form.colour.trim()||null,viewing_town:application.location.split(',')[0].trim()||'Zambia'
+                });
+                if(vehicleError)throw vehicleError;
+              }
+              if(imagePath){
+                const {error:imageError}=await supabase.from('product_images').insert({product_id:remoteId,storage_path:imagePath,alt_text:form.name.trim(),sort_order:0});
+                if(imageError)throw imageError;
+              }
+            }catch(detailError){
+              await supabase.from('products').delete().eq('id',remoteId);
+              throw detailError;
+            }
+          }
+        }
+      }catch(remoteError){
+        if(imagePath)await supabase.storage.from('product-images').remove([imagePath]);
+        setError(remoteError instanceof Error?remoteError.message:'Unable to sync this draft to PURCHII.');
+        return;
+      }
+    }
     const newProduct: Product = {
       id: Date.now(), name: form.name.trim(), sellerId, seller: sellerName,
       town: application.location || 'Zambia', category: form.category,
@@ -571,11 +621,12 @@ function NewSellerProduct() {
       description: form.description.trim(), variations: [], rating: 0, reviews: 0,
       delivery: isVehicle ? 'Viewing and collection arranged with seller' : 'Seller to confirm before purchase',
       returnPolicy: isVehicle ? 'Vehicle sale subject to independent inspection and written agreement.' : 'Seller policy to be confirmed before purchase.',
+      ...(remoteId?{remoteId}:{}),...(imagePath?{storagePath:imagePath}:{}),
       ...(isVehicle ? { vehicle: { make: form.make.trim(), model: form.model.trim(), year: Number(form.year), mileageKm: form.mileage ? Number(form.mileage) : null, fuel: form.fuel as 'Petrol'|'Diesel'|'Hybrid'|'Electric'|'Other', transmission: form.transmission as 'Manual'|'Automatic'|'CVT'|'Other', bodyType: form.bodyType, ...(form.engineCapacity.trim()?{engineCapacity:form.engineCapacity.trim()}:{}), ...(form.colour.trim()?{colour:form.colour.trim()}:{}) } } : {})
     };
     const current = readStorage<Product[]>('purchii-seller-products', []);
     writeStorage('purchii-seller-products', [...current, newProduct]);
-    writeStorage('purchii-listing-status', {...readStorage<Record<number,string>>('purchii-listing-status',{}),[newProduct.id]:'Draft · awaiting platform review'});
+    writeStorage('purchii-listing-status', {...readStorage<Record<number,string>>('purchii-listing-status',{}),[newProduct.id]:remoteId?'Draft · synced to PURCHII, awaiting review':'Draft · local only'});
     navigate('/seller-portal/products');
   };
   return <>
