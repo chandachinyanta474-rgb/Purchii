@@ -275,7 +275,7 @@ function HomePage() {
   return (
     <div className="app-shell">
       <div className="announcement-bar">
-        <span>PURCHII preview · Sample listings and prices · Vehicles and products across Zambia.</span>
+        <span>{supabaseConfigured?(liveHomeProducts.length?'PURCHII marketplace · Published seller listings · Nationwide discovery':'PURCHII is welcoming sellers · Live listings appear as stores are approved'):'PURCHII preview · Sample listings and prices · Vehicles and products across Zambia.'}</span>
         <button type="button" onClick={() => scrollTo('trust')}>Why PURCHII <ArrowUpRight size={14} /></button>
       </div>
 
@@ -311,7 +311,7 @@ function HomePage() {
               )}
             </AnimatePresence>
           </form>
-          <div className="header-location"><MapPin size={16} /><span>Deliver to<br /><strong>Lusaka</strong></span></div>
+          <div className="header-location"><MapPin size={16} /><span>Marketplace<br /><strong>Zambia-wide</strong></span></div>
           <nav className="desktop-nav" aria-label="Primary navigation">
             <button type="button" onClick={() => scrollTo('categories')}>Categories</button>
             <button type="button" onClick={() => scrollTo('sell')}>Sell</button>
@@ -441,9 +441,9 @@ function HomePage() {
 
         <section className="trust-section" id="trust">
           <div className="trust-grid container">
-            <TrustItem icon={<Store size={21} />} title="Seller information" text="Seller profiles are shown clearly; sample sellers are not yet verified." />
-            <TrustItem icon={<Truck size={21} />} title="Delivery details" text="Final delivery fees and timelines must be confirmed by each seller." />
-            <TrustItem icon={<RotateCcw size={21} />} title="Returns in writing" text="Sample return terms are placeholders pending seller agreements." />
+            <TrustItem icon={<Store size={21} />} title="Seller information" text={supabaseConfigured?(liveSellers.length?'Explore approved stores and their published seller listings.':'Seller profiles appear after vendor verification and store activation.'):'Sample seller profiles are illustrative and are not yet verified.'} />
+            <TrustItem icon={<Truck size={21} />} title="Delivery details" text="Delivery fees, coverage and timelines are confirmed with each seller before an order is placed." />
+            <TrustItem icon={<RotateCcw size={21} />} title="Returns in writing" text="Return and refund requests are handled through PURCHII support; any remedy is confirmed after review." />
           </div>
         </section>
 
