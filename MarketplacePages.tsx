@@ -740,6 +740,10 @@ function SellerOrders() {
   return <><div className="workspace-actions"><div><p className="eyebrow">Fulfilment</p><h2>Orders</h2><p className="workspace-lede">Orders assigned to your store, with status changes saved to PURCHII and visible to customers.</p></div><span className="status-pill">{orders.length} live order(s)</span></div>{error&&<p className="form-error">{error}</p>}{loading?<p className="panel-lede">Loading your store orders…</p>:orders.length?<div className="seller-orders-list">{orders.map(order=>{const current=sellerStatuses[order.id]??'new';const next=nextStatus[current];const items=order.items;return <div className="seller-order-card" key={order.id}><div className="seller-order-main"><div className="order-number">{order.id}</div><div><strong>{items.map(formatOrderItem).join(', ')}</strong><span>{order.city}{order.province?', '+order.province:''} · {order.payment} · {formatPrice(order.total)}</span></div></div><span className="status-pill">{statusLabels[current]??current}</span><button className="button button-copper" type="button" disabled={!next||updating===order.id} onClick={()=>void advance(order)}>{updating===order.id?'Saving…':next? 'Update status':'Completed'} <ArrowUpRight size={15}/></button></div>;})}</div>:<EmptyState title="No live customer orders yet." text="Orders placed for your store will appear here. Seller updates are saved centrally and customers can see their progress." action={<Link className="button button-light" to="/seller-portal/products">Manage listings</Link>}/>}</>;
 }
 
+function PortalStat({label,value,delta,icon}:{label:string;value:string;delta:string;icon:ReactNode}) {
+  return <article className="portal-stat"><div className="portal-stat-icon">{icon}</div><span>{label}</span><strong>{value}</strong><small>{delta}</small></article>;
+}
+
 function SellerAnalytics() {
   const [stats,setStats]=useState({sales:0,orders:0,units:0,top:[] as {name:string;units:number;sales:number}[]});
   const [loading,setLoading]=useState(true);
