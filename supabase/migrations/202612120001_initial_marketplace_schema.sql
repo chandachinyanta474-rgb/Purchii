@@ -363,3 +363,124 @@ for delete to authenticated using (
   bucket_id = 'product-images'
   and (storage.foldername(name))[1] = (select auth.uid())::text
 );
+
+
+-- Secure cash-on-delivery checkout. The browser sends product IDs and quantities only;
+-- the database recalculates prices, checks active stores, locks stock rows and creates
+-- the complete multi-seller order atomically. Delivery charges remain zero until a
+-- real delivery pricing policy is configured.
+create or replace function public.place_order(
+  p_items jsonb,
+  p_delivery_address jsonb,
+  p_buyer_note text default null
+)
+returns table (order_id uuid, order_number text, total_zmw numeric)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_buyer_id uuid := auth.uid();
+  v_order_id uuid;
+  v_order_number text;
+  v_subtotal numeric(14,2) := 0;
+  v_item record;
+  v_product public.products%rowtype;
+begin
+  if v_buyer_id is null then
+    raise exception 'Sign in before placing an order';
+  end if;
+
+  if jsonb_typeof(p_items) <> 'array'
+     or jsonb_array_length(p_items) < 1
+     or jsonb_array_length(p_items) > 30 then
+    raise exception 'An order must contain between 1 and 30 product lines';
+  end if;
+
+  if jsonb_typeof(p_delivery_address) <> 'object'
+     or coalesce(trim(p_delivery_address->>'recipient_name'), '') = ''
+     or coalesce(trim(p_delivery_address->>'phone'), '') = ''
+     or coalesce(trim(p_delivery_address->>'address_line'), '') = ''
+     or coalesce(trim(p_delivery_address->>'town'), '') = ''
+     or coalesce(trim(p_delivery_address->>'province'), '') = '' then
+    raise exception 'A complete delivery address is required';
+  end if;
+
+  -- Aggregate duplicate product IDs so a cart cannot bypass stock checks by
+  -- repeating the same product on multiple JSON lines.
+  for v_item in
+    select x.product_id, sum(x.quantity)::integer as quantity
+    from jsonb_to_recordset(p_items) as x(product_id uuid, quantity integer)
+    group by x.product_id
+  loop
+    if v_item.product_id is null or v_item.quantity is null or v_item.quantity < 1 then
+      raise exception 'Every order line requires a valid product and positive quantity';
+    end if;
+
+    select p.* into v_product
+    from public.products p
+    join public.stores s on s.id = p.store_id
+    where p.id = v_item.product_id
+      and p.status = 'published'
+      and s.status = 'active'
+    for update of p;
+
+    if not found then
+      raise exception 'A product is no longer available';
+    end if;
+    if v_product.quantity_available < v_item.quantity then
+      raise exception 'Insufficient stock for %', v_product.title;
+    end if;
+
+    v_subtotal := v_subtotal + (v_product.price_zmw * v_item.quantity);
+  end loop;
+
+  v_order_id := gen_random_uuid();
+  v_order_number := 'PUR-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 10));
+
+  insert into public.orders (
+    id, order_number, buyer_id, status, subtotal_zmw, delivery_fee_zmw,
+    total_zmw, payment_method, payment_status, delivery_address, buyer_note
+  ) values (
+    v_order_id, v_order_number, v_buyer_id, 'placed', v_subtotal, 0,
+    v_subtotal, 'cash_on_delivery', 'pending', p_delivery_address,
+    nullif(trim(coalesce(p_buyer_note, '')), '')
+  );
+
+  for v_item in
+    select x.product_id, sum(x.quantity)::integer as quantity
+    from jsonb_to_recordset(p_items) as x(product_id uuid, quantity integer)
+    group by x.product_id
+  loop
+    select p.* into v_product
+    from public.products p
+    join public.stores s on s.id = p.store_id
+    where p.id = v_item.product_id
+      and p.status = 'published'
+      and s.status = 'active'
+    for update of p;
+
+    insert into public.order_items (
+      order_id, product_id, store_id, product_title, unit_price_zmw, quantity
+    ) values (
+      v_order_id, v_product.id, v_product.store_id, v_product.title,
+      v_product.price_zmw, v_item.quantity
+    );
+
+    insert into public.order_sellers (order_id, store_id)
+    values (v_order_id, v_product.store_id)
+    on conflict do nothing;
+
+    update public.products
+    set quantity_available = quantity_available - v_item.quantity
+    where id = v_product.id;
+  end loop;
+
+  return query select v_order_id, v_order_number, v_subtotal;
+end;
+$$;
+
+-- This privileged function is callable only by authenticated buyers. It validates
+-- auth.uid() internally and never accepts client-supplied prices or seller IDs.
+revoke all on function public.place_order(jsonb, jsonb, text) from public, anon;
+grant execute on function public.place_order(jsonb, jsonb, text) to authenticated;
