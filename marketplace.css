@@ -338,3 +338,49 @@
     justify-content: flex-start;
   }
 }
+
+
+/* Account notifications and governance audit trail */
+.notification-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line, #deded8);
+}
+.notification-row.is-unread {
+  border-left: 3px solid var(--copper, #b87543);
+  padding-left: 12px;
+}
+.notification-row p { margin: 6px 0; color: var(--muted, #6d716d); line-height: 1.55; }
+.notification-row small { color: var(--muted, #6d716d); }
+.notification-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; white-space: nowrap; }
+.notification-actions button,
+.notification-actions a {
+  border: 0;
+  background: transparent;
+  color: var(--ink, #20231f);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.audit-details {
+  margin: 12px 0 0;
+  padding: 12px;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: var(--surface-muted, #f4f2ed);
+  color: var(--ink, #20231f);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.seller-card[role="link"] { cursor: pointer; }
+.seller-card[role="link"]:focus-visible { outline: 2px solid var(--copper, #b87543); outline-offset: 4px; }
+@media (max-width: 640px) {
+  .notification-row { flex-direction: column; }
+  .notification-actions { width: 100%; }
+}
