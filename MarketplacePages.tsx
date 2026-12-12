@@ -580,11 +580,11 @@ function NewSellerProduct() {
         const {data:{user},error:userError}=await client.auth.getUser();
         if(userError)throw userError;
         if(user){
-          const {data:store,error:storeError}=await supabase.from('stores').select('id').eq('owner_id',user.id).eq('status','active').maybeSingle();
+          const {data:store,error:storeError}=await client.from('stores').select('id').eq('owner_id',user.id).eq('status','active').maybeSingle();
           if(storeError)throw storeError;
           if(store){
             const slug=form.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)+'-'+Date.now().toString().slice(-6);
-            const {data:created,error:createError}=await supabase.from('products').insert({
+            const {data:created,error:createError}=await client.from('products').insert({
               store_id:store.id,title:form.name.trim(),slug,description:form.description.trim(),
               category:form.category,subcategory:isVehicle?'Cars':null,price_zmw:Number(form.price),
               quantity_available:Number(form.stock),condition:form.condition.toLowerCase().replace('-','_'),
@@ -608,13 +608,13 @@ function NewSellerProduct() {
                 if(imageError)throw imageError;
               }
             }catch(detailError){
-              await supabase.from('products').delete().eq('id',remoteId);
+              await client.from('products').delete().eq('id',remoteId);
               throw detailError;
             }
           }
         }
       }catch(remoteError){
-        if(imagePath)await supabase.storage.from('product-images').remove([imagePath]);
+        if(imagePath)await client.storage.from('product-images').remove([imagePath]);
         setError(remoteError instanceof Error?remoteError.message:'Unable to sync this draft to PURCHII.');
         return;
       }
