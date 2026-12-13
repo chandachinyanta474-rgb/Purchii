@@ -99,6 +99,7 @@ export const images = {
   boutiqueAlt: 'https://images.unsplash.com/photo-1713747452001-2ecfa62a0b21?auto=format&fit=crop&w=1100&q=85',
   textile: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=1100&q=85',
   kitchen: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1100&q=85',
+  decor: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1100&q=85',
   beauty: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1100&q=85',
   sports: 'https://images.unsplash.com/photo-1461896836934-28e4f4c8f4b5?auto=format&fit=crop&w=1100&q=85',
   groceries: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1100&q=85',
@@ -123,17 +124,20 @@ export const categories = [
 export const categoryImageFor = (category: string) => {
   const value = category.toLowerCase();
   if (/car|vehicle|auto|motor|transport/.test(value)) return images.car;
-  if (/appliance|audio|headphone|kitchen appliance/.test(value)) return images.appliance;
-  if (/phone|tech|computer|laptop|gadget/.test(value)) return images.phone;
-  if (/fashion|cloth|apparel|shoe|wear|accessor|textile/.test(value)) return images.textile;
+  if (/phone|tech|computer|laptop|gadget/.test(value)) return /laptop|computer/.test(value) ? images.laptop : images.phone;
+  if (/headphone|audio|speaker/.test(value)) return images.headphones;
+  if (/appliance|washing machine|fridge|refrigerator|oven/.test(value)) return images.applianceAlt;
+  if (/fashion|cloth|apparel|shoe|wear|accessor|textile/.test(value)) return images.fashionAlt;
   if (/beauty|personal care|cosmetic|skin|hair/.test(value)) return images.beauty;
   if (/sport|fitness|outdoor|exercise/.test(value)) return images.sports;
   if (/grocery|food|market|supermarket|essentials/.test(value)) return images.groceries;
-  if (/tool|hardware|building|construction|industrial/.test(value)) return images.tools;
-  if (/baby|kid|child|toy|mother/.test(value)) return images.kitchen;
-  if (/property|real estate|house|land|home|living|furniture|kitchen|decor|appliance/.test(value)) return images.kitchen;
+  if (/tool|hardware|building|construction|industrial|automotive part/.test(value)) return images.tools;
+  if (/baby|kid|child|toy|mother/.test(value)) return images.kids;
+  if (/property|real estate|house|land/.test(value)) return images.property;
+  if (/furniture|sofa|bedroom|chair/.test(value)) return images.furniture;
+  if (/home|living|kitchen|decor/.test(value)) return images.kitchen;
   if (/office|stationery|business|wholesale/.test(value)) return images.office;
-  return images.kitchen;
+  return images.decor;
 };
 
 export const products: Product[] = [
