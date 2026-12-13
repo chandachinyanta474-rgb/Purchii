@@ -72,8 +72,9 @@ const images = {
   boutiqueAlt: 'https://images.unsplash.com/photo-1713747452001-2ecfa62a0b21?auto=format&fit=crop&w=1400&q=90',
   textile: 'https://images.unsplash.com/photo-1770777352618-194b731a811f?auto=format&fit=crop&w=1400&q=90',
   kitchen: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=90',
-  africanFamily: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=90',
+  africanFamily: 'https://images.unsplash.com/photo-1577896850715-ed0b7e3ece57?auto=format&fit=crop&w=1400&q=90',
   furniture: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1100&q=85',
+  decor: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1100&q=85',
   beauty: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1100&q=85',
   sports: 'https://images.unsplash.com/photo-1461896836934-28e4f4c8f4b5?auto=format&fit=crop&w=1100&q=85',
   groceries: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1100&q=85',
@@ -87,16 +88,18 @@ const heroShowcaseSlides = [
   { category: 'Cars & vehicles', title: 'Find your next drive.', image: images.car },
   { category: 'Phones & technology', title: 'Technology, beautifully considered.', image: images.phone },
   { category: 'Fashion & clothing', title: 'Everyday style. Elevated.', image: images.fashion },
-  { category: 'Home & living', title: 'Make room for better living.', image: images.kitchen },
+  { category: 'Home & living', title: 'Make room for better living.', image: images.furniture },
   { category: 'Electronics & appliances', title: 'Smart upgrades for modern life.', image: images.appliance },
-  { category: 'Work & business', title: 'Everything you need to move forward.', image: images.office },
+  { category: 'Work & business', title: 'Everything you need to move forward.', image: images.africanFamily },
 ];
 
 const categoryPhotoByKeyword: Array<[RegExp, string]> = [
   [/car|vehicle|auto|motor|transport/i, images.car],
   [/phone|tech|electronic|computer|laptop|gadget/i, images.phone],
   [/fashion|cloth|apparel|shoe|wear|accessor/i, images.fashion],
-  [/home|kitchen|living|decor|appliance/i, images.kitchen],
+  [/furniture|sofa|bedroom|chair/i, images.furniture],
+  [/home|kitchen|living|decor/i, images.decor],
+  [/appliance/i, images.appliance],
   [/furniture|sofa|bedroom|chair/i, images.furniture],
   [/beauty|personal care|cosmetic|skin|hair/i, images.beauty],
   [/sport|fitness|outdoor|exercise/i, images.sports],
@@ -108,7 +111,7 @@ const categoryPhotoByKeyword: Array<[RegExp, string]> = [
 ];
 
 const categoryFallbackPhotos = [
-  images.boutique, images.appliance, images.textile, images.furniture,
+  images.decor, images.applianceAlt, images.fashionAlt, images.furniture,
   images.beauty, images.sports, images.groceries, images.tools,
   images.kids, images.property, images.office, images.laptopAlt,
 ];
