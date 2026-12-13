@@ -64,14 +64,15 @@ const images = {
   phoneAlt: 'https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?auto=format&fit=crop&w=1400&q=90',
   laptop: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1400&q=90',
   laptopAlt: 'https://images.pexels.com/photos/18311089/pexels-photo-18311089.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  fashion: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1400&q=90',
+  fashion: 'https://images.unsplash.com/photo-1770777352618-194b731a811f?auto=format&fit=crop&w=1400&q=90',
   fashionAlt: 'https://images.pexels.com/photos/39929278/pexels-photo-39929278.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
   appliance: 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1400&q=90',
   applianceAlt: 'https://images.pexels.com/photos/35443238/pexels-photo-35443238.png?auto=compress&cs=tinysrgb&h=650&w=940',
-  boutique: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1400&q=90',
-  boutiqueAlt: 'https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?auto=format&fit=crop&w=1400&q=90',
-  textile: 'https://images.pexels.com/photos/15353838/pexels-photo-15353838.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  boutique: 'https://images.unsplash.com/photo-1713746888221-2cc8dc37cad7?auto=format&fit=crop&w=1400&q=90',
+  boutiqueAlt: 'https://images.unsplash.com/photo-1713747452001-2ecfa62a0b21?auto=format&fit=crop&w=1400&q=90',
+  textile: 'https://images.unsplash.com/photo-1770777352618-194b731a811f?auto=format&fit=crop&w=1400&q=90',
   kitchen: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=90',
+  africanFamily: 'https://images.unsplash.com/photo-1577896850715-ed0b7e3ece57?auto=format&fit=crop&w=1400&q=90',
   furniture: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1100&q=85',
   beauty: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1100&q=85',
   sports: 'https://images.unsplash.com/photo-1461896836934-28e4f4c8f4b5?auto=format&fit=crop&w=1100&q=85',
@@ -86,7 +87,7 @@ const heroShowcaseSlides = [
   { category: 'Cars & vehicles', title: 'Find your next drive.', image: images.car },
   { category: 'Phones & technology', title: 'Technology, beautifully considered.', image: images.phone },
   { category: 'Fashion & clothing', title: 'Everyday style. Elevated.', image: images.fashion },
-  { category: 'Home & living', title: 'Make room for better living.', image: images.kitchen },
+  { category: 'Home & living', title: 'Make room for better living.', image: images.africanFamily },
   { category: 'Electronics & appliances', title: 'Smart upgrades for modern life.', image: images.appliance },
   { category: 'Work & business', title: 'Everything you need to move forward.', image: images.laptop },
 ];
@@ -206,6 +207,19 @@ const formatPrice = (price: number) => `K ${price.toLocaleString('en-ZM')}`;
 
 function HomePage() {
   const navigate = useNavigate();
+  useEffect(() => {
+    const repairImage = (event: Event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLImageElement)) return;
+      if (target.dataset.purchiiFallback === 'used') { target.style.visibility = 'hidden'; return; }
+      target.dataset.purchiiFallback = 'used';
+      const alt = (target.alt || '').toLowerCase();
+      const fallback = /car|vehicle|auto|motor/.test(alt) ? images.car : /phone|tech|laptop|computer|electronic/.test(alt) ? images.phone : /fashion|cloth|dress|chitenge|wear|shoe/.test(alt) ? images.fashion : /home|kitchen|living|furniture/.test(alt) ? images.kitchen : images.boutique;
+      target.src = fallback;
+    };
+    window.addEventListener('error', repairImage, true);
+    return () => window.removeEventListener('error', repairImage, true);
+  }, []);
   const [heroIndex, setHeroIndex] = useState(0);
   const [liveHomeProducts,setLiveHomeProducts]=useState<Product[]>([]);
   const [liveSellers,setLiveSellers]=useState<Seller[]>([]);
