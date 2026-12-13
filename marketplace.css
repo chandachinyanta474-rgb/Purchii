@@ -585,3 +585,32 @@
   .account-action-row .button { flex:1 1 145px; }
   .account-text-action { justify-content:center; flex:1 1 100%; }
 }
+
+
+/* Consistent feedback for links, buttons and navigation across customer journeys */
+.portal-nav a.is-current { color:#174ea6; background:#eaf1ff; font-weight:700; }
+.portal-nav a.is-current::after { display:none; }
+.portal-header .wordmark { transition:opacity .18s ease, transform .18s ease; }
+.portal-header .wordmark:hover { opacity:.82; transform:translateY(-1px); }
+.portal-search:focus-within { border-color:#3974c6; box-shadow:0 0 0 3px rgba(23,78,166,.10); }
+.portal-header button,
+.portal-main button,
+.portal-main a.button,
+.portal-main .text-button { transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease; }
+.portal-main button:disabled { cursor:not-allowed; opacity:.55; transform:none; box-shadow:none; }
+.portal-main a:not(.button):focus-visible,
+.portal-main button:focus-visible,
+.portal-main input:focus-visible,
+.portal-main select:focus-visible,
+.portal-main textarea:focus-visible,
+.portal-header a:focus-visible,
+.portal-header button:focus-visible {
+  outline:3px solid rgba(23,78,166,.32); outline-offset:3px;
+}
+.portal-main a:not(.button) { text-underline-offset:3px; }
+.portal-main a:not(.button):hover { text-decoration-thickness:1.5px; }
+.customer-bottom-nav a.is-current { color:#174ea6; background:#edf3ff; }
+.customer-bottom-nav a.is-current svg { stroke-width:2.5; }
+@media (prefers-reduced-motion: reduce) {
+  .portal-header *, .portal-main *, .customer-bottom-nav * { scroll-behavior:auto !important; transition-duration:.01ms !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; }
+}
