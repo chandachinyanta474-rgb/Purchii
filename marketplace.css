@@ -645,3 +645,7 @@
   .document-upload-grid { grid-template-columns:1fr; }
   .document-upload-card > p,.document-upload-card .document-hint { min-height:0; }
 }
+
+
+.account-sidebar nav a.account-admin-link { margin-top:9px; border:1px solid #c9d9f4; background:linear-gradient(110deg,#eef4ff,#f8faff); color:#174ea6; font-weight:750; }
+.account-sidebar nav a.account-admin-link:hover { border-color:#174ea6; background:#e6efff; }
