@@ -97,8 +97,14 @@ export const images = {
   applianceAlt: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=1100&q=85',
   boutique: 'https://images.unsplash.com/photo-1713746888221-2cc8dc37cad7?auto=format&fit=crop&w=1100&q=85',
   boutiqueAlt: 'https://images.unsplash.com/photo-1713747452001-2ecfa62a0b21?auto=format&fit=crop&w=1100&q=85',
-  textile: 'https://images.unsplash.com/photo-1770777352618-194b731a811f?auto=format&fit=crop&w=1100&q=85',
+  textile: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=1100&q=85',
   kitchen: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1100&q=85',
+  beauty: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1100&q=85',
+  sports: 'https://images.unsplash.com/photo-1461896836934-28e4f4c8f4b5?auto=format&fit=crop&w=1100&q=85',
+  groceries: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1100&q=85',
+  tools: 'https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=1100&q=85',
+  office: 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1100&q=85',
+  headphones: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1100&q=85',
 };
 
 export const categories = [
@@ -107,12 +113,27 @@ export const categories = [
   { name: 'Fashion & Clothing', shortName: 'Fashion', image: images.fashion, subcategories: ['Women', 'Men', 'Traditional wear'] },
   { name: 'Home & Living', shortName: 'Home', image: images.kitchen, subcategories: ['Furniture', 'Decor', 'Kitchen'] },
   { name: 'Cars & Vehicles', shortName: 'Cars', image: images.car, subcategories: ['Cars', 'SUVs', 'Pickup trucks', 'Commercial vehicles', 'Motorcycles'] },
-  { name: 'Beauty & Personal Care', shortName: 'Beauty', image: images.fashionAlt, subcategories: ['Skincare', 'Haircare', 'Fragrance'] },
-  { name: 'Sports & Outdoors', shortName: 'Sports', image: images.laptopAlt, subcategories: ['Fitness', 'Outdoor', 'Team sports'] },
-  { name: 'Automotive', shortName: 'Auto', image: images.phoneAlt, subcategories: ['Parts', 'Accessories', 'Care'] },
-  { name: 'Groceries & Essentials', shortName: 'Essentials', image: images.applianceAlt, subcategories: ['Pantry', 'Household', 'Baby'] },
-  { name: 'Business & Wholesale', shortName: 'Wholesale', image: images.laptop, subcategories: ['Office', 'Stock lots', 'Packaging'] },
+  { name: 'Beauty & Personal Care', shortName: 'Beauty', image: images.beauty, subcategories: ['Skincare', 'Haircare', 'Fragrance'] },
+  { name: 'Sports & Outdoors', shortName: 'Sports', image: images.sports, subcategories: ['Fitness', 'Outdoor', 'Team sports'] },
+  { name: 'Automotive', shortName: 'Auto', image: images.tools, subcategories: ['Parts', 'Accessories', 'Care'] },
+  { name: 'Groceries & Essentials', shortName: 'Essentials', image: images.groceries, subcategories: ['Pantry', 'Household', 'Baby'] },
+  { name: 'Business & Wholesale', shortName: 'Wholesale', image: images.office, subcategories: ['Office', 'Stock lots', 'Packaging'] },
 ];
+
+export const categoryImageFor = (category: string) => {
+  const value = category.toLowerCase();
+  if (/car|vehicle|auto|motor|transport/.test(value)) return images.car;
+  if (/phone|tech|electronic|computer|laptop|gadget/.test(value)) return images.phone;
+  if (/fashion|cloth|apparel|shoe|wear|accessor|textile/.test(value)) return images.textile;
+  if (/beauty|personal care|cosmetic|skin|hair/.test(value)) return images.beauty;
+  if (/sport|fitness|outdoor|exercise/.test(value)) return images.sports;
+  if (/grocery|food|market|supermarket|essentials/.test(value)) return images.groceries;
+  if (/tool|hardware|building|construction|industrial/.test(value)) return images.tools;
+  if (/baby|kid|child|toy|mother/.test(value)) return images.kitchen;
+  if (/property|real estate|house|land|home|living|furniture|kitchen|decor|appliance/.test(value)) return images.kitchen;
+  if (/office|stationery|business|wholesale/.test(value)) return images.office;
+  return images.kitchen;
+};
 
 export const products: Product[] = [
   { id: 101, name: 'Toyota Corolla 1.8', sellerId: 'copperbelt-motors', seller: 'Copperbelt Motors', town: 'Kitwe', category: 'Cars & Vehicles', subcategory: 'Cars', price: 185000, image: images.car, secondaryImage: images.car, note: '2018 · Automatic · Petrol · Used', stock: 1, verified: false, condition: 'Pre-owned', description: 'Example vehicle listing. Confirm registration, ownership, service history, inspection status and all fees directly with the seller before making payment.', variations: [], rating: 0, reviews: 0, delivery: 'Viewing and collection arranged with seller', returnPolicy: 'Vehicle sales are subject to a written agreement and inspection; marketplace sample listing only.', vehicle: { make: 'Toyota', model: 'Corolla', year: 2018, mileageKm: 86000, fuel: 'Petrol', transmission: 'Automatic', bodyType: 'Sedan', engineCapacity: '1.8L', colour: 'White' } },
@@ -121,10 +142,10 @@ export const products: Product[] = [
   { id: 2, name: 'Everyday Work Laptop', sellerId: 'techline', seller: 'Techline Zambia', town: 'Lusaka', category: 'Phones & Technology', subcategory: 'Laptops', price: 11250, image: images.laptop, secondaryImage: images.laptop, note: '16GB RAM · 512GB SSD', stock: 4, verified: false, condition: 'New', description: 'A focused workstation for business, study and creative work, selected for reliable everyday performance.', variations: [{ label: 'Memory', options: ['8GB', '16GB'] }, { label: 'Finish', options: ['Silver'] }], rating: 0, reviews: 0, delivery: 'Seller to confirm delivery timing and fee before purchase', returnPolicy: 'Confirm the seller’s written return policy before payment.' },
   { id: 3, name: 'Chitenge Weekend Set', sellerId: 'mosi-studio', seller: 'Mosi Studio', town: 'Kitwe', category: 'Fashion & Clothing', subcategory: 'Traditional wear', price: 680, image: images.fashion, secondaryImage: images.fashion, note: 'Hand-finished · One size', stock: 12, verified: false, condition: 'New', description: 'A vibrant, easy silhouette cut from expressive printed fabric and finished by hand in the Copperbelt.', variations: [{ label: 'Size', options: ['S/M', 'L/XL'] }], rating: 0, reviews: 0, delivery: 'Seller to confirm delivery timing and fee before purchase', returnPolicy: 'Confirm the seller’s written return policy before payment.' },
   { id: 4, name: 'Compact Espresso Maker', sellerId: 'homeground', seller: 'Homeground Living', town: 'Lusaka', category: 'Electronics & Appliances', subcategory: 'Kitchen appliances', price: 1290, image: images.appliance, secondaryImage: images.appliance, note: 'Countertop · 1.2L', stock: 6, verified: false, condition: 'New', description: 'A compact countertop machine for a calmer morning ritual, with a simple footprint for smaller kitchens.', variations: [{ label: 'Colour', options: ['Cream', 'Black'] }], rating: 0, reviews: 0, delivery: 'Seller to confirm delivery timing and fee before purchase', returnPolicy: 'Confirm the seller’s written return policy before payment.' },
-  { id: 5, name: 'Wholesale Desk Kit', sellerId: 'stockroom', seller: 'The Stockroom', town: 'Ndola', category: 'Business & Wholesale', subcategory: 'Office', price: 3400, image: images.laptopAlt, secondaryImage: images.laptopAlt, note: '10 units · Office ready', stock: 18, verified: false, condition: 'New', description: 'A useful starter bundle for growing teams, with ten practical desk essentials in one clear price.', variations: [{ label: 'Pack size', options: ['10 units', '25 units'] }], rating: 0, reviews: 0, delivery: 'Seller to confirm delivery timing and fee before purchase', returnPolicy: 'Confirm the seller’s written return policy before payment.' },
-  { id: 6, name: 'Linen Wrap Top', sellerId: 'mosi-studio', seller: 'Mosi Studio', town: 'Kitwe', category: 'Fashion & Clothing', subcategory: 'Women', price: 420, image: images.boutiqueAlt, secondaryImage: images.boutiqueAlt, note: 'Natural linen · Clay', stock: 5, verified: false, condition: 'New', description: 'An easy, breathable layer with a softly structured shape for workdays and weekends.', variations: [{ label: 'Size', options: ['S', 'M', 'L'] }], rating: 0, reviews: 0, delivery: 'Seller to confirm delivery timing and fee before purchase', returnPolicy: 'Confirm the seller’s written return policy before payment.' },
+  { id: 5, name: 'Wholesale Desk Kit', sellerId: 'stockroom', seller: 'The Stockroom', town: 'Ndola', category: 'Business & Wholesale', subcategory: 'Office', price: 3400, image: images.office, secondaryImage: images.office, note: '10 units · Office ready', stock: 18, verified: false, condition: 'New', description: 'A useful starter bundle for growing teams, with ten practical desk essentials in one clear price.', variations: [{ label: 'Pack size', options: ['10 units', '25 units'] }], rating: 0, reviews: 0, delivery: 'Seller to confirm delivery timing and fee before purchase', returnPolicy: 'Confirm the seller’s written return policy before payment.' },
+  { id: 6, name: 'Linen Wrap Top', sellerId: 'mosi-studio', seller: 'Mosi Studio', town: 'Kitwe', category: 'Fashion & Clothing', subcategory: 'Women', price: 420, image: images.textile, secondaryImage: images.textile, note: 'Natural linen · Clay', stock: 5, verified: false, condition: 'New', description: 'An easy, breathable layer with a softly structured shape for workdays and weekends.', variations: [{ label: 'Size', options: ['S', 'M', 'L'] }], rating: 0, reviews: 0, delivery: 'Seller to confirm delivery timing and fee before purchase', returnPolicy: 'Confirm the seller’s written return policy before payment.' },
   { id: 7, name: 'Stoneware Serving Bowl', sellerId: 'homeground', seller: 'Homeground Living', town: 'Lusaka', category: 'Home & Living', subcategory: 'Kitchen', price: 260, image: images.kitchen, secondaryImage: images.kitchen, note: 'Hand-finished · 28cm', stock: 14, verified: false, condition: 'New', description: 'A tactile serving piece for everyday tables, finished with a quiet matte glaze.', variations: [{ label: 'Colour', options: ['Chalk', 'Ink'] }], rating: 0, reviews: 0, delivery: 'Seller to confirm delivery timing and fee before purchase', returnPolicy: 'Confirm the seller’s written return policy before payment.' },
-  { id: 8, name: 'Wireless Headphones', sellerId: 'kab-mobile', seller: 'Kabwe Mobile Hub', town: 'Lusaka', category: 'Electronics & Appliances', subcategory: 'Audio', price: 890, image: images.phoneAlt, secondaryImage: images.phoneAlt, note: 'Noise control · Black', stock: 9, verified: false, condition: 'New', description: 'Comfortable wireless listening with simple controls and a travel-ready charging case.', variations: [{ label: 'Colour', options: ['Black', 'Sand'] }], rating: 0, reviews: 0, delivery: 'Seller to confirm delivery timing and fee before purchase', returnPolicy: 'Confirm the seller’s written return policy before payment.' },
+  { id: 8, name: 'Wireless Headphones', sellerId: 'kab-mobile', seller: 'Kabwe Mobile Hub', town: 'Lusaka', category: 'Electronics & Appliances', subcategory: 'Audio', price: 890, image: images.headphones, secondaryImage: images.headphones, note: 'Noise control · Black', stock: 9, verified: false, condition: 'New', description: 'Comfortable wireless listening with simple controls and a travel-ready charging case.', variations: [{ label: 'Colour', options: ['Black', 'Sand'] }], rating: 0, reviews: 0, delivery: 'Seller to confirm delivery timing and fee before purchase', returnPolicy: 'Confirm the seller’s written return policy before payment.' },
 ];
 
 export const sellers: SellerProfile[] = [
