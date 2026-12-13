@@ -477,3 +477,5 @@
  .auth-secure { padding:6px 8px; }
  .auth-card-foot { flex-direction:column; }
 }
+
+.auth-card-foot a{color:#174ea6;font-weight:700;text-decoration:none}.auth-card-foot a:hover{color:#d92d20;text-decoration:underline}
