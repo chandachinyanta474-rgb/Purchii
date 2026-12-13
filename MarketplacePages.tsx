@@ -62,6 +62,19 @@ const statusSteps = ['Order placed', 'Seller preparing order', 'Ready for collec
 const formatOrderItem = (item: DemoOrder['items'][number]) => item.name + (item.selectedVariations && Object.keys(item.selectedVariations).length ? ' (' + Object.entries(item.selectedVariations).map(([key,value])=>key+': '+value).join(', ') + ')' : '');
 
 export function MarketplaceRoutes() {
+  useEffect(() => {
+    const repairImage = (event: Event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLImageElement)) return;
+      if (target.dataset.purchiiFallback === 'used') { target.style.visibility = 'hidden'; return; }
+      target.dataset.purchiiFallback = 'used';
+      const alt = (target.alt || '').toLowerCase();
+      const fallback = /car|vehicle|auto|motor/.test(alt) ? images.car : /phone|tech|laptop|computer|electronic/.test(alt) ? images.phone : /fashion|cloth|dress|chitenge|wear|shoe/.test(alt) ? images.fashion : /home|kitchen|living|furniture/.test(alt) ? images.kitchen : images.boutique;
+      target.src = fallback;
+    };
+    window.addEventListener('error', repairImage, true);
+    return () => window.removeEventListener('error', repairImage, true);
+  }, []);
   return (
     <Routes>
       <Route path="browse" element={<CustomerLayout><BrowsePage /></CustomerLayout>} />
