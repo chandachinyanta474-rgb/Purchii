@@ -112,6 +112,8 @@ function RouteNotFound() {
 
 function CustomerLayout({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const currentPath = location.pathname;
   const [query, setQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -131,7 +133,7 @@ function CustomerLayout({ children }: { children: ReactNode }) {
             {searchOpen && <div className="portal-suggestions"><span>Try searching</span><button type="button" onMouseDown={() => setQuery('Samsung phones')}>Samsung phones <ArrowUpRight size={14} /></button><button type="button" onMouseDown={() => setQuery('made in Zambia')}>Made in Zambia <ArrowUpRight size={14} /></button></div>}
           </form>
           <div className="portal-location"><MapPin size={15} /> Marketplace <strong>Zambia-wide</strong></div>
-          <nav className="portal-nav"><Link className="portal-home-link" to="/" aria-label="PURCHII home"><Store size={15}/> Home</Link><Link to="/browse">Browse</Link><Link to="/sell">Sell</Link><Link to="/account">Account</Link><Link className="portal-cart" to="/cart">Cart <CartCount /></Link></nav>
+          <nav className="portal-nav"><Link className={`portal-home-link ${currentPath === '/' ? 'is-current' : ''}`} to="/" aria-label="PURCHII home"><Store size={15}/> Home</Link><Link className={currentPath.startsWith('/browse') || currentPath.startsWith('/search') ? 'is-current' : ''} to="/browse">Browse</Link><Link className={currentPath.startsWith('/sell') ? 'is-current' : ''} to="/sell">Sell</Link><Link className={currentPath.startsWith('/account') || currentPath === '/wishlist' ? 'is-current' : ''} to="/account">Account</Link><Link className={`portal-cart ${currentPath === '/cart' || currentPath.startsWith('/checkout') ? 'is-current' : ''}`} to="/cart">Cart <CartCount /></Link></nav>
           <button className="portal-menu-button" type="button" onClick={() => setMenuOpen((open) => !open)} aria-label="Open navigation">{menuOpen ? <X size={21} /> : <Menu size={21} />}</button>
         </div>
         {menuOpen && <div className="portal-mobile-menu"><Link to="/" onClick={() => setMenuOpen(false)}>Home</Link><Link to="/browse" onClick={() => setMenuOpen(false)}>Browse marketplace</Link><Link to="/account" onClick={() => setMenuOpen(false)}>My account</Link><Link to="/account/orders" onClick={() => setMenuOpen(false)}>Order history</Link><Link to="/wishlist" onClick={() => setMenuOpen(false)}>Wishlist</Link><Link to="/sell" onClick={() => setMenuOpen(false)}>Sell on PURCHII</Link></div>}
@@ -143,7 +145,8 @@ function CustomerLayout({ children }: { children: ReactNode }) {
 }
 
 function CustomerBottomNav() {
-  return <nav className="customer-bottom-nav"><Link to="/"><Store size={18} /><span>Home</span></Link><Link to="/browse"><Search size={18} /><span>Browse</span></Link><Link to="/cart"><ShoppingBag size={18} /><span>Cart <CartCount /></span></Link><Link to="/account/orders"><Truck size={18} /><span>Orders</span></Link><Link to="/account"><UserRound size={18} /><span>Me</span></Link></nav>;
+  const path = useLocation().pathname;
+  return <nav className="customer-bottom-nav" aria-label="Main navigation"><Link className={path === '/' ? 'is-current' : ''} to="/"><Store size={18} /><span>Home</span></Link><Link className={path.startsWith('/browse') || path.startsWith('/search') ? 'is-current' : ''} to="/browse"><Search size={18} /><span>Browse</span></Link><Link className={path === '/cart' || path.startsWith('/checkout') ? 'is-current' : ''} to="/cart"><ShoppingBag size={18} /><span>Cart <CartCount /></span></Link><Link className={path.startsWith('/account/orders') ? 'is-current' : ''} to="/account/orders"><Truck size={18} /><span>Orders</span></Link><Link className={path.startsWith('/account') || path === '/wishlist' ? 'is-current' : ''} to="/account"><UserRound size={18} /><span>Me</span></Link></nav>;
 }
 
 function CartCount() {
