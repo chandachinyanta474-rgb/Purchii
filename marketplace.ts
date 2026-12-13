@@ -85,20 +85,20 @@ export type DemoOrder = {
 };
 
 export const images = {
-  car: 'https://images.unsplash.com/photo-1642130204821-74126d1cb88e?auto=format&fit=crop&w=1100&q=85',
-  carAlt: 'https://images.unsplash.com/photo-1742697167580-af91e3ead35e?auto=format&fit=crop&w=1100&q=85',
-  phone: 'https://images.pexels.com/photos/18311088/pexels-photo-18311088.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  phoneAlt: 'https://images.pexels.com/photos/12935120/pexels-photo-12935120.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  laptop: 'https://images.pexels.com/photos/62689/pexels-photo-62689.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  laptopAlt: 'https://images.pexels.com/photos/18311089/pexels-photo-18311089.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  fashion: 'https://images.pexels.com/photos/34187112/pexels-photo-34187112.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  fashionAlt: 'https://images.pexels.com/photos/39929278/pexels-photo-39929278.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  appliance: 'https://images.pexels.com/photos/36573009/pexels-photo-36573009.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  applianceAlt: 'https://images.pexels.com/photos/35443238/pexels-photo-35443238.png?auto=compress&cs=tinysrgb&h=650&w=940',
-  boutique: 'https://images.pexels.com/photos/6114329/pexels-photo-6114329.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  boutiqueAlt: 'https://images.pexels.com/photos/8387820/pexels-photo-8387820.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  textile: 'https://images.pexels.com/photos/15353838/pexels-photo-15353838.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  kitchen: 'https://images.pexels.com/photos/38609262/pexels-photo-38609262.png?auto=compress&cs=tinysrgb&h=650&w=940',
+  car: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1100&q=85',
+  carAlt: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1100&q=85',
+  phone: 'https://images.unsplash.com/photo-1511709268805-4e7f1c1b1b8b?auto=format&fit=crop&w=1100&q=85',
+  phoneAlt: 'https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?auto=format&fit=crop&w=1100&q=85',
+  laptop: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1100&q=85',
+  laptopAlt: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1100&q=85',
+  fashion: 'https://images.unsplash.com/photo-1770777352618-194b731a811f?auto=format&fit=crop&w=1100&q=85',
+  fashionAlt: 'https://images.unsplash.com/photo-1713747452001-2ecfa62a0b21?auto=format&fit=crop&w=1100&q=85',
+  appliance: 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1100&q=85',
+  applianceAlt: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=1100&q=85',
+  boutique: 'https://images.unsplash.com/photo-1713746888221-2cc8dc37cad7?auto=format&fit=crop&w=1100&q=85',
+  boutiqueAlt: 'https://images.unsplash.com/photo-1713747452001-2ecfa62a0b21?auto=format&fit=crop&w=1100&q=85',
+  textile: 'https://images.unsplash.com/photo-1770777352618-194b731a811f?auto=format&fit=crop&w=1100&q=85',
+  kitchen: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1100&q=85',
 };
 
 export const categories = [
