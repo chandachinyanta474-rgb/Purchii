@@ -366,12 +366,14 @@ h2 { margin-bottom: 0; font-size: clamp(32px, 3.2vw, 46px); line-height: .98; fo
 
 /* Hero artwork: an intentional diagonal transition, softened into the copy panel. */
 @media (min-width: 801px) {
-  .hero { position: relative; isolation: isolate; overflow: hidden; }
-  .hero-copy { position: relative; z-index: 1; padding-right: 104px; }
-  .hero-visual { z-index: 2; margin-left: -68px; clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%); }
-  .hero-visual::before { left: 0; width: 30%; background: linear-gradient(105deg, #101828 0%, rgba(16,24,40,.88) 28%, rgba(16,24,40,.42) 68%, transparent 100%); clip-path: polygon(34% 0, 100% 0, 66% 100%, 0 100%); }
+  .hero { position: relative; isolation: isolate; overflow: hidden; gap: 0; padding: 12px; border-radius: 22px; background: linear-gradient(112deg, #101828 0%, #102b50 100%); box-shadow: 0 24px 70px rgba(16,24,40,.14); }
+  .hero-copy { position: relative; z-index: 1; padding-right: 72px; border-radius: 14px 0 0 14px; background: linear-gradient(112deg, #101828 0%, #102b50 100%); }
+  .hero-visual { z-index: 2; margin-left: 0; border-radius: 0 14px 14px 0; clip-path: none; }
+  .hero-visual::before { left: 0; width: 42%; background: linear-gradient(90deg, #102b50 0%, rgba(16,43,80,.82) 28%, rgba(16,43,80,.28) 68%, transparent 100%); clip-path: none; }
 }
 @media (max-width: 800px) {
-  .hero-visual { margin-left: 0; clip-path: polygon(0 7%, 100% 0, 100% 100%, 0 100%); }
-  .hero-visual::before { top: 0; right: 0; bottom: auto; left: 0; width: 100%; height: 92px; background: linear-gradient(180deg, #102b50 0%, rgba(16,43,80,.5) 48%, transparent 100%); clip-path: none; }
+  .hero { padding: 8px; border-radius: 18px; }
+  .hero-copy { border-radius: 12px 12px 0 0; padding: 46px 28px 34px; }
+  .hero-visual { margin-left: 0; border-radius: 0 0 12px 12px; clip-path: none; }
+  .hero-visual::before { top: 0; right: 0; bottom: auto; left: 0; width: 100%; height: 72px; background: linear-gradient(180deg, #102b50 0%, rgba(16,43,80,.5) 48%, transparent 100%); clip-path: none; }
 }
