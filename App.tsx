@@ -237,6 +237,10 @@ function HomePage() {
       Home: 'Home & Living',
       Appliances: 'Electronics & Appliances',
       Wholesale: 'Business & Wholesale',
+      Beauty: 'Beauty & Personal Care',
+      Sports: 'Sports & Outdoors',
+      Auto: 'Automotive',
+      Essentials: 'Groceries & Essentials',
     };
     const selectedCategory = categoryAliases[activeCategory] ?? activeCategory;
     const sourceProducts = supabaseConfigured ? liveHomeProducts : products;
@@ -307,7 +311,7 @@ function HomePage() {
 
   const setCategory = (category: string) => {
     setActiveCategory(category);
-    const routeCategory: Record<string, string> = { Cars: 'Cars & Vehicles', Tech: 'Phones & Technology', Fashion: 'Fashion & Clothing', Home: 'Home & Living', Appliances: 'Electronics & Appliances', Wholesale: 'Business & Wholesale' };
+    const routeCategory: Record<string, string> = { Cars: 'Cars & Vehicles', Tech: 'Phones & Technology', Fashion: 'Fashion & Clothing', Home: 'Home & Living', Appliances: 'Electronics & Appliances', Wholesale: 'Business & Wholesale', Beauty: 'Beauty & Personal Care', Sports: 'Sports & Outdoors', Auto: 'Automotive', Essentials: 'Groceries & Essentials' };
     navigate(category === 'All' ? '/browse' : `/category/${encodeURIComponent(routeCategory[category] ?? category)}`);
   };
 
