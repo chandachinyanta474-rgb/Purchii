@@ -479,3 +479,109 @@
 }
 
 .auth-card-foot a{color:#174ea6;font-weight:700;text-decoration:none}.auth-card-foot a:hover{color:#d92d20;text-decoration:underline}
+
+
+/* PURCHII navigation and interaction refinement */
+.portal-nav a {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 9px;
+  border-radius: 9px;
+  transition: color .18s ease, background .18s ease, transform .18s ease;
+}
+.portal-nav a:hover { color: #174ea6; background: rgba(23,78,166,.07); transform: translateY(-1px); }
+.portal-nav a[aria-current="page"] { color: #174ea6; background: rgba(23,78,166,.09); font-weight: 700; }
+.portal-nav .portal-home-link { color: #174ea6; background: rgba(23,78,166,.07); font-weight: 700; }
+.portal-mobile-menu a { display:flex; align-items:center; min-height:42px; padding:9px 12px; border-radius:9px; }
+.portal-mobile-menu a:hover { background:rgba(23,78,166,.08); color:#174ea6; }
+
+.account-page { padding-top: clamp(32px,4vw,54px); }
+.account-page .page-intro { align-items:center; margin-bottom:30px; }
+.account-page .page-intro h1 { font-size:clamp(38px,4.3vw,54px); letter-spacing:-.065em; }
+.account-page .page-intro > a,
+.account-page .page-intro > button { flex:none; }
+.account-layout { grid-template-columns:238px minmax(0,1fr); gap:24px; align-items:start; }
+.account-sidebar {
+  position:sticky; top:112px; align-content:start; gap:14px;
+  padding:18px; border:1px solid rgba(16,24,40,.07); border-radius:16px;
+  background:linear-gradient(160deg,#fff 0%,#f8faff 100%);
+  box-shadow:0 8px 26px rgba(16,24,40,.045);
+}
+.account-sidebar-top { display:flex; align-items:center; gap:11px; min-width:0; padding:2px 2px 15px; border-bottom:1px solid rgba(16,24,40,.08); }
+.account-sidebar-top > div:last-child { min-width:0; display:grid; gap:4px; }
+.account-sidebar-top strong { overflow-wrap:anywhere; color:#101828; font-size:12px; line-height:1.4; }
+.account-sidebar-top span { color:#667085; font-size:10px; }
+.account-avatar { width:38px; height:38px; flex:none; display:grid; place-items:center; border-radius:12px; background:linear-gradient(145deg,#174ea6,#102b50); color:white; font-weight:700; }
+.account-sidebar nav { display:grid; gap:4px; }
+.account-sidebar nav a {
+  min-height:42px; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:0 11px; border-radius:9px; color:#475467; font-size:12px; font-weight:550;
+  text-decoration:none; transition:background .18s ease,color .18s ease,transform .18s ease;
+}
+.account-sidebar nav a:hover { color:#174ea6; background:#edf3ff; transform:translateX(2px); }
+.account-sidebar nav a.is-active { color:#174ea6; background:#eaf1ff; box-shadow:inset 3px 0 0 #174ea6; font-weight:700; }
+.account-sidebar nav a.account-home-link { justify-content:flex-start; color:#174ea6; background:#f1f5ff; font-weight:700; margin-bottom:5px; }
+.account-sidebar nav a.account-home-link svg:last-child { margin-left:auto; }
+.account-content { min-width:0; }
+.account-panel {
+  padding:clamp(22px,3vw,34px); border:1px solid rgba(16,24,40,.08); border-radius:16px;
+  background:#fff; box-shadow:0 12px 36px rgba(16,24,40,.055);
+}
+.account-panel > h2 { max-width:760px; margin:0 0 8px; font-size:clamp(27px,3vw,38px); line-height:1.08; letter-spacing:-.055em; }
+.account-panel .panel-lede { max-width:760px; margin-bottom:22px; color:#667085; font-size:13px; line-height:1.65; }
+.account-panel .eyebrow { margin-bottom:10px; }
+.account-panel .profile-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.account-panel .profile-fields .field:last-child { grid-column:1/-1; }
+.account-panel .field { display:grid; gap:7px; min-width:0; }
+.account-panel .field > span { color:#475467; font-size:11px; font-weight:650; }
+.account-panel .field input,
+.account-panel .settings-form input,
+.account-panel .settings-form textarea {
+  min-height:46px; padding:11px 13px; border:1px solid #d0d5dd; border-radius:9px;
+  background:#fff; color:#101828; font-size:13px; transition:border-color .18s ease,box-shadow .18s ease;
+}
+.account-panel .field input:hover { border-color:#98a2b3; }
+.account-panel .field input:focus,
+.account-panel .settings-form input:focus,
+.account-panel .settings-form textarea:focus { outline:0; border-color:#3974c6; box-shadow:0 0 0 3px rgba(23,78,166,.12); }
+.account-action-row { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:22px; }
+.account-action-row .button { min-height:46px; padding:0 17px; border-radius:9px; box-shadow:none; }
+.account-action-row .button-copper { background:#d92d20; color:#fff; }
+.account-action-row .button-copper:hover { background:#b42318; box-shadow:0 7px 16px rgba(217,45,32,.16); }
+.account-action-row .button-light { background:#f2f4f7; color:#344054; }
+.account-action-row .button-light:hover { background:#e9eef6; color:#174ea6; }
+.account-text-action { display:inline-flex; align-items:center; gap:6px; min-height:42px; padding:0 8px; color:#174ea6; font-size:12px; font-weight:650; text-decoration:none; border-radius:8px; }
+.account-text-action:hover { background:#f1f5ff; }
+.account-page .page-intro .button,
+.account-page .page-intro a.button { min-height:42px; border-radius:9px; }
+.account-page a:focus-visible,
+.account-page button:focus-visible,
+.portal-header a:focus-visible,
+.portal-header button:focus-visible,
+.portal-mobile-menu a:focus-visible {
+  outline:3px solid rgba(23,78,166,.35); outline-offset:3px;
+}
+.account-sidebar nav a:focus-visible { outline-offset:1px; }
+.account-page .account-panel .saved-message { display:flex; align-items:center; gap:8px; margin:14px 0 0; }
+.account-page .account-panel .form-error { padding:11px 13px; border-radius:9px; background:#fff1f0; }
+@media (max-width:900px) {
+  .account-layout { grid-template-columns:1fr; gap:16px; }
+  .account-sidebar { position:static; padding:14px; }
+  .account-sidebar nav { display:flex; overflow-x:auto; padding-bottom:3px; }
+  .account-sidebar nav a { flex:none; min-width:max-content; }
+  .account-sidebar nav a:hover { transform:none; }
+}
+@media (max-width:600px) {
+  .account-page { padding-top:28px; }
+  .account-page .page-intro { align-items:flex-start; }
+  .account-layout { gap:13px; }
+  .account-panel { padding:20px 16px; border-radius:13px; }
+  .account-panel .profile-fields { grid-template-columns:1fr; }
+  .account-panel .profile-fields .field:last-child { grid-column:auto; }
+  .account-action-row { align-items:stretch; }
+  .account-action-row .button { flex:1 1 145px; }
+  .account-text-action { justify-content:center; flex:1 1 100%; }
+}
