@@ -123,7 +123,8 @@ export const categories = [
 export const categoryImageFor = (category: string) => {
   const value = category.toLowerCase();
   if (/car|vehicle|auto|motor|transport/.test(value)) return images.car;
-  if (/phone|tech|electronic|computer|laptop|gadget/.test(value)) return images.phone;
+  if (/appliance|audio|headphone|kitchen appliance/.test(value)) return images.appliance;
+  if (/phone|tech|computer|laptop|gadget/.test(value)) return images.phone;
   if (/fashion|cloth|apparel|shoe|wear|accessor|textile/.test(value)) return images.textile;
   if (/beauty|personal care|cosmetic|skin|hair/.test(value)) return images.beauty;
   if (/sport|fitness|outdoor|exercise/.test(value)) return images.sports;
@@ -150,7 +151,7 @@ export const products: Product[] = [
 
 export const sellers: SellerProfile[] = [
   { id: 'mosi-studio', name: 'Mosi Studio', town: 'Kitwe', province: 'Copperbelt', image: images.boutique, coverImage: images.textile, description: 'Example seller profile for the PURCHII preview. This is not a verified business account.', categories: ['Fashion & Clothing'], rating: 0, reviews: 0, verified: false, delivery: 'Seller to confirm delivery timing and fee before purchase', returnPolicy: 'Confirm the seller’s written return policy before payment.' },
-  { id: 'kab-mobile', name: 'Kabwe Mobile Hub', town: 'Lusaka', province: 'Lusaka', image: images.boutiqueAlt, coverImage: images.phone, description: 'Example seller profile for the PURCHII preview. This is not a verified business account.', categories: ['Phones & Technology', 'Electronics & Appliances'], rating: 0, reviews: 0, verified: false, delivery: 'Seller to confirm delivery timing and fee before purchase', returnPolicy: 'Confirm the seller’s written return policy before payment.' },
+  { id: 'kab-mobile', name: 'Kabwe Mobile Hub', town: 'Lusaka', province: 'Lusaka', image: images.phone, coverImage: images.phone, description: 'Example seller profile for the PURCHII preview. This is not a verified business account.', categories: ['Phones & Technology', 'Electronics & Appliances'], rating: 0, reviews: 0, verified: false, delivery: 'Seller to confirm delivery timing and fee before purchase', returnPolicy: 'Confirm the seller’s written return policy before payment.' },
   { id: 'homeground', name: 'Homeground Living', town: 'Lusaka', province: 'Lusaka', image: images.kitchen, coverImage: images.appliance, description: 'Example seller profile for the PURCHII preview. This is not a verified business account.', categories: ['Home & Living', 'Electronics & Appliances'], rating: 0, reviews: 0, verified: false, delivery: 'Seller to confirm delivery timing and fee before purchase', returnPolicy: 'Confirm the seller’s written return policy before payment.' },
   { id: 'techline', name: 'Techline Zambia', town: 'Lusaka', province: 'Lusaka', image: images.laptop, coverImage: images.laptopAlt, description: 'Example seller profile for the PURCHII preview. This is not a verified business account.', categories: ['Phones & Technology'], rating: 0, reviews: 0, verified: false, delivery: 'Seller to confirm delivery timing and fee before purchase', returnPolicy: 'Confirm the seller’s written return policy before payment.' },
   { id: 'copperbelt-motors', name: 'Copperbelt Motors', town: 'Kitwe', province: 'Copperbelt', image: images.car, coverImage: images.carAlt, description: 'Sample vehicle seller profile for the PURCHII cars and vehicles experience. Seller identity and vehicle documents have not been verified.', categories: ['Cars & Vehicles'], rating: 0, reviews: 0, verified: false, delivery: 'Arrange viewing and collection directly with the seller after verification.', returnPolicy: 'Vehicle sale terms must be confirmed in a written agreement.' },
