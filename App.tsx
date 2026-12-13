@@ -19,7 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import { FormEvent, ReactNode, useEffect, useMemo, useState } from 'react';
-import { CartLine, categoryImageFor, products as marketplaceProducts, readCart, writeCart } from './marketplace';
+import { CartLine, categories as marketplaceCategories, categoryImageFor, products as marketplaceProducts, readCart, writeCart } from './marketplace';
 
 type Product = {
   id: number;
@@ -86,48 +86,33 @@ const images = {
 
 const heroShowcaseSlides = [
   { category: 'Cars & vehicles', title: 'Find your next drive.', image: images.carAlt },
-  { category: 'Phones & technology', title: 'Technology, beautifully considered.', image: images.phoneAlt },
-  { category: 'Fashion & clothing', title: 'Everyday style. Elevated.', image: images.fashionAlt },
-  { category: 'Home & living', title: 'Make room for better living.', image: images.furniture },
+  { category: 'Phones & technology', title: 'Technology, beautifully considered.', image: images.phone },
+  { category: 'Fashion & clothing', title: 'Everyday style. Elevated.', image: images.fashion },
+  { category: 'Home & living', title: 'Make room for better living.', image: images.decor },
   { category: 'Electronics & appliances', title: 'Smart upgrades for modern life.', image: images.applianceAlt },
-  { category: 'Work & business', title: 'Everything you need to move forward.', image: images.africanFamily },
+  { category: 'Work & business', title: 'Everything you need to move forward.', image: images.office },
 ];
 
-const categoryPhotoByKeyword: Array<[RegExp, string]> = [
-  [/car|vehicle|auto|motor|transport/i, images.car],
-  [/phone|tech|electronic|computer|laptop|gadget/i, images.phone],
-  [/fashion|cloth|apparel|shoe|wear|accessor/i, images.fashion],
-  [/furniture|sofa|bedroom|chair/i, images.furniture],
-  [/home|kitchen|living|decor/i, images.decor],
-  [/appliance/i, images.appliance],
-  [/furniture|sofa|bedroom|chair/i, images.furniture],
-  [/beauty|personal care|cosmetic|skin|hair/i, images.beauty],
-  [/sport|fitness|outdoor|exercise/i, images.sports],
-  [/grocery|food|market|supermarket/i, images.groceries],
-  [/tool|hardware|building|construction|industrial/i, images.tools],
-  [/baby|kid|child|toy|mother/i, images.kids],
-  [/property|real estate|house|land/i, images.property],
-  [/office|stationery|business|wholesale/i, images.office],
-];
+const getCategoryPhoto = (name: string, shortName = '') => {
+  const value = `${name} ${shortName}`.toLowerCase();
+  if (/automotive|auto parts|spare parts/.test(value)) return images.tools;
+  if (/car|vehicle|motor/.test(value)) return images.car;
+  if (/phone|technology|tech/.test(value)) return images.phoneAlt;
+  if (/electronics|appliance|audio/.test(value)) return images.appliance;
+  if (/fashion|clothing|apparel/.test(value)) return images.fashionAlt;
+  if (/home|living|furniture|kitchen|decor/.test(value)) return images.furniture;
+  if (/beauty|personal care|skincare|haircare/.test(value)) return images.beauty;
+  if (/sport|outdoor|fitness/.test(value)) return images.sports;
+  if (/grocer|essential|pantry|food/.test(value)) return images.groceries;
+  if (/business|wholesale|office|packaging/.test(value)) return images.office;
+  return images.decor;
+};
 
-const categoryFallbackPhotos = [
-  images.decor, images.applianceAlt, images.fashionAlt, images.furniture,
-  images.beauty, images.sports, images.groceries, images.tools,
-  images.kids, images.property, images.office, images.laptopAlt,
-];
-
-const getCategoryPhoto = (name: string, index = 0) =>
-  categoryPhotoByKeyword.find(([pattern]) => pattern.test(name))?.[1]
-  ?? categoryFallbackPhotos[index % categoryFallbackPhotos.length];
-
-const categories: Category[] = [
-  { name: 'Tech', detail: 'Phones & technology', image: images.phone },
-  { name: 'Cars', detail: 'Find your next drive', image: images.car },
-  { name: 'Fashion', detail: 'Made to be seen', image: images.fashion },
-  { name: 'Home', detail: 'Live comfortably', image: images.kitchen },
-  { name: 'Appliances', detail: 'Everyday upgrades', image: images.appliance },
-  { name: 'Wholesale', detail: 'For growing shops', image: images.office },
-];
+const categories: Category[] = marketplaceCategories.map((category) => ({
+  name: category.shortName,
+  detail: category.subcategories.slice(0, 2).join(' · '),
+  image: getCategoryPhoto(category.name, category.shortName),
+}));
 
 const products: Product[] = [
   { id: 101, name: 'Toyota Corolla 1.8', seller: 'Copperbelt Motors', town: 'Kitwe', price: 185000, category: 'Cars', image: images.car, secondaryImage: images.car, note: '2018 · Automatic · Petrol · Used' },
@@ -231,7 +216,7 @@ function HomePage() {
   const [activeCategory, setActiveCategory] = useState('All');
   useEffect(()=>{let active=true;const load=async()=>{if(!supabaseConfigured||!supabase){setLiveHomeProducts([]);return;}try{const {data,error}=await supabase!.from('products').select('id,title,category,price_zmw,description,quantity_available,condition,attributes,stores(id,name,town,status,verified_at),product_images(storage_path,sort_order)').eq('status','published').order('is_featured',{ascending:false}).order('published_at',{ascending:false}).limit(60);if(error)throw error;const rows=(data??[]).map((row:any)=>{const store=Array.isArray(row.stores)?row.stores[0]:row.stores;if(!store||store.status!=='active')return null;const photo=(row.product_images??[]).sort((x:any,y:any)=>x.sort_order-y.sort_order)[0];const image=photo?.storage_path?supabase!.storage.from('product-images').getPublicUrl(photo.storage_path).data.publicUrl:row.attributes?.image_url||categoryImageFor(String(row.category??''));return {id:parseInt(String(row.id).replace(/-/g,'').slice(0,8),16),remoteId:row.id,sellerId:store.id,stock:Number(row.quantity_available),verified:Boolean(store.verified_at),condition:row.condition==='new'?'New':'Pre-owned',name:row.title,seller:store.name??'PURCHII seller',town:store.town??'Zambia',price:Number(row.price_zmw),category:row.category,image,secondaryImage:image,note:row.description?.slice(0,90)??'',variations:row.attributes?.variations??[]} as Product;}).filter(Boolean) as Product[];if(active)setLiveHomeProducts(rows);}catch(error){console.error('PURCHII homepage catalogue could not load',error);if(active)setLiveHomeProducts([]);}};void load();return()=>{active=false;};},[]);
   useEffect(()=>{let active=true;const load=async()=>{if(!supabaseConfigured||!supabase){setLiveSellers([]);return;}try{const {data,error}=await supabase.from('stores').select('id,name,town,description,logo_url,verified_at,products(count)').eq('status','active').order('created_at',{ascending:false}).limit(12);if(error)throw error;const rows=(data??[]).map((store:any)=>({id:store.id,isLive:true,verified:Boolean(store.verified_at),name:store.name,town:store.town,image:store.logo_url||images.boutique,products:(store.products?.[0]?.count??0)+' published listings',story:store.description||'An independent seller on PURCHII.'} as Seller));if(active)setLiveSellers(rows);}catch(error){console.error('PURCHII seller directory could not load',error);if(active)setLiveSellers([]);}};void load();return()=>{active=false;};},[]);
-  useEffect(()=>{let active=true;const load=async()=>{if(!supabaseConfigured||!supabase){setHomeCategories(categories);return;}try{const {data,error}=await supabase.from('marketplace_categories').select('name,short_name,subcategories').eq('is_active',true).order('sort_order',{ascending:true});if(error)throw error;const aliasNames:Record<string,string>={Tech:'Phones & Technology',Cars:'Cars & Vehicles',Fashion:'Fashion & Clothing',Home:'Home & Living',Appliances:'Electronics & Appliances',Wholesale:'Business & Wholesale'};const rows=(data??[]).map((row:any,index:number)=>{const fallback=categories.find(item=>item.name.toLowerCase()===String(row.name).toLowerCase()||item.name===aliasNames[row.short_name]);return {name:row.name,detail:(row.subcategories??[]).slice(0,2).join(' · ')||'Explore this category',image:fallback?.image??getCategoryPhoto(String(row.name??''),index)};});if(active)setHomeCategories(rows);}catch(error){console.error('PURCHII managed homepage categories could not load',error);if(active)setHomeCategories([]);}};void load();return()=>{active=false;};},[]);
+  useEffect(()=>{let active=true;const load=async()=>{if(!supabaseConfigured||!supabase){setHomeCategories(categories);return;}try{const {data,error}=await supabase.from('marketplace_categories').select('name,short_name,subcategories').eq('is_active',true).order('sort_order',{ascending:true});if(error)throw error;const rows=(data??[]).map((row:any)=>({name:row.short_name||row.name,detail:(row.subcategories??[]).slice(0,2).join(' · ')||'Explore this category',image:getCategoryPhoto(String(row.name??''),String(row.short_name??''))}));if(active)setHomeCategories(rows);}catch(error){console.error('PURCHII managed homepage categories could not load',error);if(active)setHomeCategories([]);}};void load();return()=>{active=false;};},[]);
   useEffect(()=>{let active=true;let boundaryTimer:number|undefined;const load=async()=>{if(!supabaseConfigured||!supabase)return;try{const {data,error}=await supabase.from('marketplace_homepage_content').select('announcement_text,hero_eyebrow,hero_description,primary_cta_text,secondary_cta_text,starts_at,ends_at').eq('id','main').eq('is_active',true).maybeSingle();if(error)throw error;const now=Date.now();const starts=data?.starts_at?Date.parse(data.starts_at):null;const ends=data?.ends_at?Date.parse(data.ends_at):null;const isWithinSchedule=(!starts||starts<=now)&&(!ends||ends>now);if(active)setHomepageContent(data&&isWithinSchedule?data:null);const nextBoundary=starts&&starts>now?starts:ends&&ends>now?ends:null;if(active&&nextBoundary)boundaryTimer=window.setTimeout(()=>void load(),Math.max(250,nextBoundary-Date.now()+250));}catch(error){console.error('PURCHII homepage content could not load',error);}};void load();return()=>{active=false;if(boundaryTimer)window.clearTimeout(boundaryTimer);};},[]);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
