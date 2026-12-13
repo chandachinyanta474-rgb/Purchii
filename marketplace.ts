@@ -112,34 +112,36 @@ export const images = {
 };
 
 export const categories = [
-  { name: 'Phones & Technology', shortName: 'Tech', image: images.phone, subcategories: ['Phones', 'Laptops', 'Accessories'] },
-  { name: 'Electronics & Appliances', shortName: 'Appliances', image: images.appliance, subcategories: ['Kitchen appliances', 'Audio', 'Home office'] },
-  { name: 'Fashion & Clothing', shortName: 'Fashion', image: images.fashion, subcategories: ['Women', 'Men', 'Traditional wear'] },
-  { name: 'Home & Living', shortName: 'Home', image: images.kitchen, subcategories: ['Furniture', 'Decor', 'Kitchen'] },
-  { name: 'Cars & Vehicles', shortName: 'Cars', image: images.car, subcategories: ['Cars', 'SUVs', 'Pickup trucks', 'Commercial vehicles', 'Motorcycles'] },
+  { name: 'Phones & Technology', shortName: 'Tech', image: images.phoneAlt, subcategories: ['Phones', 'Laptops', 'Accessories'] },
+  { name: 'Electronics & Appliances', shortName: 'Appliances', image: images.applianceAlt, subcategories: ['Kitchen appliances', 'Audio', 'Home office'] },
+  { name: 'Fashion & Clothing', shortName: 'Fashion', image: images.fashionAlt, subcategories: ['Women', 'Men', 'Traditional wear'] },
+  { name: 'Home & Living', shortName: 'Home', image: images.furniture, subcategories: ['Furniture', 'Decor', 'Kitchen'] },
+  { name: 'Cars & Vehicles', shortName: 'Cars', image: images.carAlt, subcategories: ['Cars', 'SUVs', 'Pickup trucks', 'Commercial vehicles', 'Motorcycles'] },
   { name: 'Beauty & Personal Care', shortName: 'Beauty', image: images.beauty, subcategories: ['Skincare', 'Haircare', 'Fragrance'] },
   { name: 'Sports & Outdoors', shortName: 'Sports', image: images.sports, subcategories: ['Fitness', 'Outdoor', 'Team sports'] },
   { name: 'Automotive', shortName: 'Auto', image: images.tools, subcategories: ['Parts', 'Accessories', 'Care'] },
   { name: 'Groceries & Essentials', shortName: 'Essentials', image: images.groceries, subcategories: ['Pantry', 'Household', 'Baby'] },
-  { name: 'Business & Wholesale', shortName: 'Wholesale', image: images.office, subcategories: ['Office', 'Stock lots', 'Packaging'] },
+  { name: 'Business & Wholesale', shortName: 'Wholesale', image: images.laptopAlt, subcategories: ['Office', 'Stock lots', 'Packaging'] },
 ];
 
 export const categoryImageFor = (category: string) => {
   const value = category.toLowerCase();
-  if (/car|vehicle|auto|motor|transport/.test(value)) return images.car;
-  if (/phone|tech|computer|laptop|gadget/.test(value)) return /laptop|computer/.test(value) ? images.laptop : images.phone;
+  if (/automotive|auto parts|spare parts|vehicle parts/.test(value)) return images.tools;
+  if (/car|vehicle|motor|transport/.test(value)) return images.car;
+  if (/laptop|computer/.test(value)) return images.laptop;
+  if (/phone|tech|gadget/.test(value)) return images.phoneAlt;
   if (/headphone|audio|speaker/.test(value)) return images.headphones;
-  if (/appliance|washing machine|fridge|refrigerator|oven/.test(value)) return images.applianceAlt;
+  if (/appliance|washing machine|fridge|refrigerator|oven|electronics/.test(value)) return images.appliance;
   if (/fashion|cloth|apparel|shoe|wear|accessor|textile/.test(value)) return images.fashionAlt;
   if (/beauty|personal care|cosmetic|skin|hair/.test(value)) return images.beauty;
   if (/sport|fitness|outdoor|exercise/.test(value)) return images.sports;
-  if (/grocery|food|market|supermarket|essentials/.test(value)) return images.groceries;
-  if (/tool|hardware|building|construction|industrial|automotive part/.test(value)) return images.tools;
+  if (/grocery|food|market|supermarket|essentials|pantry/.test(value)) return images.groceries;
+  if (/tool|hardware|building|construction|industrial/.test(value)) return images.tools;
   if (/baby|kid|child|toy|mother/.test(value)) return images.kids;
   if (/property|real estate|house|land/.test(value)) return images.property;
   if (/furniture|sofa|bedroom|chair/.test(value)) return images.furniture;
   if (/home|living|kitchen|decor/.test(value)) return images.kitchen;
-  if (/office|stationery|business|wholesale/.test(value)) return images.office;
+  if (/office|stationery|business|wholesale|packaging/.test(value)) return images.office;
   return images.decor;
 };
 
