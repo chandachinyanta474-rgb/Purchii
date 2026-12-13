@@ -106,7 +106,7 @@ export const images = {
   beauty: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1100&q=85',
   sports: 'https://images.unsplash.com/photo-1461896836934-28e4f4c8f4b5?auto=format&fit=crop&w=1100&q=85',
   groceries: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1100&q=85',
-  tools: 'https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=1100&q=85',
+  tools: 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1100&q=85',
   office: 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1100&q=85',
   headphones: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1100&q=85',
 };
@@ -121,7 +121,7 @@ export const categories = [
   { name: 'Sports & Outdoors', shortName: 'Sports', image: images.sports, subcategories: ['Fitness', 'Outdoor', 'Team sports'] },
   { name: 'Automotive', shortName: 'Auto', image: images.tools, subcategories: ['Parts', 'Accessories', 'Care'] },
   { name: 'Groceries & Essentials', shortName: 'Essentials', image: images.groceries, subcategories: ['Pantry', 'Household', 'Baby'] },
-  { name: 'Business & Wholesale', shortName: 'Wholesale', image: images.laptopAlt, subcategories: ['Office', 'Stock lots', 'Packaging'] },
+  { name: 'Business & Wholesale', shortName: 'Wholesale', image: images.office, subcategories: ['Office', 'Stock lots', 'Packaging'] },
 ];
 
 export const categoryImageFor = (category: string) => {
