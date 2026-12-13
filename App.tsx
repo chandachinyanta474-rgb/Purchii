@@ -197,7 +197,7 @@ const sellers: Seller[] = [
   {
     name: 'Kabwe Mobile Hub',
     town: 'Lusaka, Lusaka Province',
-    image: images.boutiqueAlt,
+    image: images.phone,
     products: 'Phones · Tech accessories',
     story: 'Straightforward tech, clear warranties.',
   },
