@@ -483,7 +483,7 @@ function AuthPage({mode}:{mode:'signin'|'signup'}) {
         </form>
         <div className="auth-switch">{mode==='signup'?'Already have an account?':'New to PURCHII?'} <Link to={mode==='signup'?'/account/sign-in':'/account/sign-up'}>{mode==='signup'?'Sign in':'Create an account'}</Link></div>
         {mode==='signin'&&<div className="auth-forgot"><Link to="/account/reset-password">Forgot your password?</Link></div>}
-        <div className="auth-card-foot"><span>By continuing, you agree to PURCHII&apos;s marketplace terms.</span><span>© PURCHII</span></div>
+        <div className="auth-card-foot"><span>Review PURCHII&apos;s <Link to="/policies">marketplace policies</Link> before continuing.</span><span>© PURCHII</span></div>
       </section>
     </div>
   </PageContainer>;
