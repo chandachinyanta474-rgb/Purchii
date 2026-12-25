@@ -1,24 +1,23 @@
 # Purchii setup
 
-Purchii is now structured as a single-owner online retail store. Customers browse the catalogue; only an authenticated account explicitly listed in public.store_admins can manage products, suppliers and private costs.
+Purchii is a single-owner online retail store. Customers browse the catalogue; only an authenticated account explicitly listed in public.store_admins can manage products, suppliers and private costs.
 
-## 1. Restore the existing Supabase project
+## Existing backend
 
-The existing PURCHII Supabase project is currently paused. Restore it in the Supabase dashboard before applying the new schema or connecting the website. Restoring a paused project may affect billing depending on the plan.
+The PURCHII Supabase project is active and healthy.
 
 Project reference: fqvnzybospdtjkjuyyqk
 
-## 2. Apply the store migration
+The additive single-owner store migration has been applied. It creates:
+- public.store_admins
+- public.store_products
+- public.store_suppliers
+- public.store_product_costs
+- the public purchii-products image bucket and restricted upload policies
 
-Deploy supabase/migrations/20261225000100_single_owner_store.sql to the PURCHII project using the Supabase CLI migration workflow. The migration is additive: it creates the new store tables and image bucket without deleting the old marketplace tables or records.
+The migration does not delete or modify the legacy marketplace tables.
 
-## 3. Configure the frontend
-
-Copy .env.example to .env.local for local development and set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.
-
-Add the same two values to the Purchii Vercel project's Environment Variables for Preview and Production, then redeploy. Use the project's publishable key, never a service-role or secret key in browser code.
-
-## 4. Create the store owner account
+## Configure the owner account
 
 In Supabase Dashboard, create the owner's user under Authentication. Public sign-ups should remain disabled because Purchii is not a multi-vendor platform.
 
@@ -29,9 +28,15 @@ Copy that user's UUID and run this once in the SQL Editor:
 
 Only users in store_admins can access the private owner dashboard at /owner. The table has no public insert policy, so visitors cannot grant themselves admin access.
 
-## 5. Manage products
+## Manage products
 
 Sign in at /owner using the owner account. Add products, update ZMW selling prices, upload product images, set products to draft or published, and record supplier and fulfilment costs. Supplier costs are stored separately from public product data and are protected by Row Level Security.
+
+## Frontend environment
+
+The Vercel preview branch has the required VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY variables configured. The publishable key is safe for browser use; never expose a service-role or secret key in frontend code.
+
+For local development, copy .env.example to .env.local and set the same two variables.
 
 ## Current implementation boundary
 
