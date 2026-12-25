@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, Heart, Menu, Search, ShieldCheck, ShoppingBag, Truck, X, Zap } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronDown, Menu, Search, ShieldCheck, ShoppingBag, Truck, X, Zap } from 'lucide-react';
 import { supabase } from './supabase';
 import OwnerDashboard from './OwnerDashboard';
 
