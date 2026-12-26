@@ -83,7 +83,12 @@ Deno.serve(async (req) => {
 
   // Idempotency prevents a double tap or network retry from creating duplicate orders.
   const { data: existing } = await supabase.from("store_orders").select("id,order_number,total_zmw,order_status,payment_status").eq("checkout_key", checkoutKey).maybeSingle();
-  if (existing) return json({ ok: true, order: existing, duplicate_request: true });
+  if (existing) {
+    const { data: existingItems } = await supabase.from("store_order_items")
+      .select("product_name,quantity,unit_price_zmw,line_total_zmw")
+      .eq("order_id", existing.id);
+    return json({ ok: true, order: existing, items: existingItems ?? [], duplicate_request: true });
+  }
 
   const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
   const rateHash = await sha256(`${serviceKey}:${forwarded}`);
@@ -159,6 +164,7 @@ Deno.serve(async (req) => {
   return json({
     ok: true,
     order,
+    items: snapshots,
     notification_results: [],
     payment_note: "Order is awaiting payment. Fulfilment must wait until the Purchii owner manually verifies the received funds.",
   }, 201);
