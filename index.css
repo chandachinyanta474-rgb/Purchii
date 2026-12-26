@@ -61,3 +61,9 @@
 .checkout-form .button{width:100%;height:auto;min-height:48px;padding:12px;font-size:11px}
 .checkout-form>small{font-size:9px;line-height:1.55;color:#7c8993}
 .checkout-error{margin:0;padding:9px;border-radius:7px;background:#fff0ef;color:#a13e37;font-size:10px;line-height:1.5}
+
+.manual-payment-box{margin:18px 0;padding:15px;border:1px solid #e7d7bb;border-radius:10px;background:#fffaf1}
+.manual-payment-box>b{font-size:12px;color:#5f481f}.manual-payment-box p{font-size:10px;line-height:1.55;color:#806a42;margin:7px 0 12px}
+.manual-payment-box label{display:flex;flex-direction:column;gap:6px;font-size:10px;color:#65717b}
+.manual-payment-box input{border:1px solid #e0e5e8;border-radius:8px;padding:10px;font:12px 'DM Sans',sans-serif;background:#fff}
+.manual-payment-box .order-advance{margin-top:11px}
