@@ -51,6 +51,7 @@ function Storefront() {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
+  const [checkoutKey, setCheckoutKey] = useState(() => crypto.randomUUID());
   const [customer, setCustomer] = useState({ name: '', email: '', phone: '', address: '', city: 'Kitwe', notes: '' });
 
   useEffect(() => {
@@ -93,7 +94,7 @@ function Storefront() {
     setCheckoutBusy(true); setCheckoutError('');
     const { data, error } = await supabase.functions.invoke('create-order', {
       body: {
-        checkout_key: crypto.randomUUID(),
+        checkout_key: checkoutKey,
         customer,
         items: cart.map((line) => ({ product_id: line.product.id, quantity: line.quantity })),
         website: '',
@@ -105,9 +106,11 @@ function Storefront() {
       return;
     }
     const order = data.order;
-    const lines = cart.map((line) => '- ' + line.product.name + ' x ' + line.quantity + ' — ' + money(line.product.price_zmw * line.quantity)).join('\n');
+    const orderItems = Array.isArray(order.items) ? order.items : cart.map((line) => ({ product_name: line.product.name, quantity: line.quantity, line_total_zmw: line.product.price_zmw * line.quantity }));
+    const lines = orderItems.map((item: { product_name: string; quantity: number; line_total_zmw: number }) => '- ' + item.product_name + ' x ' + item.quantity + ' — ' + money(Number(item.line_total_zmw))).join('\n');
     const message = 'Hello Purchii, I would like to confirm this order.\nOrder: ' + order.order_number + '\n' + lines + '\nProduct subtotal: ' + money(Number(order.total_zmw)) + '\nDelivery fee: To be confirmed by Purchii.\nFinal amount: Please confirm before payment.\nName: ' + customer.name + '\nPhone: ' + customer.phone + '\nDelivery: ' + customer.address + ', ' + customer.city + (customer.notes.trim() ? '\nNote: ' + customer.notes.trim() : '') + '\nPlease share payment instructions.';
     setCart([]);
+    setCheckoutKey(crypto.randomUUID());
     setCheckoutOpen(false);
     window.location.assign('https://wa.me/260979575922?text=' + encodeURIComponent(message));
   }
