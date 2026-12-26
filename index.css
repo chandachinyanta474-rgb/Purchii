@@ -91,7 +91,7 @@
 @media(max-width:600px){.legal-top{height:66px;padding:0 18px}.legal-content{padding:42px 20px 55px}.legal-content p,.legal-content li{font-size:13px}.legal-footer{padding:20px;flex-direction:column}.legal-footer nav{gap:15px;flex-wrap:wrap}}
 
 /* Scroll-direction-aware storefront header */
-.header{position:fixed;top:0;left:0;right:0;width:100%;transform:translateY(0);transition:transform .24s ease,box-shadow .24s ease;will-change:transform;box-shadow:0 5px 20px rgba(16,29,44,.06)}
+.header{position:sticky;top:0;transform:translateY(0);transition:transform .24s ease,box-shadow .24s ease;will-change:transform;box-shadow:0 5px 20px rgba(16,29,44,.06)}
 .header.header-hidden{transform:translateY(-110%)}
 .header.header-visible{transform:translateY(0)}
 .header-spacer{height:84px}
