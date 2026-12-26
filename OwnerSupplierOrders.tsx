@@ -115,7 +115,7 @@ export default function OwnerSupplierOrders() {
     }
     if (Number(shippingCost) < 0 || Number(otherCost) < 0) { setMessage('Costs cannot be negative.'); return; }
     setBusy(true); setMessage('');
-    const poNumber = 'SPO-' + new Date().toISOString().slice(0,10).replaceAll('-','') + '-' + crypto.randomUUID().slice(0,6).toUpperCase();
+    const poNumber = 'SPO-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + crypto.randomUUID().slice(0,6).toUpperCase();
     const { data: po, error: poError } = await supabase.from('store_supplier_orders').insert({
       customer_order_id: selectedOrder.id, supplier_id: supplierId, purchase_order_number: poNumber,
       shipping_cost_zmw: Number(shippingCost || 0), other_cost_zmw: Number(otherCost || 0), supplier_notes: supplierNotes.trim(),
