@@ -13,6 +13,7 @@ export default function OwnerDashboard() {
   const [configured] = useState(Boolean(supabase));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [creatingAccount, setCreatingAccount] = useState(false);
   const [user, setUser] = useState<{ id: string; email?: string } | null>(null);
   const [authorized, setAuthorized] = useState(false);
   const [checking, setChecking] = useState(true);
@@ -36,7 +37,13 @@ export default function OwnerDashboard() {
     async function verify() {
       if (!supabase || !user) { setAuthorized(false); setChecking(false); return; }
       setChecking(true);
-      const { data, error } = await supabase.from('store_admins').select('user_id').eq('user_id', user.id).maybeSingle();
+      let { data, error } = await supabase.from('store_admins').select('user_id').eq('user_id', user.id).maybeSingle();
+      if (!data && !error && user.email?.toLowerCase() === 'ambrosechanda474@gmail.com') {
+        await supabase.rpc('bootstrap_purchii_owner');
+        const refreshed = await supabase.from('store_admins').select('user_id').eq('user_id', user.id).maybeSingle();
+        data = refreshed.data;
+        error = refreshed.error;
+      }
       if (!alive) return;
       setAuthorized(Boolean(data && !error));
       setChecking(false);
@@ -63,6 +70,34 @@ export default function OwnerDashboard() {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
     if (error) setMessage(error.message);
+  }
+
+  async function createOwnerAccount(event: FormEvent) {
+    event.preventDefault();
+    if (!supabase) return;
+    if (email.trim().toLowerCase() !== 'ambrosechanda474@gmail.com') {
+      setMessage('This private setup link is reserved for the designated Purchii owner email.');
+      return;
+    }
+    if (password.length < 10) {
+      setMessage('Use a password with at least 10 characters.');
+      return;
+    }
+    setBusy(true); setMessage('');
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim().toLowerCase(),
+      password,
+      options: { emailRedirectTo: window.location.origin + '/owner' },
+    });
+    setBusy(false);
+    if (error) { setMessage(error.message); return; }
+    if (data.session) {
+      setMessage('Account created. Your owner access is being verified…');
+      setUser({ id: data.session.user.id, email: data.session.user.email });
+    } else {
+      setMessage('Account created. Check your email and confirm the address, then return here to sign in.');
+      setCreatingAccount(false);
+    }
   }
 
   async function signOut() {
@@ -150,7 +185,7 @@ export default function OwnerDashboard() {
 
   if (!configured) return <div className="owner-page"><div className="owner-card"><Link to="/" className="back-link"><ArrowLeft size={16} /> Back to Purchii</Link><span className="eyebrow">PURCHII / STORE SETUP</span><h1>Owner access</h1><p>The storefront design is ready, but the Purchii Supabase project is currently paused. Once it is restored and the Vercel environment variables are added, this private dashboard will let you manage products, prices, images and supplier costs.</p><div className="setup-note">Required settings: VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.</div></div></div>;
   if (checking) return <div className="owner-page"><div className="owner-card">Checking store access…</div></div>;
-  if (!user) return <div className="owner-page"><form className="owner-card" onSubmit={signIn}><Link to="/" className="back-link"><ArrowLeft size={16} /> Back to Purchii</Link><span className="eyebrow">PRIVATE STORE ACCESS</span><h1>Welcome back.</h1><p>Sign in to manage your Purchii catalogue. Store owner accounts are created privately; there is no public seller registration.</p><label>Email address<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label><label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label><button className="button button-dark" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'} <ArrowLeft size={16} /></button>{message && <small className="form-message">{message}</small>}</form></div>;
+  if (!user) return <div className="owner-page"><form className="owner-card" onSubmit={creatingAccount ? createOwnerAccount : signIn}><Link to="/" className="back-link"><ArrowLeft size={16} /> Back to Purchii</Link><span className="eyebrow">PRIVATE STORE ACCESS</span><h1>{creatingAccount ? 'Set up your owner account.' : 'Welcome back.'}</h1><p>{creatingAccount ? 'Create the first Purchii owner login using the designated email. Email verification is required before owner privileges are granted.' : 'Sign in to manage your Purchii catalogue. Store owner accounts are private; there is no public seller registration.'}</p><label>Email address<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" /></label><label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={creatingAccount ? 10 : 1} autoComplete={creatingAccount ? 'new-password' : 'current-password'} /></label><button className="button button-dark" disabled={busy}>{busy ? 'Please wait…' : creatingAccount ? 'Create owner account' : 'Sign in'} <ArrowLeft size={16} /></button><button type="button" className="text-link owner-mode-toggle" onClick={() => { setCreatingAccount(!creatingAccount); setMessage(''); }}>{creatingAccount ? 'Already have an account? Sign in' : 'First-time owner? Create your account'}</button>{message && <small className="form-message">{message}</small>}</form></div>;
   if (!authorized) return <div className="owner-page"><div className="owner-card"><Link to="/" className="back-link"><ArrowLeft size={16} /> Back to Purchii</Link><span className="eyebrow">ACCESS RESTRICTED</span><h1>This account is not a store admin.</h1><p>Your account is signed in, but it has not been added to the Purchii owner access list. Ask the project administrator to provision your account in the store_admins table.</p><button className="button button-dark" onClick={signOut}>Sign out <LogOut size={16} /></button></div></div>;
 
   return <div className="admin-shell">
