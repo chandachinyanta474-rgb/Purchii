@@ -28,7 +28,7 @@ export default function OwnerOrders() {
   const [filter, setFilter] = useState('all');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [message, setMessage] = useState('');
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState('');\n  const [paymentReference, setPaymentReference] = useState('');
 
   const loadOrders = useCallback(async () => {
     if (!supabase || !userId) return;
@@ -83,6 +83,20 @@ export default function OwnerOrders() {
     setBusyId(null);
   }
 
+  async function confirmManualPayment(order: Order) {
+    if (!supabase || order.payment_status === 'paid') return;
+    const confirmed = window.confirm('Have you personally checked your mobile money or bank account and confirmed the full amount has arrived? Only continue if the funds are received.');
+    if (!confirmed) return;
+    setBusyId(order.id); setMessage('');
+    const { error } = await supabase.rpc('confirm_purchii_manual_payment', {
+      p_order_id: order.id,
+      p_reference: paymentReference.trim() || null,
+    });
+    if (error) setMessage('Payment was not confirmed: ' + error.message);
+    else { setMessage('Payment verified and recorded for ' + order.order_number + '.'); setPaymentReference(''); await loadOrders(); }
+    setBusyId(null);
+  }
+
   async function advance(order: Order) {
     if (!supabase || order.payment_status !== 'paid') return;
     const index = steps.indexOf(order.order_status);
@@ -128,11 +142,11 @@ export default function OwnerOrders() {
         <section className="order-detail">
           {selected ? <>
             <div className="order-detail-head"><div><span className="eyebrow">ORDER DETAILS</span><h2>{selected.order_number}</h2></div><span className={'status-pill status-' + selected.order_status}>{labels[selected.order_status] ?? selected.order_status}</span></div>
-            <div className="payment-guard"><ShieldCheck size={18} /><span><b>Payment: {selected.payment_status.toUpperCase()}</b><small>{selected.payment_status === 'paid' ? 'Payment is marked verified by the payment system.' : 'Do not place a supplier order until a payment provider verifies payment.'}</small></span></div>
+            <div className="payment-guard"><ShieldCheck size={18} /><span><b>Payment: {selected.payment_status.toUpperCase()}</b><small>{selected.payment_status === 'paid' ? 'Payment is marked verified by the payment system.' : 'Do not place a supplier order until you have personally verified the funds.'}</small></span></div>
             <h3>Items ordered</h3>
             {selected.store_order_items?.map((item) => <div className="order-item" key={item.id}>{item.image_url ? <img src={item.image_url} alt="" /> : <div className="order-item-placeholder">P.</div>}<span><b>{item.product_name}</b><small>{item.quantity} × {money(item.unit_price_zmw)}</small></span><strong>{money(item.line_total_zmw)}</strong></div>)}
             <div className="order-totals"><span>Subtotal</span><b>{money(selected.subtotal_zmw)}</b><span>Delivery</span><b>{money(selected.delivery_fee_zmw)}</b><span>Total</span><b>{money(selected.total_zmw)}</b></div>
-            <h3>Customer & delivery</h3>
+            {selected.payment_status !== 'paid' && selected.order_status === 'awaiting_payment' && <div className="manual-payment-box"><b>Manual payment verification</b><p>Check your mobile money or bank account first. Never mark an order paid from a screenshot alone.</p><label>Payment reference (optional)<input value={paymentReference} onChange={(e) => setPaymentReference(e.target.value)} placeholder="Transaction reference" /></label><button className="order-advance" disabled={busyId === selected.id} onClick={() => void confirmManualPayment(selected)}>{busyId === selected.id ? 'Saving…' : 'Confirm funds received'}</button></div>}<h3>Customer & delivery</h3>
             <div className="customer-details"><b>{selected.customer_name}</b><span>{selected.customer_email}</span><span>{selected.customer_phone}</span><span>{selected.delivery_address}{selected.delivery_city ? ', ' + selected.delivery_city : ''}</span>{selected.delivery_notes && <small>Note: {selected.delivery_notes}</small>}</div>
             <label className="order-note-label">Internal note<textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Private operations note…" rows={3} /></label>
             <button className="order-advance order-note-save" disabled={busyId === selected.id} onClick={() => void saveInternalNote(selected)}>Save private note</button>
