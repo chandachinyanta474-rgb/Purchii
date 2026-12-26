@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';\nimport type { FormEvent } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, ChevronDown, Menu, Search, ShieldCheck, ShoppingBag, Truck, X, Zap } from 'lucide-react';
