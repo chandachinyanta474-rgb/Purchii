@@ -49,9 +49,10 @@ The additive order migration creates:
 - store_order_items: immutable product name, unit price and quantity snapshots
 - store_order_events: owner activity/audit history
 - store_order_notifications: queued customer/owner notification records
+- store_payment_events: provider event ledger with a unique provider/event ID to reject duplicate callbacks
 - store_checkout_rate_limits: hashed-IP rate limiting for guest checkout
 
-Guest order creation is server-side through the Supabase Edge Function create-order. It re-reads active product prices from the database, rejects invalid quantities, applies idempotency and rate limiting, and never trusts totals supplied by a browser. The function is intentionally gated: it returns 503 unless PURCHII_CHECKOUT_ENABLED=true is set after a payment provider has been selected and tested. It currently creates unpaid/awaiting-payment orders only; it does not mark orders paid or trigger supplier fulfilment.
+Guest order creation is server-side through the Supabase Edge Function create-order. It re-reads active product prices from the database, rejects invalid quantities, applies idempotency and rate limiting, and never trusts totals supplied by a browser. The function is intentionally gated: it returns 503 unless PURCHII_CHECKOUT_ENABLED=true is set after a payment provider has been selected and tested. It currently creates unpaid/awaiting-payment orders only; it does not mark orders paid or trigger supplier fulfilment. Payment status cannot be changed by the authenticated owner client: only the server-side provider webhook will receive the required database privileges. A database transition guard prevents unpaid orders from entering fulfilment and enforces the fulfilment sequence.
 
 ## Before accepting customer orders
 
