@@ -53,7 +53,8 @@ function Storefront() {
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
   const [checkoutKey, setCheckoutKey] = useState(() => crypto.randomUUID());
-  const [customer, setCustomer] = useState({ name: '', email: '', phone: '', address: '', city: 'Kitwe', notes: '' });
+  const [customer, setCustomer] = useState({ name: '', email: '', phone: '', address: '', city: 'Kitwe', notes: '', shippingMethod: 'purchii', courierName: '' });
+  const [headerVisible, setHeaderVisible] = useState(true);
 
   useEffect(() => {
     let alive = true;
@@ -70,6 +71,26 @@ function Storefront() {
   }, []);
 
   useEffect(() => { localStorage.setItem('purchii-cart-v2', JSON.stringify(cart)); }, [cart]);
+
+  useEffect(() => {
+    let previousY = window.scrollY;
+    let ticking = false;
+    const updateHeader = () => {
+      const currentY = window.scrollY;
+      if (currentY <= 24) setHeaderVisible(true);
+      else if (Math.abs(currentY - previousY) > 4) setHeaderVisible(currentY < previousY);
+      previousY = currentY;
+      ticking = false;
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateHeader);
+        ticking = true;
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const visible = useMemo(() => products.filter((p) => {
     const matchesCategory = category === 'All' || p.category === category;
@@ -123,7 +144,7 @@ function Storefront() {
   return (
     <div className="store-shell">
       <div className="topline"><span>Thoughtfully selected technology.</span></div>
-      <header className="header">
+      <header className={headerVisible ? "header header-visible" : "header header-hidden"}>
         <Link to="/" className="brand" aria-label="Purchii home">purchii<span>.</span></Link>
         <nav className={menuOpen ? 'nav nav-open' : 'nav'}>
           <a href="#collections" onClick={() => setMenuOpen(false)}>Collections</a>
@@ -221,7 +242,13 @@ function Storefront() {
               <label>Phone number<input required type="tel" value={customer.phone} onChange={(e) => setCustomer({ ...customer, phone: e.target.value })} placeholder="+260..." /></label>
               <label>Delivery address<input required minLength={5} maxLength={300} value={customer.address} onChange={(e) => setCustomer({ ...customer, address: e.target.value })} placeholder="Area, street or landmark" /></label>
               <label>Town / city<input value={customer.city} onChange={(e) => setCustomer({ ...customer, city: e.target.value })} /></label>
-              <label>Order note (optional)<textarea rows={2} maxLength={500} value={customer.notes} onChange={(e) => setCustomer({ ...customer, notes: e.target.value })} /></label>
+              <fieldset className="shipping-choice">
+                <legend>Delivery preference</legend>
+                <label className="shipping-option"><input type="radio" name="shippingMethod" value="purchii" checked={customer.shippingMethod === 'purchii'} onChange={() => setCustomer({ ...customer, shippingMethod: 'purchii', courierName: '' })} /><span><b>Use Purchii delivery</b><small>We arrange the courier and confirm the delivery fee with you before payment.</small></span></label>
+                <label className="shipping-option"><input type="radio" name="shippingMethod" value="own" checked={customer.shippingMethod === 'own'} onChange={() => setCustomer({ ...customer, shippingMethod: 'own' })} /><span><b>I'll use my own courier</b><small>You choose, book and pay your preferred shipping company directly.</small></span></label>
+                {customer.shippingMethod === 'own' && <label>Your courier company (optional)<input maxLength={100} value={customer.courierName} onChange={(e) => setCustomer({ ...customer, courierName: e.target.value })} placeholder="e.g. your preferred courier" /></label>}
+              </fieldset>
+              <label>Order note (optional)<textarea rows={2} maxLength={350} value={customer.notes} onChange={(e) => setCustomer({ ...customer, notes: e.target.value })} /></label>
               <div className="terms-consent"><input type="checkbox" required aria-label="Agree to Terms and Conditions and Privacy Policy" /> <span>I have read and agree to the <Link to="/terms" target="_blank" rel="noreferrer">Terms & Conditions</Link> and <Link to="/privacy" target="_blank" rel="noreferrer">Privacy Policy</Link>.</span></div>
               {checkoutError && <p className="checkout-error">{checkoutError}</p>}
               <button className="button button-dark" disabled={checkoutBusy}>{checkoutBusy ? 'Submitting order…' : 'Place order & continue to WhatsApp'} <ArrowRight size={16} /></button>
