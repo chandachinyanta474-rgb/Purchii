@@ -117,7 +117,7 @@ function Storefront() {
     const { data, error } = await supabase.functions.invoke('create-order', {
       body: {
         checkout_key: checkoutKey,
-        customer,
+        customer: { ...customer, notes: ['Shipping preference: ' + (customer.shippingMethod === 'own' ? 'Customer-arranged courier' + (customer.courierName.trim() ? ' (' + customer.courierName.trim() + ')' : '') : 'Purchii-arranged delivery'), customer.notes.trim()].filter(Boolean).join(' | ').slice(0, 500) },
         items: cart.map((line) => ({ product_id: line.product.id, quantity: line.quantity })),
         website: '',
       },
@@ -130,7 +130,7 @@ function Storefront() {
     const order = data.order;
     const orderItems = Array.isArray(order.items) ? order.items : cart.map((line) => ({ product_name: line.product.name, quantity: line.quantity, line_total_zmw: line.product.price_zmw * line.quantity }));
     const lines = orderItems.map((item: { product_name: string; quantity: number; line_total_zmw: number }) => '- ' + item.product_name + ' x ' + item.quantity + ' — ' + money(Number(item.line_total_zmw))).join('\n');
-    const message = 'Hello Purchii, I would like to confirm this order.\nOrder: ' + order.order_number + '\n' + lines + '\nProduct subtotal: ' + money(Number(order.total_zmw)) + '\nDelivery fee: To be confirmed by Purchii.\nFinal amount: Please confirm before payment.\nName: ' + customer.name + '\nPhone: ' + customer.phone + '\nDelivery: ' + customer.address + ', ' + customer.city + (customer.notes.trim() ? '\nNote: ' + customer.notes.trim() : '') + '\nPlease share payment instructions.';
+    const shippingSummary = customer.shippingMethod === 'own' ? 'Customer-arranged courier' + (customer.courierName.trim() ? ' (' + customer.courierName.trim() + ')' : '') + '. Customer will book and pay the courier directly.' : 'Please arrange delivery through Purchii and confirm the delivery fee before payment.';\n    const message = 'Hello Purchii, I would like to confirm this order.\nOrder: ' + order.order_number + '\n' + lines + '\nProduct subtotal: ' + money(Number(order.total_zmw)) + '\nShipping: ' + shippingSummary + '\nFinal amount: Please confirm before payment.\nName: ' + customer.name + '\nPhone: ' + customer.phone + '\nDelivery: ' + customer.address + ', ' + customer.city + (customer.notes.trim() ? '\nNote: ' + customer.notes.trim() : '') + '\nPlease share payment instructions.';
     setCart([]);
     setCheckoutKey(crypto.randomUUID());
     setCheckoutOpen(false);
