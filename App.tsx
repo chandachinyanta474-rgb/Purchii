@@ -5,6 +5,7 @@ import { ArrowRight, ArrowUpRight, ChevronDown, Menu, Search, ShieldCheck, Shopp
 import { supabase } from './supabase';
 import OwnerDashboard from './OwnerDashboard';
 import OwnerOrders from './OwnerOrders';
+import OwnerSupplierOrders from './OwnerSupplierOrders';
 
 type Product = {
   id: string;
@@ -187,5 +188,5 @@ function Storefront() {
 }
 
 export default function App() {
-  return <BrowserRouter><Routes><Route path="/" element={<Storefront />} /><Route path="/owner" element={<OwnerDashboard />} /><Route path="/owner/orders" element={<OwnerOrders />} /><Route path="*" element={<Storefront />} /></Routes></BrowserRouter>;
+  return <BrowserRouter><Routes><Route path="/" element={<Storefront />} /><Route path="/owner" element={<OwnerDashboard />} /><Route path="/owner/orders" element={<OwnerOrders />} /><Route path="/owner/supplier-orders" element={<OwnerSupplierOrders />} /><Route path="*" element={<Storefront />} /></Routes></BrowserRouter>;
 }
