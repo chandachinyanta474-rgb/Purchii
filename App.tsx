@@ -222,7 +222,7 @@ function Storefront() {
               <label>Delivery address<input required minLength={5} maxLength={300} value={customer.address} onChange={(e) => setCustomer({ ...customer, address: e.target.value })} placeholder="Area, street or landmark" /></label>
               <label>Town / city<input value={customer.city} onChange={(e) => setCustomer({ ...customer, city: e.target.value })} /></label>
               <label>Order note (optional)<textarea rows={2} maxLength={500} value={customer.notes} onChange={(e) => setCustomer({ ...customer, notes: e.target.value })} /></label>
-              <label className="terms-consent"><input type="checkbox" required /> <span>I have read and agree to the <Link to="/terms" target="_blank" rel="noreferrer">Terms & Conditions</Link> and <Link to="/privacy" target="_blank" rel="noreferrer">Privacy Policy</Link>.</span></label>
+              <div className="terms-consent"><input type="checkbox" required aria-label="Agree to Terms and Conditions and Privacy Policy" /> <span>I have read and agree to the <Link to="/terms" target="_blank" rel="noreferrer">Terms & Conditions</Link> and <Link to="/privacy" target="_blank" rel="noreferrer">Privacy Policy</Link>.</span></div>
               {checkoutError && <p className="checkout-error">{checkoutError}</p>}
               <button className="button button-dark" disabled={checkoutBusy}>{checkoutBusy ? 'Submitting order…' : 'Place order & continue to WhatsApp'} <ArrowRight size={16} /></button>
               <small>Your order is saved first. Payment is arranged separately and confirmed only after funds are received.</small>
