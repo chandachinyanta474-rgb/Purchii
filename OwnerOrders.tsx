@@ -108,7 +108,7 @@ export default function OwnerOrders() {
   if (!supabase) return null;
 
   return <div className="orders-page">
-    <header className="orders-top"><Link to="/" className="orders-brand">purchii<span>.</span></Link><nav><Link to="/owner">Products & suppliers</Link><button onClick={() => void loadOrders()}><RefreshCw size={15} /> Refresh</button><button onClick={() => void supabase?.auth.signOut()}>Sign out</button></nav></header>
+    <header className="orders-top"><Link to="/" className="orders-brand">purchii<span>.</span></Link><nav><Link to="/owner">Products & suppliers</Link><Link to="/owner/supplier-orders">Supplier POs</Link><button onClick={() => void loadOrders()}><RefreshCw size={15} /> Refresh</button><button onClick={() => void supabase?.auth.signOut()}>Sign out</button></nav></header>
     <main className="orders-main">
       <div className="orders-heading"><div><span className="eyebrow">PURCHII / OPERATIONS</span><h1>Orders & fulfilment</h1><p>Track customer orders separately from supplier purchasing and private costs.</p></div><div className="orders-count"><ClipboardList /> {orders.length} orders</div></div>
       {message && <div className="orders-message" role="status">{message}<button onClick={() => setMessage('')}>Dismiss</button></div>}
