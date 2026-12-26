@@ -7,6 +7,7 @@ import { supabase } from './supabase';
 import OwnerDashboard from './OwnerDashboard';
 import OwnerOrders from './OwnerOrders';
 import OwnerSupplierOrders from './OwnerSupplierOrders';
+import { TermsPage, PrivacyPage, DeliveryPage } from './LegalPages';
 
 type Product = {
   id: string;
@@ -121,7 +122,7 @@ function Storefront() {
 
   return (
     <div className="store-shell">
-      <div className="topline"><span>Thoughtfully selected technology.</span><span>Shopping in Zambian Kwacha <i>·</i> Zambia first</span></div>
+      <div className="topline"><span>Thoughtfully selected technology.</span></div>
       <header className="header">
         <Link to="/" className="brand" aria-label="Purchii home">purchii<span>.</span></Link>
         <nav className={menuOpen ? 'nav nav-open' : 'nav'}>
@@ -204,8 +205,8 @@ function Storefront() {
       </main>
 
       <footer className="footer">
-        <div className="footer-main"><div><Link to="/" className="brand brand-footer">purchii<span>.</span></Link><p>Good technology. Better living.</p></div><div className="footer-links"><div><b>Explore</b><a href="#collections">Collections</a><a href="#shop">Shop all</a><a href="#about">Our approach</a></div><div><b>Help</b><a href="mailto:hello@purchii.com">Contact</a><a href="#about">Delivery information</a><a href="#about">Returns & support</a></div><div><b>Account</b><a href="#shop">Shopping bag</a></div></div></div>
-        <div className="footer-bottom"><span>© {new Date().getFullYear()} Purchii. All rights reserved.</span><span>Made for Zambia. Open to the world.</span></div>
+        <div className="footer-main"><div><Link to="/" className="brand brand-footer">purchii<span>.</span></Link><p>Good technology. Better living.</p></div><div className="footer-links"><div><b>Explore</b><a href="#collections">Collections</a><a href="#shop">Shop all</a><a href="#about">Our approach</a></div><div><b>Help</b><a href="mailto:hello@purchii.com">Contact</a><Link to="/delivery">Delivery & returns</Link><Link to="/terms">Terms & conditions</Link><Link to="/privacy">Privacy policy</Link></div><div><b>Account</b><a href="#shop">Shopping bag</a></div></div></div>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} Purchii. All rights reserved.</span><span>Good technology. Better living.</span></div>
       </footer>
 
       <AnimatePresence>
@@ -221,6 +222,7 @@ function Storefront() {
               <label>Delivery address<input required minLength={5} maxLength={300} value={customer.address} onChange={(e) => setCustomer({ ...customer, address: e.target.value })} placeholder="Area, street or landmark" /></label>
               <label>Town / city<input value={customer.city} onChange={(e) => setCustomer({ ...customer, city: e.target.value })} /></label>
               <label>Order note (optional)<textarea rows={2} maxLength={500} value={customer.notes} onChange={(e) => setCustomer({ ...customer, notes: e.target.value })} /></label>
+              <label className="terms-consent"><input type="checkbox" required /> <span>I have read and agree to the <Link to="/terms" target="_blank" rel="noreferrer">Terms & Conditions</Link> and <Link to="/privacy" target="_blank" rel="noreferrer">Privacy Policy</Link>.</span></label>
               {checkoutError && <p className="checkout-error">{checkoutError}</p>}
               <button className="button button-dark" disabled={checkoutBusy}>{checkoutBusy ? 'Submitting order…' : 'Place order & continue to WhatsApp'} <ArrowRight size={16} /></button>
               <small>Your order is saved first. Payment is arranged separately and confirmed only after funds are received.</small>
@@ -232,5 +234,5 @@ function Storefront() {
 }
 
 export default function App() {
-  return <BrowserRouter><Routes><Route path="/" element={<Storefront />} /><Route path="/owner" element={<OwnerDashboard />} /><Route path="/owner/orders" element={<OwnerOrders />} /><Route path="/owner/supplier-orders" element={<OwnerSupplierOrders />} /><Route path="*" element={<Storefront />} /></Routes></BrowserRouter>;
+  return <BrowserRouter><Routes><Route path="/" element={<Storefront />} /><Route path="/owner" element={<OwnerDashboard />} /><Route path="/owner/orders" element={<OwnerOrders />} /><Route path="/owner/supplier-orders" element={<OwnerSupplierOrders />} /><Route path="/terms" element={<TermsPage />} /><Route path="/privacy" element={<PrivacyPage />} /><Route path="/delivery" element={<DeliveryPage />} /><Route path="*" element={<Storefront />} /></Routes></BrowserRouter>;
 }
