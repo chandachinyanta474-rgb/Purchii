@@ -63,7 +63,25 @@ export default function OwnerOrders() {
   }, [userId, loadOrders]);
 
   const selected = useMemo(() => orders.find((order) => order.id === selectedId) ?? null, [orders, selectedId]);
+  const selectedStep = selected ? steps.indexOf(selected.order_status) : -1;
+  const nextStatus = selectedStep >= 0 ? steps[selectedStep + 1] : undefined;
   const filtered = useMemo(() => filter === 'all' ? orders : orders.filter((order) => order.order_status === filter), [orders, filter]);
+
+  async function saveInternalNote(order: Order) {
+    if (!supabase) return;
+    setBusyId(order.id); setMessage('');
+    const { error } = await supabase.from('store_orders').update({ internal_notes: note.trim(), updated_at: new Date().toISOString() }).eq('id', order.id);
+    if (error) setMessage('Internal note was not saved: ' + error.message);
+    else {
+      await supabase.from('store_order_events').insert({
+        order_id: order.id, event_type: 'internal_note_updated', old_status: order.order_status,
+        new_status: order.order_status, note: note.trim(), actor_user_id: userId,
+      });
+      setMessage('Private operations note saved.');
+      await loadOrders();
+    }
+    setBusyId(null);
+  }
 
   async function advance(order: Order) {
     if (!supabase || order.payment_status !== 'paid') return;
@@ -117,8 +135,9 @@ export default function OwnerOrders() {
             <h3>Customer & delivery</h3>
             <div className="customer-details"><b>{selected.customer_name}</b><span>{selected.customer_email}</span><span>{selected.customer_phone}</span><span>{selected.delivery_address}{selected.delivery_city ? ', ' + selected.delivery_city : ''}</span>{selected.delivery_notes && <small>Note: {selected.delivery_notes}</small>}</div>
             <label className="order-note-label">Internal note<textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Private operations note…" rows={3} /></label>
-            {selected.payment_status === 'paid' && steps.indexOf(selected.order_status) >= 0 && steps.indexOf(selected.order_status) < steps.length - 1
-              ? <button className="order-advance" disabled={busyId === selected.id} onClick={() => void advance(selected)}>{busyId === selected.id ? 'Updating…' : 'Advance to ' + labels[steps[steps.indexOf(selected.order_status) + 1]]}</button>
+            <button className="order-advance order-note-save" disabled={busyId === selected.id} onClick={() => void saveInternalNote(selected)}>Save private note</button>
+            {selected.payment_status === 'paid' && nextStatus
+              ? <button className="order-advance" disabled={busyId === selected.id} onClick={() => void advance(selected)}>{busyId === selected.id ? 'Updating…' : 'Advance to ' + (labels[nextStatus] ?? nextStatus)}</button>
               : <div className="order-hold">{selected.payment_status !== 'paid' ? 'Fulfilment actions unlock after verified payment.' : 'This order has reached its final fulfilment stage.'}</div>}
           </> : <div className="orders-empty"><ClipboardList /><h3>Select an order</h3><p>Choose an order to see its items, customer details and fulfilment controls.</p></div>}
         </section>
