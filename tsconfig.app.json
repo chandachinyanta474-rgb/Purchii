@@ -26,5 +26,5 @@
     "noUnusedParameters": false,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"]
+  "include": ["App.tsx", "OwnerDashboard.tsx", "OwnerOrders.tsx", "supabase.ts", "main.tsx", "vite-env.d.ts"]
 }
