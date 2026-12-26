@@ -18,23 +18,6 @@ async function sha256(value: string) {
   return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function sendEmail(to: string, subject: string, html: string) {
-  const apiKey = Deno.env.get("RESEND_API_KEY");
-  const from = Deno.env.get("PURCHII_FROM_EMAIL");
-  if (!apiKey || !from) return { sent: false as const, id: null as string | null };
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to: [to], subject, html }),
-  });
-  if (!response.ok) {
-    const detail = await response.text();
-    console.error("Purchii email delivery failed", response.status, detail.slice(0, 500));
-    return { sent: false as const, id: null as string | null };
-  }
-  const result = await response.json();
-  return { sent: true as const, id: result.id ?? null };
-}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -43,6 +26,7 @@ Deno.serve(async (req) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !serviceKey) return json({ error: "Checkout service is not configured." }, 503);
+  if (Deno.env.get("PURCHII_CHECKOUT_ENABLED") !== "true") return json({ error: "Checkout is not enabled yet. Payment methods must be configured and tested first." }, 503);
 
   let payload: any;
   try {
@@ -163,41 +147,11 @@ Deno.serve(async (req) => {
     note: "Order received. Awaiting payment integration and verified payment.",
   });
 
-  const { data: admins } = await supabase.from("store_admins").select("user_id");
-  const adminIds = new Set((admins ?? []).map((admin) => admin.user_id));
-  const { data: authUsers } = await supabase.auth.admin.listUsers({ page: 1, perPage: 1000 });
-  const ownerEmails = (authUsers?.users ?? []).filter((user) => adminIds.has(user.id) && user.email).map((user) => user.email!);
-  const ownerEmailOverride = Deno.env.get("PURCHII_OWNER_EMAIL");
-  if (ownerEmailOverride && !ownerEmails.includes(ownerEmailOverride)) ownerEmails.push(ownerEmailOverride);
-
-  const notificationRows = [
-    { order_id: order.id, recipient_type: "customer", recipient_email: email, title: `Purchii order ${order.order_number} received`, body: "Your order has been received and is awaiting payment. It is not yet confirmed as paid." },
-    ...ownerEmails.map((ownerEmail) => ({ order_id: order.id, recipient_type: "owner", recipient_email: ownerEmail, title: `New Purchii order ${order.order_number}`, body: `${name} placed an order request for K ${subtotal.toFixed(2)}. Payment is not yet verified.` })),
-  ];
-  const { data: notifications, error: notificationError } = await supabase.from("store_order_notifications").insert(notificationRows).select("id,recipient_type,recipient_email");
-  if (notificationError) console.error("Purchii notification record insert failed", notificationError.message);
-
-  const notificationResults = [];
-  for (const notification of notifications ?? []) {
-    const isCustomer = notification.recipient_type === "customer";
-    const subject = isCustomer ? `Your Purchii order ${order.order_number}` : `New Purchii order ${order.order_number}`;
-    const body = isCustomer
-      ? `<p>Hello ${name.replace(/[&<>"]/g, "")},</p><p>We received your order <strong>${order.order_number}</strong>.</p><p>Total: <strong>K ${subtotal.toFixed(2)}</strong></p><p>Status: Awaiting payment. Your order is not confirmed as paid yet. Purchii will send the payment instructions once the payment option is available.</p>`
-      : `<p>New order <strong>${order.order_number}</strong> from ${name.replace(/[&<>"]/g, "")}.</p><p>Total: <strong>K ${subtotal.toFixed(2)}</strong></p><p>Phone: ${phone.replace(/[&<>"]/g, "")}</p><p>Payment status: UNPAID — do not place the supplier order until payment is verified.</p>`;
-    const sent = await sendEmail(notification.recipient_email, subject, body);
-    const deliveryStatus = sent.sent ? "sent" : "in_app_only";
-    await supabase.from("store_order_notifications").update({
-      delivery_status: deliveryStatus,
-      provider_message_id: sent.id,
-      sent_at: sent.sent ? new Date().toISOString() : null,
-    }).eq("id", notification.id);
-    notificationResults.push({ recipient_type: notification.recipient_type, delivery_status: deliveryStatus });
-  }
 
   return json({
     ok: true,
     order,
     notification_results: notificationResults,
-    payment_note: "Order received but not paid. Payment must be verified by an integrated provider before fulfilment.",
+    payment_note: "Order is awaiting payment. Notifications and fulfilment must wait for a verified payment-provider callback.",
   }, 201);
 });
