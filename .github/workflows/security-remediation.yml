@@ -58,5 +58,8 @@ jobs:
       - name: Enforce dependency audit
         run: npm audit --audit-level=low
 
+      - name: Type-check application source
+        run: npm run typecheck
+
       - name: Verify production build
         run: npm run build
