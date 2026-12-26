@@ -28,7 +28,8 @@ export default function OwnerOrders() {
   const [filter, setFilter] = useState('all');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [message, setMessage] = useState('');
-  const [note, setNote] = useState('');\n  const [paymentReference, setPaymentReference] = useState('');
+  const [note, setNote] = useState('');
+  const [paymentReference, setPaymentReference] = useState('');
 
   const loadOrders = useCallback(async () => {
     if (!supabase || !userId) return;
