@@ -152,7 +152,7 @@ Deno.serve(async (req) => {
     order_id: order.id,
     event_type: "order_created",
     new_status: "awaiting_payment",
-    note: "Order received. Awaiting payment integration and verified payment.",
+    note: "Order received through WhatsApp checkout. Awaiting manual payment verification.",
   });
 
 
@@ -160,6 +160,6 @@ Deno.serve(async (req) => {
     ok: true,
     order,
     notification_results: [],
-    payment_note: "Order is awaiting payment. Notifications and fulfilment must wait for a verified payment-provider callback.",
+    payment_note: "Order is awaiting payment. Fulfilment must wait until the Purchii owner manually verifies the received funds.",
   }, 201);
 });
