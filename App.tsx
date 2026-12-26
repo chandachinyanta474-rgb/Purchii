@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, ChevronDown, Menu, Search, ShieldCheck, ShoppingBag, Truck, X, Zap } from 'lucide-react';
 import { supabase } from './supabase';
 import OwnerDashboard from './OwnerDashboard';
+import OwnerOrders from './OwnerOrders';
 
 type Product = {
   id: string;
@@ -186,5 +187,5 @@ function Storefront() {
 }
 
 export default function App() {
-  return <BrowserRouter><Routes><Route path="/" element={<Storefront />} /><Route path="/owner" element={<OwnerDashboard />} /><Route path="*" element={<Storefront />} /></Routes></BrowserRouter>;
+  return <BrowserRouter><Routes><Route path="/" element={<Storefront />} /><Route path="/owner" element={<OwnerDashboard />} /><Route path="/owner/orders" element={<OwnerOrders />} /><Route path="*" element={<Storefront />} /></Routes></BrowserRouter>;
 }
