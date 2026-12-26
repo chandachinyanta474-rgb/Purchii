@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';\nimport type { FormEvent } from 'react';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, ChevronDown, Menu, Search, ShieldCheck, ShoppingBag, Truck, X, Zap } from 'lucide-react';
@@ -47,6 +47,10 @@ function Storefront() {
   const [cartOpen, setCartOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [selected, setSelected] = useState<Product | null>(null);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [checkoutBusy, setCheckoutBusy] = useState(false);
+  const [checkoutError, setCheckoutError] = useState('');
+  const [customer, setCustomer] = useState({ name: '', email: '', phone: '', address: '', city: 'Kitwe', notes: '' });
 
   useEffect(() => {
     let alive = true;
@@ -82,6 +86,31 @@ function Storefront() {
     });
     setCartOpen(true);
   }
+  async function submitCheckout(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || !cart.length) return;
+    setCheckoutBusy(true); setCheckoutError('');
+    const { data, error } = await supabase.functions.invoke('create-order', {
+      body: {
+        checkout_key: crypto.randomUUID(),
+        customer,
+        items: cart.map((line) => ({ product_id: line.product.id, quantity: line.quantity })),
+        website: '',
+      },
+    });
+    setCheckoutBusy(false);
+    if (error || !data?.ok || !data?.order?.order_number) {
+      setCheckoutError(data?.error || error?.message || 'We could not submit your order. Please try again.');
+      return;
+    }
+    const order = data.order;
+    const lines = cart.map((line) => '- ' + line.product.name + ' x ' + line.quantity + ' — ' + money(line.product.price_zmw * line.quantity)).join('\n');
+    const message = 'Hello Purchii, I would like to confirm this order.\nOrder: ' + order.order_number + '\n' + lines + '\nTotal: ' + money(Number(order.total_zmw)) + '\nName: ' + customer.name + '\nPhone: ' + customer.phone + '\nDelivery: ' + customer.address + ', ' + customer.city + '\nPlease share payment instructions.';
+    setCart([]);
+    setCheckoutOpen(false);
+    window.open('https://wa.me/260979575922?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
+  }
+
   function changeQuantity(id: string, delta: number) {
     setCart((current) => current.map((line) => line.product.id === id ? { ...line, quantity: line.quantity + delta } : line).filter((line) => line.quantity > 0));
   }
@@ -180,7 +209,18 @@ function Storefront() {
       </AnimatePresence>
 
       <AnimatePresence>
-        {cartOpen && <motion.div className="drawer-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setCartOpen(false)}><motion.aside className="cart-drawer" initial={{ x: 420 }} animate={{ x: 0 }} exit={{ x: 420 }} onClick={(e) => e.stopPropagation()}><div className="drawer-head"><div><span className="eyebrow">YOUR SELECTION</span><h2>Shopping bag <small>({cartCount})</small></h2></div><button className="icon-button" onClick={() => setCartOpen(false)} aria-label="Close bag"><X /></button></div>{cart.length ? <><div className="drawer-items">{cart.map((line) => <div className="drawer-item" key={line.product.id}>{line.product.image_url && <img src={line.product.image_url} alt="" />}<div><b>{line.product.name}</b><span>{money(line.product.price_zmw)}</span><div className="quantity"><button onClick={() => changeQuantity(line.product.id, -1)}>-</button><span>{line.quantity}</span><button onClick={() => changeQuantity(line.product.id, 1)}>+</button></div></div></div>)}</div><div className="drawer-total"><span>Subtotal</span><b>{money(cartTotal)}</b><small>Delivery and payment details are confirmed before an order is accepted.</small><button className="button button-dark" disabled>Checkout is being configured</button></div></> : <div className="cart-empty"><ShoppingBag size={30} /><h3>Your bag is waiting.</h3><p>Explore the collection and add something you love.</p><button className="button button-dark" onClick={() => setCartOpen(false)}>Continue shopping</button></div>}</motion.aside></motion.div>}
+        {cartOpen && <motion.div className="drawer-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setCartOpen(false)}><motion.aside className="cart-drawer" initial={{ x: 420 }} animate={{ x: 0 }} exit={{ x: 420 }} onClick={(e) => e.stopPropagation()}><div className="drawer-head"><div><span className="eyebrow">YOUR SELECTION</span><h2>Shopping bag <small>({cartCount})</small></h2></div><button className="icon-button" onClick={() => setCartOpen(false)} aria-label="Close bag"><X /></button></div>{cart.length ? <><div className="drawer-items">{cart.map((line) => <div className="drawer-item" key={line.product.id}>{line.product.image_url && <img src={line.product.image_url} alt="" />}<div><b>{line.product.name}</b><span>{money(line.product.price_zmw)}</span><div className="quantity"><button onClick={() => changeQuantity(line.product.id, -1)}>-</button><span>{line.quantity}</span><button onClick={() => changeQuantity(line.product.id, 1)}>+</button></div></div></div>)}</div><div className="drawer-total"><span>Subtotal</span><b>{money(cartTotal)}</b><small>Delivery and payment details are confirmed before an order is accepted.</small>{!checkoutOpen ? <button className="button button-dark" onClick={() => { setCheckoutOpen(true); setCheckoutError(''); }}>Continue to checkout <ArrowRight size={16} /></button> : <form className="checkout-form" onSubmit={submitCheckout}>
+              <div className="checkout-form-heading"><b>Delivery details</b><button type="button" onClick={() => setCheckoutOpen(false)}>Back</button></div>
+              <label>Full name<input required minLength={2} maxLength={120} value={customer.name} onChange={(e) => setCustomer({ ...customer, name: e.target.value })} /></label>
+              <label>Email address<input required type="email" value={customer.email} onChange={(e) => setCustomer({ ...customer, email: e.target.value })} /></label>
+              <label>Phone number<input required type="tel" value={customer.phone} onChange={(e) => setCustomer({ ...customer, phone: e.target.value })} placeholder="+260..." /></label>
+              <label>Delivery address<input required minLength={5} maxLength={300} value={customer.address} onChange={(e) => setCustomer({ ...customer, address: e.target.value })} placeholder="Area, street or landmark" /></label>
+              <label>Town / city<input value={customer.city} onChange={(e) => setCustomer({ ...customer, city: e.target.value })} /></label>
+              <label>Order note (optional)<textarea rows={2} maxLength={500} value={customer.notes} onChange={(e) => setCustomer({ ...customer, notes: e.target.value })} /></label>
+              {checkoutError && <p className="checkout-error">{checkoutError}</p>}
+              <button className="button button-dark" disabled={checkoutBusy}>{checkoutBusy ? 'Submitting order…' : 'Place order & continue to WhatsApp'} <ArrowRight size={16} /></button>
+              <small>Your order is saved first. Payment is arranged separately and confirmed only after funds are received.</small>
+            </form>}</div></> : <div className="cart-empty"><ShoppingBag size={30} /><h3>Your bag is waiting.</h3><p>Explore the collection and add something you love.</p><button className="button button-dark" onClick={() => setCartOpen(false)}>Continue shopping</button></div>}</motion.aside></motion.div>}
       </AnimatePresence>
       <div className="mobile-bag-bar"><button onClick={() => setCartOpen(true)}><ShoppingBag size={17} /> Bag ({cartCount}) <span>{cartCount ? money(cartTotal) : 'Explore the store'}</span></button></div>
     </div>
