@@ -106,7 +106,7 @@ function Storefront() {
     }
     const order = data.order;
     const lines = cart.map((line) => '- ' + line.product.name + ' x ' + line.quantity + ' — ' + money(line.product.price_zmw * line.quantity)).join('\n');
-    const message = 'Hello Purchii, I would like to confirm this order.\nOrder: ' + order.order_number + '\n' + lines + '\nTotal: ' + money(Number(order.total_zmw)) + '\nName: ' + customer.name + '\nPhone: ' + customer.phone + '\nDelivery: ' + customer.address + ', ' + customer.city + '\nPlease share payment instructions.';
+    const message = 'Hello Purchii, I would like to confirm this order.\nOrder: ' + order.order_number + '\n' + lines + '\nProduct subtotal: ' + money(Number(order.total_zmw)) + '\nDelivery fee: To be confirmed by Purchii.\nFinal amount: Please confirm before payment.\nName: ' + customer.name + '\nPhone: ' + customer.phone + '\nDelivery: ' + customer.address + ', ' + customer.city + (customer.notes.trim() ? '\nNote: ' + customer.notes.trim() : '') + '\nPlease share payment instructions.';
     setCart([]);
     setCheckoutOpen(false);
     window.location.assign('https://wa.me/260979575922?text=' + encodeURIComponent(message));
