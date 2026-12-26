@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
+import type { ReactNode } from 'react';
 
-function LegalLayout({ eyebrow, title, updated, children }: { eyebrow: string; title: string; updated: string; children: React.ReactNode }) {
+function LegalLayout({ eyebrow, title, updated, children }: { eyebrow: string; title: string; updated: string; children: ReactNode }) {
   return <main className="legal-page"><div className="legal-top"><Link to="/" className="brand">purchii<span>.</span></Link><Link to="/">Back to store</Link></div><article className="legal-content"><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p className="legal-updated">Last updated: {updated}</p>{children}<div className="legal-contact"><b>Questions or need help?</b><p>Contact Purchii at <a href="mailto:hello@purchii.com">hello@purchii.com</a> or WhatsApp <a href="https://wa.me/260979575922">+260 979 575 922</a>.</p></div></article><footer className="legal-footer"><span>© {new Date().getFullYear()} Purchii</span><nav><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link><Link to="/delivery">Delivery & returns</Link></nav></footer></main>;
 }
 
