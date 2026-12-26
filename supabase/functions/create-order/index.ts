@@ -159,7 +159,7 @@ Deno.serve(async (req) => {
   return json({
     ok: true,
     order,
-    notification_results: notificationResults,
+    notification_results: [],
     payment_note: "Order is awaiting payment. Notifications and fulfilment must wait for a verified payment-provider callback.",
   }, 201);
 });
