@@ -33,6 +33,9 @@ jobs:
           npm install --package-lock-only --ignore-scripts
           npm ci
 
+      - name: Apply compatible transitive security patches
+        run: npm audit fix || true
+
       - name: Report dependency audit
         run: |
           npm audit --json > npm-audit.json || true
