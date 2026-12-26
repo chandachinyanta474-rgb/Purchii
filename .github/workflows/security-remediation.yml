@@ -61,5 +61,8 @@ jobs:
       - name: Type-check application source
         run: npm run typecheck
 
+      - name: Lint application source
+        run: npm run lint
+
       - name: Verify production build
         run: npm run build
