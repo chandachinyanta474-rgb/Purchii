@@ -40,7 +40,7 @@ For local development, copy .env.example to .env.local and set the same two vari
 
 ## Current implementation boundary
 
-The storefront, product catalogue connection, shopping bag and private product-management UI are in place. The owner dashboard also includes an Orders & Fulfilment screen at /owner/orders.
+The storefront, product catalogue connection, shopping bag and private product-management UI are in place. The owner dashboard also includes an Orders & Fulfilment screen at /owner/orders and a separate Supplier Purchase Orders screen at /owner/supplier-orders.
 
 ## Order and payment architecture
 
@@ -53,6 +53,8 @@ The additive order migration creates:
 - store_checkout_rate_limits: hashed-IP rate limiting for guest checkout
 
 Guest order creation is server-side through the Supabase Edge Function create-order. It re-reads active product prices from the database, rejects invalid quantities, applies idempotency and rate limiting, and never trusts totals supplied by a browser. The function is intentionally gated: it returns 503 unless PURCHII_CHECKOUT_ENABLED=true is set after a payment provider has been selected and tested. It currently creates unpaid/awaiting-payment orders only; it does not mark orders paid or trigger supplier fulfilment. Payment status cannot be changed by the authenticated owner client: only the server-side provider webhook will receive the required database privileges. A database transition guard prevents unpaid orders from entering fulfilment and enforces the fulfilment sequence.
+
+Supplier procurement is recorded separately in store_supplier_orders, store_supplier_order_items and store_supplier_order_events. The database blocks supplier PO creation unless the linked customer order is verified paid and in Processing. PO line totals and PO totals are database-derived; a PO cannot be marked placed until all selected lines have a confirmed positive supplier unit cost. The customer order cannot advance to Supplier Order Placed until all supplier POs linked to it are placed or further along.
 
 ## Before accepting customer orders
 
