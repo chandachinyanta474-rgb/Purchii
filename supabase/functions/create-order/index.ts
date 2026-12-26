@@ -28,11 +28,13 @@ Deno.serve(async (req) => {
   if (!supabaseUrl || !serviceKey) return json({ error: "Checkout service is not configured." }, 503);
   if (Deno.env.get("PURCHII_CHECKOUT_ENABLED") !== "true") return json({ error: "Checkout is not enabled yet. Payment methods must be configured and tested first." }, 503);
 
-  let payload: any;
+  let payload: Record<string, unknown>;
   try {
     const raw = await req.text();
     if (raw.length > 16000) return json({ error: "Request is too large." }, 413);
-    payload = JSON.parse(raw);
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return json({ error: "Invalid request body." }, 400);
+    payload = parsed as Record<string, unknown>;
   } catch {
     return json({ error: "Invalid request body." }, 400);
   }
@@ -40,7 +42,10 @@ Deno.serve(async (req) => {
   // Honeypot field for basic automated-form abuse.
   if (typeof payload.website === "string" && payload.website.trim()) return json({ error: "Unable to process this request." }, 400);
 
-  const customer = payload.customer ?? {};
+  const customerValue = payload.customer;
+  const customer = typeof customerValue === "object" && customerValue !== null && !Array.isArray(customerValue)
+    ? customerValue as Record<string, unknown>
+    : {};
   const items = payload.items;
   const checkoutKey = payload.checkout_key;
   const name = String(customer.name ?? "").trim();
@@ -59,9 +64,12 @@ Deno.serve(async (req) => {
   if (!Array.isArray(items) || items.length < 1 || items.length > 8) return json({ error: "Your bag must contain between 1 and 8 different products." }, 400);
 
   const quantities = new Map<string, number>();
-  for (const item of items) {
-    const productId = String(item?.product_id ?? "");
-    const quantity = Number(item?.quantity);
+  for (const item of items as unknown[]) {
+    const itemRecord = typeof item === "object" && item !== null && !Array.isArray(item)
+      ? item as Record<string, unknown>
+      : {};
+    const productId = String(itemRecord.product_id ?? "");
+    const quantity = Number(itemRecord.quantity);
     if (!uuidPattern.test(productId) || !Number.isInteger(quantity) || quantity < 1 || quantity > 5) {
       return json({ error: "One or more bag items are invalid." }, 400);
     }
