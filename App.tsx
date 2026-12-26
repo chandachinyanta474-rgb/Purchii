@@ -53,7 +53,7 @@ function Storefront() {
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
   const [checkoutKey, setCheckoutKey] = useState(() => crypto.randomUUID());
-  const [customer, setCustomer] = useState({ name: '', email: '', phone: '', address: '', city: 'Kitwe', notes: '', shippingMethod: 'purchii', courierName: '' });
+  const [customer, setCustomer] = useState({ name: '', email: '', phone: '', address: '', city: 'Kitwe', notes: '', shippingMethod: 'purchii', courierName: '', courierAddress: '' });
   const [headerVisible, setHeaderVisible] = useState(true);
 
   useEffect(() => {
@@ -117,7 +117,7 @@ function Storefront() {
     const { data, error } = await supabase.functions.invoke('create-order', {
       body: {
         checkout_key: checkoutKey,
-        customer: { ...customer, notes: ['Shipping preference: ' + (customer.shippingMethod === 'own' ? 'Customer-arranged courier' + (customer.courierName.trim() ? ' (' + customer.courierName.trim() + ')' : '') : 'Purchii-arranged delivery'), customer.notes.trim()].filter(Boolean).join(' | ').slice(0, 500) },
+        customer: { ...customer, notes: ['Shipping preference: ' + (customer.shippingMethod === 'own' ? 'Customer-arranged courier; company: ' + customer.courierName.trim() + '; courier handover address: ' + customer.courierAddress.trim() : 'Purchii-arranged delivery; estimated shipping time: 2–3 weeks'), customer.notes.trim()].filter(Boolean).join(' | ').slice(0, 500) },
         items: cart.map((line) => ({ product_id: line.product.id, quantity: line.quantity })),
         website: '',
       },
@@ -130,7 +130,7 @@ function Storefront() {
     const order = data.order;
     const orderItems = Array.isArray(order.items) ? order.items : cart.map((line) => ({ product_name: line.product.name, quantity: line.quantity, line_total_zmw: line.product.price_zmw * line.quantity }));
     const lines = orderItems.map((item: { product_name: string; quantity: number; line_total_zmw: number }) => '- ' + item.product_name + ' x ' + item.quantity + ' — ' + money(Number(item.line_total_zmw))).join('\n');
-    const shippingSummary = customer.shippingMethod === 'own' ? 'Customer-arranged courier' + (customer.courierName.trim() ? ' (' + customer.courierName.trim() + ')' : '') + '. Customer will book and pay the courier directly.' : 'Please arrange delivery through Purchii and confirm the delivery fee before payment.';
+    const shippingSummary = customer.shippingMethod === 'own' ? 'Customer-arranged courier: ' + customer.courierName.trim() + '. Courier handover address: ' + customer.courierAddress.trim() + '. Customer will book and pay the courier directly.' : 'Purchii-arranged delivery. Estimated shipping time: 2–3 weeks. Please confirm the delivery fee before payment.';
     const message = 'Hello Purchii, I would like to confirm this order.\nOrder: ' + order.order_number + '\n' + lines + '\nProduct subtotal: ' + money(Number(order.total_zmw)) + '\nShipping: ' + shippingSummary + '\nFinal amount: Please confirm before payment.\nName: ' + customer.name + '\nPhone: ' + customer.phone + '\nDelivery: ' + customer.address + ', ' + customer.city + (customer.notes.trim() ? '\nNote: ' + customer.notes.trim() : '') + '\nPlease share payment instructions.';
     setCart([]);
     setCheckoutKey(crypto.randomUUID());
@@ -245,9 +245,12 @@ function Storefront() {
               <label>Town / city<input value={customer.city} onChange={(e) => setCustomer({ ...customer, city: e.target.value })} /></label>
               <fieldset className="shipping-choice">
                 <legend>Delivery preference</legend>
-                <label className="shipping-option"><input type="radio" name="shippingMethod" value="purchii" checked={customer.shippingMethod === 'purchii'} onChange={() => setCustomer({ ...customer, shippingMethod: 'purchii', courierName: '' })} /><span><b>Use Purchii delivery</b><small>We arrange the courier and confirm the delivery fee with you before payment.</small></span></label>
-                <label className="shipping-option"><input type="radio" name="shippingMethod" value="own" checked={customer.shippingMethod === 'own'} onChange={() => setCustomer({ ...customer, shippingMethod: 'own' })} /><span><b>I'll use my own courier</b><small>You choose, book and pay your preferred shipping company directly.</small></span></label>
-                {customer.shippingMethod === 'own' && <label>Your courier company (optional)<input maxLength={100} value={customer.courierName} onChange={(e) => setCustomer({ ...customer, courierName: e.target.value })} placeholder="e.g. your preferred courier" /></label>}
+                <label className="shipping-option"><input type="radio" name="shippingMethod" value="purchii" checked={customer.shippingMethod === 'purchii'} onChange={() => setCustomer({ ...customer, shippingMethod: 'purchii', courierName: '' })} /><span><b>Use Purchii delivery</b><small>We arrange the courier. Estimated shipping time is 2–3 weeks; the delivery fee is confirmed before payment. No courier branch address is needed.</small></span></label>
+                <label className="shipping-option"><input type="radio" name="shippingMethod" value="own" checked={customer.shippingMethod === 'own'} onChange={() => setCustomer({ ...customer, shippingMethod: 'own' })} /><span><b>I'll use my own courier</b><small>Provide the courier's name and the branch/address where Purchii should send the parcel. You book and pay them directly.</small></span></label>
+                {customer.shippingMethod === 'own' && <>
+                  <label>Courier / shipping company name<input required maxLength={100} value={customer.courierName} onChange={(e) => setCustomer({ ...customer, courierName: e.target.value })} placeholder="e.g. courier company name" /></label>
+                  <label>Courier branch / delivery address<input required minLength={5} maxLength={300} value={customer.courierAddress} onChange={(e) => setCustomer({ ...customer, courierAddress: e.target.value })} placeholder="Branch name, street, town or full address" /></label>
+                </>}
               </fieldset>
               <label>Order note (optional)<textarea rows={2} maxLength={350} value={customer.notes} onChange={(e) => setCustomer({ ...customer, notes: e.target.value })} /></label>
               <div className="terms-consent"><input type="checkbox" required aria-label="Agree to Terms and Conditions and Privacy Policy" /> <span>I have read and agree to the <Link to="/terms" target="_blank" rel="noreferrer">Terms & Conditions</Link> and <Link to="/privacy" target="_blank" rel="noreferrer">Privacy Policy</Link>.</span></div>
