@@ -171,7 +171,7 @@ function Storefront() {
       </main>
 
       <footer className="footer">
-        <div className="footer-main"><div><Link to="/" className="brand brand-footer">purchii<span>.</span></Link><p>Good technology. Better living.</p></div><div className="footer-links"><div><b>Explore</b><a href="#collections">Collections</a><a href="#shop">Shop all</a><a href="#about">Our approach</a></div><div><b>Help</b><a href="mailto:hello@purchii.com">Contact</a><a href="#about">Delivery information</a><a href="#about">Returns & support</a></div><div><b>Account</b><Link to="/owner">Store owner</Link><a href="#shop">Shopping bag</a></div></div></div>
+        <div className="footer-main"><div><Link to="/" className="brand brand-footer">purchii<span>.</span></Link><p>Good technology. Better living.</p></div><div className="footer-links"><div><b>Explore</b><a href="#collections">Collections</a><a href="#shop">Shop all</a><a href="#about">Our approach</a></div><div><b>Help</b><a href="mailto:hello@purchii.com">Contact</a><a href="#about">Delivery information</a><a href="#about">Returns & support</a></div><div><b>Account</b><a href="#shop">Shopping bag</a></div></div></div>
         <div className="footer-bottom"><span>© {new Date().getFullYear()} Purchii. All rights reserved.</span><span>Made for Zambia. Open to the world.</span></div>
       </footer>
 
