@@ -26,7 +26,7 @@ Deno.serve(async (req) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !serviceKey) return json({ error: "Checkout service is not configured." }, 503);
-  if (Deno.env.get("PURCHII_CHECKOUT_ENABLED") !== "true") return json({ error: "Checkout is not enabled yet. Payment methods must be configured and tested first." }, 503);
+
 
   let payload: Record<string, unknown>;
   try {
