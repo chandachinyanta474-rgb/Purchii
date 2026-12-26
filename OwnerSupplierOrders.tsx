@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ClipboardList, PackageCheck, Plus, RefreshCw, Truck } from 'lucide-react';
+import { ArrowLeft, PackageCheck, RefreshCw, Truck } from 'lucide-react';
 import { supabase } from './supabase';
 
 type OrderItem = { id: string; product_id: string | null; product_name: string; product_slug: string; quantity: number };
@@ -103,7 +103,7 @@ export default function OwnerSupplierOrders() {
   const estimatedSubtotal = chosenItems.reduce((sum, item) => sum + (Number(unitCosts[item.id] || 0) * item.quantity), 0);
   const estimatedTotal = estimatedSubtotal + Number(shippingCost || 0) + Number(otherCost || 0);
 
-  async function createPurchaseOrder(event: React.FormEvent) {
+  async function createPurchaseOrder(event: FormEvent) {
     event.preventDefault();
     if (!supabase || !selectedOrder || !supplierId) return;
     if (selectedOrder.payment_status !== 'paid' || selectedOrder.order_status !== 'processing') {
