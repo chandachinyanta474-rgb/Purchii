@@ -40,4 +40,25 @@ For local development, copy .env.example to .env.local and set the same two vari
 
 ## Current implementation boundary
 
-The storefront, product catalogue connection, shopping bag and private product-management UI are in place. Checkout/payment processing, order management, delivery integrations, customer accounts and newsletter subscriptions are not enabled yet. Do not accept real payments or advertise guaranteed delivery times until those workflows have been configured and tested.
+The storefront, product catalogue connection, shopping bag and private product-management UI are in place. The owner dashboard also includes an Orders & Fulfilment screen at /owner/orders.
+
+## Order and payment architecture
+
+The additive order migration creates:
+- store_orders: customer/delivery snapshot, ZMW totals, payment state and fulfilment state
+- store_order_items: immutable product name, unit price and quantity snapshots
+- store_order_events: owner activity/audit history
+- store_order_notifications: queued customer/owner notification records
+- store_checkout_rate_limits: hashed-IP rate limiting for guest checkout
+
+Guest order creation is server-side through the Supabase Edge Function create-order. It re-reads active product prices from the database, rejects invalid quantities, applies idempotency and rate limiting, and never trusts totals supplied by a browser. The function is intentionally gated: it returns 503 unless PURCHII_CHECKOUT_ENABLED=true is set after a payment provider has been selected and tested. It currently creates unpaid/awaiting-payment orders only; it does not mark orders paid or trigger supplier fulfilment.
+
+## Before accepting customer orders
+
+1. Choose a Zambia-supported payment provider and confirm settlement, fees, refund handling and webhook support.
+2. Implement that provider's checkout initiation and signed webhook verification. Only a verified provider callback may set payment_status=paid and paid_at.
+3. At that verified-payment event, create customer and owner notification records and send email through a verified sender domain (for example, with RESEND_API_KEY and PURCHII_FROM_EMAIL configured).
+4. Add the owner account to store_admins. Do not place supplier orders until payment is verified.
+5. Test success, failure, duplicate callbacks, amount mismatch, cancellation and refund flows in the provider's sandbox before enabling checkout.
+
+No live payment method is connected yet. Do not accept real customer payments, mark orders paid manually, or promise delivery dates until the provider and fulfilment workflow have been tested. Supplier costs remain private and separate from customer-facing product prices.
