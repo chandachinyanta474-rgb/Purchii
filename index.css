@@ -67,3 +67,25 @@
 .manual-payment-box label{display:flex;flex-direction:column;gap:6px;font-size:10px;color:#65717b}
 .manual-payment-box input{border:1px solid #e0e5e8;border-radius:8px;padding:10px;font:12px 'DM Sans',sans-serif;background:#fff}
 .manual-payment-box .order-advance{margin-top:11px}
+
+/* Customer legal pages */
+.legal-page{min-height:100vh;background:#f7f8f9;color:#203649}
+.legal-top{height:78px;padding:0 max(5vw,24px);display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid #e7ebee}
+.legal-top .brand{font-size:29px;font-weight:800;letter-spacing:-1.8px;color:#173b5d;text-decoration:none}.legal-top .brand span{color:#c94b42}
+.legal-top>a:last-child{font-size:12px;color:#315e80;text-decoration:none;font-weight:700}
+.legal-content{max-width:850px;margin:0 auto;padding:65px 26px 80px}
+.legal-content>.eyebrow{color:#9a7449;font-size:10px;letter-spacing:.16em;font-weight:800}
+.legal-content h1{font:700 clamp(36px,5vw,54px) Manrope,sans-serif;letter-spacing:-.055em;color:#17364f;margin:12px 0}
+.legal-updated{font-size:11px!important;color:#89949c!important;margin-bottom:34px!important}
+.legal-content h2{font:700 18px Manrope,sans-serif;letter-spacing:-.025em;color:#1d3b53;margin:30px 0 9px}
+.legal-content p,.legal-content li{font:400 14px/1.8 'DM Sans',sans-serif;color:#586a78}
+.legal-content p{margin:0 0 13px}.legal-content ul{padding-left:22px;margin:8px 0 18px}.legal-content li{padding:3px 0}
+.legal-content a{color:#245c83;text-underline-offset:3px}
+.legal-contact{margin-top:40px;padding:22px 24px;border:1px solid #e1e7eb;border-radius:12px;background:#fff}
+.legal-contact>b{font:700 14px Manrope,sans-serif;color:#1c3b54}.legal-contact p{margin:7px 0 0;font-size:12px}
+.legal-footer{border-top:1px solid #e4e9ed;padding:24px max(5vw,24px);display:flex;justify-content:space-between;gap:20px;color:#84919a;font-size:10px}
+.legal-footer nav{display:flex;gap:20px}.legal-footer a{color:#536a7b;text-decoration:none}
+.terms-consent{display:flex!important;align-items:flex-start;gap:9px!important;font-size:10px!important;font-weight:500!important;line-height:1.5}
+.terms-consent input{width:14px!important;height:14px!important;flex:0 0 14px;margin-top:1px;accent-color:#173b5d}
+.terms-consent a{color:#245c83;text-decoration:underline;text-underline-offset:2px}
+@media(max-width:600px){.legal-top{height:66px;padding:0 18px}.legal-content{padding:42px 20px 55px}.legal-content p,.legal-content li{font-size:13px}.legal-footer{padding:20px;flex-direction:column}.legal-footer nav{gap:15px;flex-wrap:wrap}}
