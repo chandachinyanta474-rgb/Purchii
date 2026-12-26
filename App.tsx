@@ -109,7 +109,7 @@ function Storefront() {
     const message = 'Hello Purchii, I would like to confirm this order.\nOrder: ' + order.order_number + '\n' + lines + '\nTotal: ' + money(Number(order.total_zmw)) + '\nName: ' + customer.name + '\nPhone: ' + customer.phone + '\nDelivery: ' + customer.address + ', ' + customer.city + '\nPlease share payment instructions.';
     setCart([]);
     setCheckoutOpen(false);
-    window.open('https://wa.me/260979575922?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
+    window.location.assign('https://wa.me/260979575922?text=' + encodeURIComponent(message));
   }
 
   function changeQuantity(id: string, delta: number) {
